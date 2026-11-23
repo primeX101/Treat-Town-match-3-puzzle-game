@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher label. The store title "Treat Town: Match 3 Puzzle" lives in docs/PLAY_STORE_CHECKLIST.md. -->
+    <string name="app_name">Treat Town</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tt_cream">#FFF6EC</color>
+    <color name="tt_pink">#E85D8F</color>
+    <color name="tt_pink_light">#FFC2D6</color>
+
+    <style name="Theme.TreatTown" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/tt_cream</item>
+    </style>
+
+    <style name="Theme.TreatTown.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/tt_cream</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.TreatTown</item>
+    </style>
+</resources>
