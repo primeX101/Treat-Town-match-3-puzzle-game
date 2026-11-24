@@ -12,8 +12,11 @@ grandmother's run-down dessert town and restores it district by district.
 | Milestone | Scope | State |
 |---|---|---|
 | M0 | Project skeleton, modules, git, docs | Done |
-| M1 | `:core:match3` engine + tests | Next |
-| M2–M9 | See `docs/NOTES.md` | Planned |
+| M1 | `:core:match3` engine: matches, specials, combos, cascades, shuffle (67 tests) | Done |
+| M2 | Playable board, animation pipeline, goals, moves, 10 levels | Next |
+| M3–M9 | See `docs/NOTES.md` | Planned |
+
+Engine rules and design decisions: `docs/NOTES.md` → "Engine rules".
 
 ## Modules
 

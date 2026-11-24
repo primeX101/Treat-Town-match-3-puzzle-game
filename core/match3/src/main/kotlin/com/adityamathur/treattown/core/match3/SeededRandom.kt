@@ -25,6 +25,16 @@ class SeededRandom(seed: Long) {
         return ((nextLong() ushr 1) % bound).toInt()
     }
 
+    /** Fisher-Yates shuffle in place. */
+    fun <T> shuffle(list: MutableList<T>) {
+        for (i in list.lastIndex downTo 1) {
+            val j = nextInt(i + 1)
+            val tmp = list[i]
+            list[i] = list[j]
+            list[j] = tmp
+        }
+    }
+
     private companion object {
         const val GOLDEN_GAMMA = -0x61c8864680b583ebL
         const val MIX_1 = -0x40a7b892e31b1a47L
