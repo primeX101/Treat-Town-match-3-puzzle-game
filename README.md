@@ -28,14 +28,15 @@ grandmother's run-down dessert town and restores it district by district.
 
 ## Requirements (one-time setup)
 
-1. Install **Android Studio** (latest stable). It bundles JDK 21 (JBR) and the SDK manager.
+1. Install **Android Studio** (latest stable). It bundles a JDK (JBR 25 in 2026.2) and the SDK manager.
 2. In Android Studio: *Settings → Languages & Frameworks → Android SDK*, install
    **Android 16 (API 36) SDK Platform** and **Build-Tools 36**.
 3. Open the `TreatTown` folder (*File → Open*). Android Studio creates
    `local.properties` with your `sdk.dir` (this file is git-ignored).
 
-Command-line builds need `JAVA_HOME` pointing at a JDK 17+ (Android Studio's is at
-`C:\Program Files\Android\Android Studio\jbr` on Windows).
+Command-line builds need `JAVA_HOME` pointing at a JDK 17+, e.g. Android Studio's JBR at
+`C:\Program Files\Android\Android Studio\jbr` on Windows. The first build downloads all
+dependencies and can take 15+ minutes.
 
 ## Build and test
 

@@ -14,7 +14,7 @@
 
 | Tool | Version |
 |---|---|
-| Gradle | 8.14.3 |
+| Gradle | 9.1.0 (8.14 cannot run on the JDK 25 bundled with Android Studio 2026.2) |
 | Android Gradle Plugin | 8.13.0 |
 | Kotlin | 2.2.20 |
 | KSP | 2.2.20-2.0.3 |
