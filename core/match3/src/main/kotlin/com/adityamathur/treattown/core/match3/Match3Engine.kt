@@ -113,6 +113,26 @@ class Match3Engine private constructor(
         return ctx.result(valid = true)
     }
 
+    /**
+     * Turns a random plain tile into a special of [type] (rockets get a random direction).
+     * Used by the Treat Bonus, boosters and win-streak rewards. Returns null if no plain
+     * tile is left.
+     */
+    fun placeRandomSpecial(type: SpecialType): BoardEvent.SpecialCreated? {
+        val plain = board.playablePositions.filter { board[it]?.let { t -> !t.isSpecial && !t.armed } == true }
+        if (plain.isEmpty()) return null
+        val p = plain[rng.nextInt(plain.size)]
+        val actual = when {
+            type == RAINBOW -> RAINBOW
+            type.isRocket -> if (rng.nextInt(2) == 0) ROCKET_H else ROCKET_V
+            else -> type
+        }
+        val old = board[p]!!
+        val tile = if (actual == RAINBOW) Tile(old.id, null, RAINBOW) else old.copy(special = actual)
+        board[p] = tile
+        return BoardEvent.SpecialCreated(p, tile, depth = 0)
+    }
+
     fun snapshot(): EngineSnapshot {
         check(pendingBlasts.isEmpty()) { "Snapshot taken mid-move" }
         return EngineSnapshot(

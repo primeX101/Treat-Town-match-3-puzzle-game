@@ -25,4 +25,8 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    // Level files ship in the app's assets; tests validate them from there.
+    val levelsDir = rootProject.layout.projectDirectory.dir("app/src/main/assets/levels")
+    inputs.dir(levelsDir).withPropertyName("levels")
+    systemProperty("treattown.levelsDir", levelsDir.asFile.absolutePath)
 }

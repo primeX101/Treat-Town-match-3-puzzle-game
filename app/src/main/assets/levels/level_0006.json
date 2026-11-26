@@ -1,0 +1,10 @@
+{
+  "id": 6, "rows": 7, "cols": 7,
+  "colors": ["CUPCAKE", "DONUT", "MACARON", "COOKIE", "CHERRY"],
+  "moves": 22,
+  "goals": [
+    { "type": "COLLECT", "color": "CUPCAKE", "count": 15 },
+    { "type": "SCORE", "points": 2500 }
+  ],
+  "starScores": [2500, 4000, 5500]
+}

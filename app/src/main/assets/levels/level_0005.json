@@ -1,0 +1,16 @@
+{
+  "id": 5, "rows": 7, "cols": 7,
+  "colors": ["CUPCAKE", "DONUT", "COOKIE", "MUFFIN"],
+  "moves": 22,
+  "goals": [{ "type": "COLLECT", "color": "COOKIE", "count": 18 }],
+  "starScores": [800, 2200, 3600],
+  "layout": [
+    "# . . . . . #",
+    ". . . . . . .",
+    ". . . . . . .",
+    ". . . . . . .",
+    ". . . . . . .",
+    ". . . . . . .",
+    "# . . . . . #"
+  ]
+}

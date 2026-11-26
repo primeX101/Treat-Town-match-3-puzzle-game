@@ -1,0 +1,21 @@
+{
+  "id": 10, "rows": 8, "cols": 8,
+  "colors": ["CUPCAKE", "DONUT", "MACARON", "COOKIE", "MUFFIN"],
+  "moves": 25,
+  "goals": [
+    { "type": "COLLECT", "color": "CUPCAKE", "count": 14 },
+    { "type": "COLLECT", "color": "DONUT", "count": 14 },
+    { "type": "COLLECT", "color": "MUFFIN", "count": 14 }
+  ],
+  "starScores": [2000, 4500, 7000],
+  "layout": [
+    "# # . . . . # #",
+    "# . . . . . . #",
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". . . . . . . .",
+    "# . . . . . . #",
+    "# # . . . . # #"
+  ]
+}

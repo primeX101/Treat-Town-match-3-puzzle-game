@@ -1,0 +1,7 @@
+{
+  "id": 2, "rows": 6, "cols": 6,
+  "colors": ["CUPCAKE", "DONUT", "MACARON", "COOKIE"],
+  "moves": 20,
+  "goals": [{ "type": "COLLECT", "color": "DONUT", "count": 15 }],
+  "starScores": [500, 1400, 2400]
+}

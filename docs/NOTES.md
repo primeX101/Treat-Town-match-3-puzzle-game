@@ -46,6 +46,34 @@ Where the brief left room for interpretation, the engine does this:
   score). Restoring and replaying the same moves gives identical results.
 - **Text layout format** for tests and the level editor is documented in `BoardParser`.
 
+## Playable board (M2)
+
+- **Level files:** `app/src/main/assets/levels/level_XXXX.json`, parsed by `LevelSpec`
+  (`:core:match3`). Fields: `id, rows, cols, colors, moves, goals, starScores[3],
+  difficulty, layout (optional BoardParser rows: # hole, . random, or a pre-placed tile),
+  spawnWeights, seed`. Goals so far: `COLLECT {color,count}` and `SCORE {points}`;
+  `CLEAR_ALL` and `BRING_DOWN` arrive with obstacles in M3.
+- `LevelFilesTest` validates every shipped level and requires a simple greedy bot to win
+  the first 10 levels at least 90% of the time (currently 96–100%).
+- **GameSession** wraps the engine: moves, goal counting (emits `GoalCollected` right after
+  each `TilesCleared`), win/fail, stars, `addMoves` for the +5 offer, and the Treat Bonus
+  (`TreatBonus` event, then one random rocket per leftover move, each fired).
+- **Animation pipeline:** `BoardAnimator` (pure Kotlin, unit-tested) turns events into
+  phases (swap, bounce, match, activation effect, clear, create, fall+spawn, shuffle,
+  callout) driven by `withFrameNanos`. The Canvas reads plain visuals and redraws on a
+  frame tick, with no recomposition per frame. Tile art is pre-rendered once per cell size.
+  Cascade steps are separated by an 80 ms pause. The Treat Bonus plays at 3x and a tap skips it.
+- **Sync rule:** the ViewModel versions the board. Each `Turn` carries from/to versions;
+  if the UI's animator is on another version (rotation, process death), it resyncs to the
+  current board instead of replaying. Input is locked until the UI reports the version
+  it finished.
+- **Process death:** the session snapshot (JSON, a few KB) is stored in `SavedStateHandle`
+  after every move. Verified on an emulator with `am kill`.
+- **To tune in M4:** star thresholds ignore the Treat Bonus, so 3 stars come too easily
+  (level 1 scored 11k against a 3-star mark of 2k).
+- **Emulator note:** the Android 16.1 (API 36.1) emulator image crashes in SurfaceFlinger
+  on this PC. Use the `TreatTown_API35` AVD with `-gpu swiftshader_indirect`.
+
 ## Toolchain versions (M0)
 
 | Tool | Version |
@@ -65,6 +93,7 @@ Where the brief left room for interpretation, the engine does this:
 | kotlinx.serialization | 1.9.0 |
 | core-splashscreen | 1.0.1 |
 | JUnit | 5.13.4 |
+| androidx.hilt (lifecycle-viewmodel-compose) | 1.3.0 (replaces the deprecated hilt-navigation-compose) |
 
 Versions may be bumped when the project is first synced in Android Studio; this
 table is updated each milestone.

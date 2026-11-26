@@ -1,0 +1,7 @@
+{
+  "id": 3, "rows": 7, "cols": 7,
+  "colors": ["CUPCAKE", "DONUT", "MACARON", "CHERRY"],
+  "moves": 20,
+  "goals": [{ "type": "SCORE", "points": 2000 }],
+  "starScores": [2000, 3500, 5000]
+}

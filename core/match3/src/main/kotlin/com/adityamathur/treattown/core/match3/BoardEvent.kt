@@ -53,4 +53,18 @@ sealed interface BoardEvent {
 
     /** No moves were left. Tiles moved as listed; [recolored] tiles changed colour. */
     data class Shuffle(val moves: List<TileMove>, val recolored: Map<Int, TileColor>) : BoardEvent
+
+    /**
+     * Cleared tiles counted towards goal [goalIndex] (emitted by [GameSession] right after
+     * the matching [TilesCleared]). [remaining] is what is left of that goal.
+     */
+    data class GoalCollected(
+        val goalIndex: Int,
+        val positions: List<Pos>,
+        val tiles: List<Tile>,
+        val remaining: Int,
+    ) : BoardEvent
+
+    /** All goals done: [movesLeft] leftover moves now become rockets that fire. */
+    data class TreatBonus(val movesLeft: Int) : BoardEvent
 }

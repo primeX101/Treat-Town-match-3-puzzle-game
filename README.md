@@ -12,9 +12,10 @@ grandmother's run-down dessert town and restores it district by district.
 | Milestone | Scope | State |
 |---|---|---|
 | M0 | Project skeleton, modules, git, docs | Done |
-| M1 | `:core:match3` engine: matches, specials, combos, cascades, shuffle (67 tests) | Done |
-| M2 | Playable board, animation pipeline, goals, moves, 10 levels | Next |
-| M3–M9 | See `docs/NOTES.md` | Planned |
+| M1 | `:core:match3` engine: matches, specials, combos, cascades, shuffle | Done |
+| M2 | Playable board, animation pipeline, goals, moves, win/fail, 10 levels | Done |
+| M3 | Obstacles, hints, level-start/win/fail flow, level map, save/load, lives | Next |
+| M4–M9 | See `docs/NOTES.md` | Planned |
 
 Engine rules and design decisions: `docs/NOTES.md` → "Engine rules".
 
@@ -77,3 +78,12 @@ production AdMob unit IDs. They live in `local.properties` or
 ## Library versions
 
 See `gradle/libs.versions.toml` (single source of truth) and `docs/NOTES.md`.
+
+## Run on an emulator (Windows, command line)
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd TreatTown_API35 -gpu swiftshader_indirect
+./gradlew installDebug
+```
+
+Or press Run in Android Studio. The app installs as "Treat Town" (`com.adityamathur.treattown.debug`).
