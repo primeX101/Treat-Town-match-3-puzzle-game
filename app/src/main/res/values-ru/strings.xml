@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_channel">Напоминания</string>
+    <string name="notif_channel_description">Жизни восполнены, ежедневный подарок и события (не чаще раза в день)</string>
+    <string name="notif_lives_title">Жизни восполнены!</string>
+    <string name="notif_lives_text">Treat Town скучает. Заходите сыграть уровень.</string>
+    <string name="notif_gift_title">Вас ждёт ежедневный подарок</string>
+    <string name="notif_gift_text">Откройте сегодняшний подарок, пока он не пропал.</string>
+    <string name="notif_event_title">Событие закончится через 3 часа</string>
+    <string name="notif_event_text">Заберите последние награды, пока не поздно!</string>
+</resources>

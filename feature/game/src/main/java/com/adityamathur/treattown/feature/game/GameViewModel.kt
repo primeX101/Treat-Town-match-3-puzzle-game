@@ -10,6 +10,10 @@ import com.adityamathur.treattown.core.data.QuestStats
 import com.adityamathur.treattown.core.data.RemoteConfig
 import com.adityamathur.treattown.core.data.RemoteKeys
 import com.adityamathur.treattown.core.data.Economy
+import com.adityamathur.treattown.core.data.GameSettings
+import com.adityamathur.treattown.feature.game.feel.SoundEffects
+import com.adityamathur.treattown.feature.game.tutorial.TutorialStep
+import com.adityamathur.treattown.feature.game.tutorial.Tutorials
 import com.adityamathur.treattown.core.match3.SpecialType
 import com.adityamathur.treattown.core.data.LevelRepository
 import com.adityamathur.treattown.core.data.LivesStatus
@@ -76,6 +80,11 @@ data class GameUiState(
     val noLivesForRetry: Boolean = false,
     val hint: Move? = null,
     val hintToken: Int = 0,
+    val settings: GameSettings = GameSettings(),
+    /** Guided tutorial step on screen (after any obstacle intro card). */
+    val tutorial: TutorialStep? = null,
+    /** The swap the SWAP step asks for. */
+    val tutorialMove: Move? = null,
 )
 
 /** The board the UI should show for [version] (on first draw or to resync). */
@@ -90,7 +99,14 @@ class GameViewModel @Inject constructor(
     private val levels: LevelRepository,
     private val player: PlayerRepository,
     private val remote: RemoteConfig,
+    val sound: SoundEffects,
 ) : ViewModel() {
+
+    /** Tutorial ids already shown (kept in step with the saved progress). */
+    private var seenTutorials: Set<String> = emptySet()
+
+    /** Tutorial cards waiting for the current turn's animations to finish, then for each other. */
+    private val pendingTutorials = ArrayDeque<TutorialStep>()
 
     private val route = savedState.toRoute<GameRoute>()
     private val levelId = route.levelId
@@ -117,15 +133,19 @@ class GameViewModel @Inject constructor(
     val turns: Flow<Turn> = turnChannel.receiveAsFlow()
 
     init {
+        sound.load()
         viewModelScope.launch { load(restart = false) }
         viewModelScope.launch {
             player.progress.collect { p ->
+                sound.enabled = p.settings.sound
+                seenTutorials = seenTutorials + p.seenTutorials
                 _ui.update {
                     it.copy(
                         coins = p.coins,
                         lives = player.livesStatus(p),
                         boosters = p.boosters,
                         streakToWinBack = if (p.streakAtRiskLevel == levelId) p.streakAtRisk else 0,
+                        settings = p.settings,
                     )
                 }
             }
@@ -142,7 +162,7 @@ class GameViewModel @Inject constructor(
     /** Booster bar: Hammer and Hand Swap wait for taps on the board; Shuffle fires at once. */
     fun selectBooster(type: BoosterType) {
         val state = _ui.value
-        if (state.inputLocked || state.paused || session?.status != SessionStatus.PLAYING) return
+        if (state.inputLocked || state.paused || state.tutorial != null || session?.status != SessionStatus.PLAYING) return
         if (!testMode && (state.boosters[type] ?: 0) <= 0) return
         when (type) {
             BoosterType.HAMMER -> toggleMode(BoosterMode.HAMMER)
@@ -209,6 +229,14 @@ class GameViewModel @Inject constructor(
             board = newBoard
             if (result.valid) {
                 if (!testMode) result.move?.let { player.recordQuestStats(questStats(it)) }
+                if (!testMode && result.status == SessionStatus.PLAYING) {
+                    val active = _ui.value.tutorial
+                    Tutorials.afterTurn(result.events, seenTutorials, active).forEach { if (it !in pendingTutorials) pendingTutorials += it }
+                    if (active == TutorialStep.SWAP) {
+                        markTutorial(TutorialStep.SWAP)
+                        _ui.update { it.copy(tutorial = null, tutorialMove = null) }
+                    }
+                }
                 lastTreatBonus = result.treatBonusMoves
                 when (result.status) {
                     SessionStatus.WON -> recordOutcome(won = true, s)
@@ -251,11 +279,50 @@ class GameViewModel @Inject constructor(
     fun dismissIntro() {
         val type = _ui.value.intro ?: return
         _ui.update { it.copy(intro = null) }
-        viewModelScope.launch { player.markIntroSeen(type) }
+        viewModelScope.launch {
+            player.markIntroSeen(type)
+            session?.let { showStartTutorial(it) }
+        }
+    }
+
+    /** "Got it" on a tutorial card. */
+    fun dismissTutorial() {
+        val step = _ui.value.tutorial ?: return
+        if (!step.isCard) return
+        markTutorial(step)
+        _ui.update { it.copy(tutorial = null) }
+        if (_ui.value.status == SessionStatus.PLAYING) showNextCard()
+    }
+
+    private fun showNextCard() {
+        while (pendingTutorials.isNotEmpty()) {
+            val next = pendingTutorials.removeFirst()
+            if (next.id !in seenTutorials) {
+                _ui.update { it.copy(tutorial = next) }
+                return
+            }
+        }
+    }
+
+    private fun markTutorial(step: TutorialStep) {
+        seenTutorials = seenTutorials + step.id
+        viewModelScope.launch { player.markTutorialSeen(step.id) }
+    }
+
+    private suspend fun showStartTutorial(s: GameSession) {
+        val step = Tutorials.atLevelStart(levelId, seenTutorials, s.movesUsed, testMode) ?: return
+        val move = if (step == TutorialStep.SWAP) withContext(Dispatchers.Default) { s.hint() } else null
+        if (step == TutorialStep.SWAP && move == null) return
+        _ui.update { it.copy(tutorial = step, tutorialMove = move) }
     }
 
     fun setPaused(paused: Boolean) {
         _ui.update { it.copy(paused = paused) }
+    }
+
+    /** Sound, music and haptics switches on the pause card. */
+    fun updateSettings(change: (GameSettings) -> GameSettings) {
+        viewModelScope.launch { player.updateSettings(change) }
     }
 
     /** +5 moves for coins after running out. */
@@ -283,7 +350,8 @@ class GameViewModel @Inject constructor(
             retrySpecials = specials
             savedState.remove<String>(KEY_SESSION)
             savedState[KEY_OUTCOME_RECORDED] = false
-            _ui.update { it.copy(showResult = false, inputLocked = true, noLivesForRetry = false, rewardCoins = 0) }
+            pendingTutorials.clear()
+            _ui.update { it.copy(showResult = false, inputLocked = true, noLivesForRetry = false, rewardCoins = 0, tutorial = null, tutorialMove = null) }
             load(restart = true)
         }
     }
@@ -351,6 +419,8 @@ class GameViewModel @Inject constructor(
         }
         _resets.value++
         publish()
+        seenTutorials = seenTutorials + player.current().seenTutorials
+        if (intro == null) showStartTutorial(s)
     }
 
     /** After repeated fails, spawns lean a little towards the goal colours (Remote Config). */
@@ -364,6 +434,7 @@ class GameViewModel @Inject constructor(
 
     private fun publish() {
         val s = session ?: return
+        if (s.status != SessionStatus.PLAYING) pendingTutorials.clear() else if (_ui.value.tutorial == null) showNextCard()
         _ui.update {
             it.copy(
                 movesLeft = s.movesLeft,

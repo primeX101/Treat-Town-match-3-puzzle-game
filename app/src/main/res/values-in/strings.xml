@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_channel">Pengingat</string>
+    <string name="notif_channel_description">Nyawa penuh, hadiah harian, dan event (paling banyak sekali sehari)</string>
+    <string name="notif_lives_title">Nyawamu sudah penuh!</string>
+    <string name="notif_lives_text">Treat Town merindukanmu. Ayo main satu level.</string>
+    <string name="notif_gift_title">Hadiah harian menunggumu</string>
+    <string name="notif_gift_text">Buka hadiah hari ini sebelum hilang.</string>
+    <string name="notif_event_title">Event berakhir dalam 3 jam</string>
+    <string name="notif_event_text">Ambil hadiah terakhirmu sebelum selesai!</string>
+</resources>

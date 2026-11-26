@@ -15,7 +15,9 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.io.InputStream
@@ -222,6 +224,16 @@ class PlayerRepository @Inject constructor(
             }
         }
         return ok
+    }
+
+    val settings: Flow<GameSettings> = store.data.map { it.settings }.distinctUntilChanged()
+
+    suspend fun updateSettings(change: (GameSettings) -> GameSettings) {
+        store.updateData { p -> p.copy(settings = change(p.settings)) }
+    }
+
+    suspend fun markTutorialSeen(id: String) {
+        store.updateData { p -> if (id in p.seenTutorials) p else p.copy(seenTutorials = p.seenTutorials + id) }
     }
 
     suspend fun markIntroSeen(type: com.adityamathur.treattown.core.match3.ObstacleType) {

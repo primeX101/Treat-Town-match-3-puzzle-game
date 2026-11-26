@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_level_title">Niveau %1$d</string>
+    <string name="game_test_level">Niveau de test</string>
+    <string name="game_moves">Coups</string>
+    <string name="game_score">Score</string>
+    <string name="game_back">Retour à la carte</string>
+    <string name="game_pause">Pause</string>
+    <string name="game_board_description">Plateau de jeu, %1$d sur %2$d. Faites glisser une douceur sur sa voisine pour les échanger.</string>
+    <string name="game_loading">Votre niveau cuit au four…</string>
+    <string name="game_load_error">Impossible de charger ce niveau.</string>
+    <string name="game_goal_score">Score : %1$d</string>
+    <string name="game_goal_collect_description">%2$s : encore %1$d à récolter</string>
+    <string name="game_goal_score_description">Atteignez %1$d points</string>
+    <string name="game_goal_clear_description">%2$s : encore %1$d à enlever</string>
+    <string name="game_goal_bring_down_description">Boîtes cadeaux à faire descendre : %1$d</string>
+    <string name="action_close">Fermer</string>
+
+    <string name="dessert_cupcake">cupcakes</string>
+    <string name="dessert_donut">beignets</string>
+    <string name="dessert_macaron">macarons</string>
+    <string name="dessert_cookie">cookies</string>
+    <string name="dessert_cherry">cerises</string>
+    <string name="dessert_muffin">muffins aux myrtilles</string>
+
+    <string name="obstacle_crate">couches de caisse</string>
+    <string name="obstacle_chain">chaînes</string>
+    <string name="obstacle_frosting">couches de glaçage</string>
+    <string name="obstacle_syrup">sirop</string>
+    <string name="obstacle_cookie_jar">couches de bocal à cookies</string>
+    <string name="obstacle_gift_box">boîtes cadeaux</string>
+
+    <string name="difficulty_hard">DIFFICILE</string>
+    <string name="difficulty_super_hard">TRÈS DIFFICILE</string>
+
+    <string name="callout_yum">Miam !</string>
+    <string name="callout_awesome">Génial !</string>
+    <string name="callout_incredible">Incroyable !</string>
+    <string name="callout_treat_tastic">Gourmantastique !</string>
+    <string name="callout_treat_bonus">Bonus gourmand !</string>
+
+    <string name="level_start_goals">Objectifs</string>
+    <string name="level_start_moves">Coups : %1$d</string>
+    <string name="level_start_play">Jouer</string>
+
+    <string name="lives_none_title">Plus de vies</string>
+    <string name="lives_next_in">Prochaine vie dans %1$s</string>
+    <string name="lives_refill">Recharger les vies pour %1$d pièces</string>
+    <string name="coins_balance">Pièces : %1$d</string>
+
+    <string name="win_title">Niveau réussi !</string>
+    <string name="win_stars_description">%1$d étoile(s) sur 3</string>
+    <string name="win_treat_bonus">Bonus gourmand : %1$d coup(s) changé(s) en fusées</string>
+    <string name="win_coins">+%1$d pièces</string>
+    <string name="win_next">Niveau suivant</string>
+    <string name="result_levels">Carte</string>
+    <string name="fail_title">Plus de coups</string>
+    <string name="fail_so_close">Presque ! Il ne reste que %1$d %% de l’objectif.</string>
+    <string name="fail_goal_left">Il reste %1$d %% de l’objectif. Vous pouvez le faire !</string>
+    <string name="fail_extra_moves">+%1$d coups pour %2$d pièces</string>
+    <string name="fail_retry">Réessayer</string>
+
+    <string name="intro_new">Nouveau !</string>
+    <string name="intro_got_it">Compris</string>
+    <string name="intro_crate_title">Caisses</string>
+    <string name="intro_crate_body">Faites des combinaisons juste à côté d’une caisse pour la casser. Les caisses épaisses demandent plusieurs coups. Les spéciaux les cassent aussi.</string>
+    <string name="intro_frosting_title">Glaçage</string>
+    <string name="intro_frosting_body">Le glaçage se cache sous les douceurs. Enlevez la douceur du dessus pour faire fondre une couche.</string>
+    <string name="intro_chain_title">Chaînes</string>
+    <string name="intro_chain_body">Les douceurs enchaînées ne peuvent pas bouger. Combinez-les ou frappez-les avec un spécial pour les libérer.</string>
+    <string name="intro_gift_title">Boîtes cadeaux</string>
+    <string name="intro_gift_body">Enlevez les douceurs sous une boîte cadeau pour qu’elle descende jusqu’à la dernière rangée et soit livrée.</string>
+    <string name="intro_jar_title">Bocaux à cookies</string>
+    <string name="intro_jar_body">Faites une combinaison à côté d’un bocal pour en faire sortir un cookie. Videz tous les bocaux !</string>
+    <string name="intro_syrup_title">Sirop</string>
+    <string name="intro_syrup_body">Le sirop s’étend après chaque coup qui ne le touche pas. Faites des combinaisons à côté pour l’essuyer.</string>
+
+    <string name="booster_rocket">Fusée</string>
+    <string name="booster_bomb">Bombe</string>
+    <string name="booster_rainbow">Tourbillon arc-en-ciel</string>
+    <string name="booster_hammer">Marteau</string>
+    <string name="booster_hand_swap">Échange libre</string>
+    <string name="booster_shuffle">Mélange</string>
+    <string name="booster_hammer_hint">Touchez une case pour l’écraser</string>
+    <string name="booster_hand_swap_hint">Touchez deux cases pour les échanger</string>
+    <string name="level_start_boosters">Bonus</string>
+    <string name="booster_selected">%1$s, sélectionné</string>
+    <string name="booster_count">%1$s, reste : %2$d</string>
+    <string name="streak_title">Série de victoires : %1$d</string>
+    <string name="streak_reward">Votre série commence ce niveau avec :</string>
+    <string name="streak_win_back">Votre série de %1$d est en attente. Gagnez ce niveau au prochain essai pour la garder !</string>
+    <string name="streak_hint">Gagnez des niveaux d’affilée pour commencer avec des spéciaux gratuits !</string>
+
+    <string name="pause_title">Pause</string>
+    <string name="pause_resume">Reprendre</string>
+    <string name="pause_quit">Quitter le niveau</string>
+    <string name="pause_quit_warning">Quitter maintenant fait perdre la vie de cet essai.</string>
+    <string name="pause_sound">Effets sonores</string>
+    <string name="pause_music">Musique</string>
+    <string name="pause_haptics">Vibrations</string>
+
+    <string name="tutorial_swap">Faites glisser la douceur brillante sur sa voisine pour aligner 3 !</string>
+    <string name="tutorial_goals_title">Votre objectif</string>
+    <string name="tutorial_goals_body">Récoltez les douceurs affichées en haut avant d’être à court de coups. Les coups restants à la fin se changent en fusées !</string>
+    <string name="tutorial_rocket_title">Vous avez fait une fusée !</string>
+    <string name="tutorial_rocket_body">Alignez 4 douceurs pour en créer une. Combinez-la ou déplacez-la pour vider toute une ligne ou colonne.</string>
+    <string name="tutorial_bomb_title">Vous avez fait une bombe !</string>
+    <string name="tutorial_bomb_body">Faites une forme en L ou en T pour en créer une. Elle fait tout exploser autour d’elle, deux fois !</string>
+    <string name="tutorial_kite_title">Vous avez fait un cerf-volant !</string>
+    <string name="tutorial_kite_body">Formez un carré de 4 pour en créer un. Il s’envole vers un objectif et le frappe pour vous.</string>
+    <string name="tutorial_rainbow_title">Vous avez fait un tourbillon arc-en-ciel !</string>
+    <string name="tutorial_rainbow_body">Alignez 5 douceurs pour en créer un. Échangez-le avec n’importe quelle douceur pour enlever toutes celles de ce type.</string>
+    <string name="tutorial_boosters_title">Bonus</string>
+    <string name="tutorial_boosters_body">Bloqué ? Le marteau écrase une case, l’échange libre échange deux cases au choix et le mélange remue le plateau. Aucun ne coûte de coup.</string>
+</resources>

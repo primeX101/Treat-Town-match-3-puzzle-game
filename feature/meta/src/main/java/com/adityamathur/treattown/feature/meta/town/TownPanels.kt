@@ -14,7 +14,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -72,7 +76,7 @@ private val Gold = Color(0xFFFFC83D)
 @Composable
 fun FeatureRow(state: TownUiState, onOpen: (Panel) -> Unit) {
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
@@ -91,7 +95,7 @@ private fun FeatureButton(label: String, badge: Boolean, icon: @Composable () ->
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .width(68.dp)
+            .width(76.dp)
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClickLabel = label, onClick = onClick)
             .semantics(mergeDescendants = true) { role = Role.Button },
@@ -102,7 +106,14 @@ private fun FeatureButton(label: String, badge: Boolean, icon: @Composable () ->
             }
             if (badge) Box(Modifier.size(14.dp).align(Alignment.TopEnd).clip(CircleShape).background(Strawberry).border(2.dp, Color.White, CircleShape))
         }
-        Text(label, color = Cocoa, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 13.sp)
+        // One line that shrinks to fit, so long words (German, Russian) never break mid-word.
+        BasicText(
+            label,
+            style = TextStyle(color = Cocoa, fontSize = 11.sp, textAlign = TextAlign.Center),
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = 11.sp, stepSize = 0.5.sp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        )
     }
 }
 
@@ -178,7 +189,7 @@ fun GiftPanel(state: TownUiState, onClaim: () -> Unit, onClose: () -> Unit) {
             onClick = onClaim,
             enabled = state.giftClaimable,
             colors = ButtonDefaults.buttonColors(containerColor = Strawberry),
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         ) { Text(stringResource(if (state.giftClaimable) R.string.gift_claim else R.string.gift_come_back)) }
         // "Double it with a video" (rewarded ad) arrives in M8.
     }
@@ -205,7 +216,7 @@ fun QuestsPanel(state: TownUiState, onClaim: (Int) -> Unit, onClaimWeekly: () ->
             onClick = onClaimWeekly,
             enabled = state.weeklyDone >= Quests.WEEKLY_GOAL && !state.weeklyClaimed,
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB8860B)),
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         ) { Text(stringResource(if (state.weeklyClaimed) R.string.quests_weekly_done else R.string.quests_weekly_open)) }
     }
 }
@@ -229,7 +240,7 @@ private fun QuestRow(q: QuestState, onClaim: () -> Unit) {
                 else -> Button(
                     onClick = onClaim, enabled = q.done,
                     colors = ButtonDefaults.buttonColors(containerColor = Strawberry),
-                    modifier = Modifier.height(48.dp),
+                    modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.quests_coins, Quests.COINS_PER_QUEST)) }
             }
         }
@@ -296,7 +307,7 @@ fun EventPanel(state: TownUiState, nowMs: Long, onClaim: (Int) -> Unit, onPlay: 
             }
         }
         Spacer(Modifier.height(10.dp))
-        OutlinedButton(onClick = onPlay, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.event_play), color = Cocoa) }
+        OutlinedButton(onClick = onPlay, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.event_play), color = Cocoa) }
     }
 }
 
@@ -414,44 +425,11 @@ fun PiggyPanel(state: TownUiState, onClose: () -> Unit) {
         Text(stringResource(R.string.piggy_how), color = Cocoa, textAlign = TextAlign.Center)
         Spacer(Modifier.height(12.dp))
         // Breaking the piggy bank is an in-app purchase; the shop arrives in M8.
-        Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.piggy_break_soon)) }
+        Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.piggy_break_soon)) }
     }
 }
 
 // ---------------------------------------------------------------- settings
-
-@Composable
-fun SettingsPanel(
-    state: TownUiState,
-    debugTools: Boolean,
-    onNotifications: (Boolean) -> Unit,
-    onDebugEvent: (EventTheme?) -> Unit,
-    onClose: () -> Unit,
-) {
-    PanelFrame(stringResource(R.string.feature_settings), onClose) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_notifications), color = Cocoa, fontWeight = FontWeight.SemiBold)
-                Text(stringResource(R.string.settings_notifications_hint), color = Cocoa.copy(alpha = 0.7f), fontSize = 12.sp)
-            }
-            Switch(checked = state.notificationsEnabled, onCheckedChange = onNotifications)
-        }
-        // Sound, music, haptics, language, privacy and purchases join here in M7–M8.
-        if (debugTools) {
-            Spacer(Modifier.height(16.dp))
-            Text("DEV: force a live event", color = Strawberry, fontWeight = FontWeight.Bold)
-            @OptIn(ExperimentalLayoutApi::class)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                (listOf<EventTheme?>(null) + EventTheme.entries).forEach { t ->
-                    OutlinedButton(
-                        onClick = { onDebugEvent(t) },
-                        border = androidx.compose.foundation.BorderStroke(2.dp, if (state.debugEvent == t) Strawberry else Color(0xFFEADBD0)),
-                    ) { Text(t?.name ?: "OFF", fontSize = 11.sp) }
-                }
-            }
-        }
-    }
-}
 
 /** Soft prompt before the system permission dialog (Android 13+), shown once. */
 @Composable
@@ -461,10 +439,10 @@ fun NotificationPrompt(onAllow: () -> Unit, onLater: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.notif_prompt_body), color = Cocoa, textAlign = TextAlign.Center)
         Spacer(Modifier.height(16.dp))
-        Button(onClick = onAllow, colors = ButtonDefaults.buttonColors(containerColor = Strawberry), modifier = Modifier.fillMaxWidth().height(52.dp)) {
+        Button(onClick = onAllow, colors = ButtonDefaults.buttonColors(containerColor = Strawberry), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             Text(stringResource(R.string.notif_prompt_yes))
         }
-        TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.notif_prompt_no), color = Cocoa) }
+        TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.notif_prompt_no), color = Cocoa) }
     }
 }
 

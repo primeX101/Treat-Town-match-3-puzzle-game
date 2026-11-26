@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_channel">Hatırlatıcılar</string>
+    <string name="notif_channel_description">Canlar dolu, günlük hediye ve etkinlikler (günde en fazla bir tane)</string>
+    <string name="notif_lives_title">Canların doldu!</string>
+    <string name="notif_lives_text">Treat Town seni özledi. Gel bir bölüm oyna.</string>
+    <string name="notif_gift_title">Günlük hediyen seni bekliyor</string>
+    <string name="notif_gift_text">Bugünün hediyesini kaybolmadan aç.</string>
+    <string name="notif_event_title">Etkinlik 3 saat içinde bitiyor</string>
+    <string name="notif_event_text">Bitmeden son ödüllerini al!</string>
+</resources>

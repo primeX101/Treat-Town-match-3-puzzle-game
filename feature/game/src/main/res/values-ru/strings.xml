@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_level_title">Уровень %1$d</string>
+    <string name="game_test_level">Тестовый уровень</string>
+    <string name="game_moves">Ходы</string>
+    <string name="game_score">Очки</string>
+    <string name="game_back">Назад к карте</string>
+    <string name="game_pause">Пауза</string>
+    <string name="game_board_description">Игровое поле %1$d на %2$d. Перетащите сладость на соседнюю клетку, чтобы поменять их местами.</string>
+    <string name="game_loading">Выпекаем уровень…</string>
+    <string name="game_load_error">Не удалось загрузить уровень.</string>
+    <string name="game_goal_score">Очки: %1$d</string>
+    <string name="game_goal_collect_description">%2$s: осталось собрать %1$d</string>
+    <string name="game_goal_score_description">Наберите очков: %1$d</string>
+    <string name="game_goal_clear_description">%2$s: осталось убрать %1$d</string>
+    <string name="game_goal_bring_down_description">Подарочные коробки: осталось спустить %1$d</string>
+    <string name="action_close">Закрыть</string>
+
+    <string name="dessert_cupcake">Капкейки</string>
+    <string name="dessert_donut">Пончики</string>
+    <string name="dessert_macaron">Макаруны</string>
+    <string name="dessert_cookie">Печенье</string>
+    <string name="dessert_cherry">Вишни</string>
+    <string name="dessert_muffin">Черничные маффины</string>
+
+    <string name="obstacle_crate">Слои ящиков</string>
+    <string name="obstacle_chain">Цепи</string>
+    <string name="obstacle_frosting">Слои глазури</string>
+    <string name="obstacle_syrup">Сироп</string>
+    <string name="obstacle_cookie_jar">Слои банок с печеньем</string>
+    <string name="obstacle_gift_box">Подарочные коробки</string>
+
+    <string name="difficulty_hard">СЛОЖНО</string>
+    <string name="difficulty_super_hard">ОЧЕНЬ СЛОЖНО</string>
+
+    <string name="callout_yum">Ням!</string>
+    <string name="callout_awesome">Здорово!</string>
+    <string name="callout_incredible">Невероятно!</string>
+    <string name="callout_treat_tastic">Сладкотастика!</string>
+    <string name="callout_treat_bonus">Сладкий бонус!</string>
+
+    <string name="level_start_goals">Цели</string>
+    <string name="level_start_moves">Ходы: %1$d</string>
+    <string name="level_start_play">Играть</string>
+
+    <string name="lives_none_title">Жизни закончились</string>
+    <string name="lives_next_in">Следующая жизнь через %1$s</string>
+    <string name="lives_refill">Восполнить жизни (монеты: %1$d)</string>
+    <string name="coins_balance">Монеты: %1$d</string>
+
+    <string name="win_title">Уровень пройден!</string>
+    <string name="win_stars_description">Звёзды: %1$d из 3</string>
+    <string name="win_treat_bonus">Сладкий бонус: ходы, ставшие ракетами: %1$d</string>
+    <string name="win_coins">Монеты: +%1$d</string>
+    <string name="win_next">Следующий уровень</string>
+    <string name="result_levels">Карта</string>
+    <string name="fail_title">Ходы закончились</string>
+    <string name="fail_so_close">Почти! До цели осталось всего %1$d%%.</string>
+    <string name="fail_goal_left">До цели осталось %1$d%%. У вас получится!</string>
+    <string name="fail_extra_moves">Ходы +%1$d (монеты: %2$d)</string>
+    <string name="fail_retry">Ещё раз</string>
+
+    <string name="intro_new">Новинка!</string>
+    <string name="intro_got_it">Понятно</string>
+    <string name="intro_crate_title">Ящики</string>
+    <string name="intro_crate_body">Собирайте комбинации рядом с ящиком, чтобы разбить его. Толстым ящикам нужно несколько ударов. Особые сладости тоже их разбивают.</string>
+    <string name="intro_frosting_title">Глазурь</string>
+    <string name="intro_frosting_body">Глазурь прячется под сладостями. Уберите сладость сверху, и один слой растает.</string>
+    <string name="intro_chain_title">Цепи</string>
+    <string name="intro_chain_body">Сладости в цепях не двигаются. Соберите их в комбинацию или ударьте особой сладостью, чтобы освободить.</string>
+    <string name="intro_gift_title">Подарочные коробки</string>
+    <string name="intro_gift_body">Убирайте сладости под подарочной коробкой, чтобы она опустилась в нижний ряд и была доставлена.</string>
+    <string name="intro_jar_title">Банки с печеньем</string>
+    <string name="intro_jar_body">Соберите комбинацию рядом с банкой, и из неё выпадет печенье. Опустошите все банки!</string>
+    <string name="intro_syrup_title">Сироп</string>
+    <string name="intro_syrup_body">Сироп растекается после каждого хода, который его не задел. Собирайте комбинации рядом, чтобы стереть его.</string>
+
+    <string name="booster_rocket">Ракета</string>
+    <string name="booster_bomb">Бомба</string>
+    <string name="booster_rainbow">Радужный вихрь</string>
+    <string name="booster_hammer">Молоток</string>
+    <string name="booster_hand_swap">Свободный обмен</string>
+    <string name="booster_shuffle">Перемешать</string>
+    <string name="booster_hammer_hint">Нажмите на клетку, чтобы разбить её</string>
+    <string name="booster_hand_swap_hint">Нажмите на две клетки, чтобы поменять их</string>
+    <string name="level_start_boosters">Бустеры</string>
+    <string name="booster_selected">%1$s, выбрано</string>
+    <string name="booster_count">%1$s, осталось: %2$d</string>
+    <string name="streak_title">Серия побед: %1$d</string>
+    <string name="streak_reward">Ваша серия даёт на старте уровня:</string>
+    <string name="streak_win_back">Серия побед (%1$d) на паузе. Пройдите этот уровень со следующей попытки, чтобы сохранить её!</string>
+    <string name="streak_hint">Побеждайте подряд, чтобы начинать с бесплатными бонусами!</string>
+
+    <string name="pause_title">Пауза</string>
+    <string name="pause_resume">Продолжить</string>
+    <string name="pause_quit">Выйти из уровня</string>
+    <string name="pause_quit_warning">Если выйти сейчас, жизнь за эту попытку будет потрачена.</string>
+    <string name="pause_sound">Звуковые эффекты</string>
+    <string name="pause_music">Музыка</string>
+    <string name="pause_haptics">Вибрация</string>
+
+    <string name="tutorial_swap">Перетащите сияющую сладость на соседнюю, чтобы собрать линию из 3!</string>
+    <string name="tutorial_goals_title">Ваша цель</string>
+    <string name="tutorial_goals_body">Соберите сладости, показанные вверху, пока не кончились ходы. Оставшиеся в конце ходы превратятся в ракеты!</string>
+    <string name="tutorial_rocket_title">Вы сделали ракету!</string>
+    <string name="tutorial_rocket_body">Соберите 4 в линию, чтобы её создать. Сдвиньте или соберите её, чтобы очистить весь ряд или столбец.</string>
+    <string name="tutorial_bomb_title">Вы сделали бомбу!</string>
+    <string name="tutorial_bomb_body">Соберите комбинацию буквой Г или Т, чтобы её создать. Она взрывает всё вокруг, причём дважды!</string>
+    <string name="tutorial_kite_title">Вы сделали воздушного змея!</string>
+    <string name="tutorial_kite_body">Соберите 4 квадратом, чтобы его создать. Он долетит до цели и ударит по ней.</string>
+    <string name="tutorial_rainbow_title">Вы сделали радужный вихрь!</string>
+    <string name="tutorial_rainbow_body">Соберите 5 в линию, чтобы его создать. Поменяйте его с любой сладостью, и все такие сладости исчезнут.</string>
+    <string name="tutorial_boosters_title">Бустеры</string>
+    <string name="tutorial_boosters_body">Застряли? Молоток разбивает одну клетку, свободный обмен меняет любые две клетки, а «Перемешать» тасует поле. Ни один из них не тратит ход.</string>
+</resources>

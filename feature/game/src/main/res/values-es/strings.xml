@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_level_title">Nivel %1$d</string>
+    <string name="game_test_level">Nivel de prueba</string>
+    <string name="game_moves">Movimientos</string>
+    <string name="game_score">Puntos</string>
+    <string name="game_back">Volver al mapa</string>
+    <string name="game_pause">Pausa</string>
+    <string name="game_board_description">Tablero de juego de %1$d por %2$d. Arrastra un dulce sobre su vecino para intercambiarlos.</string>
+    <string name="game_loading">Horneando tu nivel…</string>
+    <string name="game_load_error">No se pudo cargar este nivel.</string>
+    <string name="game_goal_score">Puntos: %1$d</string>
+    <string name="game_goal_collect_description">%2$s: faltan %1$d</string>
+    <string name="game_goal_score_description">Consigue %1$d puntos</string>
+    <string name="game_goal_clear_description">%2$s: faltan %1$d</string>
+    <string name="game_goal_bring_down_description">Cajas de regalo por bajar: %1$d</string>
+    <string name="action_close">Cerrar</string>
+
+    <string name="dessert_cupcake">cupcakes</string>
+    <string name="dessert_donut">donas</string>
+    <string name="dessert_macaron">macarons</string>
+    <string name="dessert_cookie">galletas</string>
+    <string name="dessert_cherry">cerezas</string>
+    <string name="dessert_muffin">magdalenas de arándanos</string>
+
+    <string name="obstacle_crate">capas de caja</string>
+    <string name="obstacle_chain">cadenas</string>
+    <string name="obstacle_frosting">capas de glaseado</string>
+    <string name="obstacle_syrup">sirope</string>
+    <string name="obstacle_cookie_jar">capas de tarro de galletas</string>
+    <string name="obstacle_gift_box">cajas de regalo</string>
+
+    <string name="difficulty_hard">DIFÍCIL</string>
+    <string name="difficulty_super_hard">SÚPER DIFÍCIL</string>
+
+    <string name="callout_yum">¡Ñam!</string>
+    <string name="callout_awesome">¡Genial!</string>
+    <string name="callout_incredible">¡Increíble!</string>
+    <string name="callout_treat_tastic">¡Dulcetástico!</string>
+    <string name="callout_treat_bonus">¡Bono dulce!</string>
+
+    <string name="level_start_goals">Objetivos</string>
+    <string name="level_start_moves">Movimientos: %1$d</string>
+    <string name="level_start_play">Jugar</string>
+
+    <string name="lives_none_title">Sin vidas</string>
+    <string name="lives_next_in">Próxima vida en %1$s</string>
+    <string name="lives_refill">Recargar vidas por %1$d monedas</string>
+    <string name="coins_balance">Monedas: %1$d</string>
+
+    <string name="win_title">¡Nivel superado!</string>
+    <string name="win_stars_description">%1$d de 3 estrellas</string>
+    <string name="win_treat_bonus">Bono dulce: %1$d movimientos convertidos en cohetes</string>
+    <string name="win_coins">+%1$d monedas</string>
+    <string name="win_next">Siguiente nivel</string>
+    <string name="result_levels">Mapa</string>
+    <string name="fail_title">Sin movimientos</string>
+    <string name="fail_so_close">¡Casi! Solo falta el %1$d%% del objetivo.</string>
+    <string name="fail_goal_left">Falta el %1$d%% del objetivo. ¡Tú puedes!</string>
+    <string name="fail_extra_moves">+%1$d movimientos por %2$d monedas</string>
+    <string name="fail_retry">Reintentar</string>
+
+    <string name="intro_new">¡Nuevo!</string>
+    <string name="intro_got_it">Entendido</string>
+    <string name="intro_crate_title">Cajas</string>
+    <string name="intro_crate_body">Haz combinaciones junto a una caja para romperla. Las cajas gruesas necesitan más de un golpe. Los especiales también las rompen.</string>
+    <string name="intro_frosting_title">Glaseado</string>
+    <string name="intro_frosting_body">El glaseado se esconde bajo los dulces. Elimina el dulce de encima para derretir una capa.</string>
+    <string name="intro_chain_title">Cadenas</string>
+    <string name="intro_chain_body">Los dulces encadenados no se pueden mover. Combínalos o golpéalos con un especial para liberarlos.</string>
+    <string name="intro_gift_title">Cajas de regalo</string>
+    <string name="intro_gift_body">Elimina los dulces bajo una caja de regalo para que baje hasta la última fila y se entregue.</string>
+    <string name="intro_jar_title">Tarros de galletas</string>
+    <string name="intro_jar_body">Combina junto a un tarro para sacar una galleta. ¡Vacía todos los tarros!</string>
+    <string name="intro_syrup_title">Sirope</string>
+    <string name="intro_syrup_body">El sirope se extiende tras cada movimiento que no lo toca. Combina a su lado para limpiarlo.</string>
+
+    <string name="booster_rocket">Cohete</string>
+    <string name="booster_bomb">Bomba</string>
+    <string name="booster_rainbow">Remolino arcoíris</string>
+    <string name="booster_hammer">Martillo</string>
+    <string name="booster_hand_swap">Cambio libre</string>
+    <string name="booster_shuffle">Mezclar</string>
+    <string name="booster_hammer_hint">Toca una casilla para aplastarla</string>
+    <string name="booster_hand_swap_hint">Toca dos casillas para intercambiarlas</string>
+    <string name="level_start_boosters">Potenciadores</string>
+    <string name="booster_selected">%1$s, seleccionado</string>
+    <string name="booster_count">%1$s, quedan %2$d</string>
+    <string name="streak_title">Racha de victorias: %1$d</string>
+    <string name="streak_reward">Tu racha empieza este nivel con:</string>
+    <string name="streak_win_back">Tu racha de %1$d está en pausa. ¡Gana este nivel en tu próximo intento para conservarla!</string>
+    <string name="streak_hint">¡Gana niveles seguidos para empezar con especiales gratis!</string>
+
+    <string name="pause_title">En pausa</string>
+    <string name="pause_resume">Continuar</string>
+    <string name="pause_quit">Salir del nivel</string>
+    <string name="pause_quit_warning">Si sales ahora, gastarás la vida de este intento.</string>
+    <string name="pause_sound">Efectos de sonido</string>
+    <string name="pause_music">Música</string>
+    <string name="pause_haptics">Vibración</string>
+
+    <string name="tutorial_swap">¡Arrastra el dulce brillante sobre su vecino para hacer una línea de 3!</string>
+    <string name="tutorial_goals_title">Tu objetivo</string>
+    <string name="tutorial_goals_body">Recoge los dulces que ves arriba antes de quedarte sin movimientos. ¡Los movimientos que sobren se convierten en cohetes!</string>
+    <string name="tutorial_rocket_title">¡Hiciste un cohete!</string>
+    <string name="tutorial_rocket_body">Combina 4 en línea para crearlo. Combínalo o muévelo para limpiar una fila o columna entera.</string>
+    <string name="tutorial_bomb_title">¡Hiciste una bomba!</string>
+    <string name="tutorial_bomb_body">Combina en forma de L o T para crearla. ¡Explota todo a su alrededor dos veces!</string>
+    <string name="tutorial_kite_title">¡Hiciste una cometa!</string>
+    <string name="tutorial_kite_body">Combina 4 en cuadrado para crearla. Vuela hasta un objetivo y lo golpea por ti.</string>
+    <string name="tutorial_rainbow_title">¡Hiciste un remolino arcoíris!</string>
+    <string name="tutorial_rainbow_body">Combina 5 en línea para crearlo. Cámbialo por cualquier dulce para eliminar todos los de ese tipo.</string>
+    <string name="tutorial_boosters_title">Potenciadores</string>
+    <string name="tutorial_boosters_body">¿Atascado? El martillo aplasta una casilla, el cambio libre intercambia dos casillas cualesquiera y mezclar revuelve el tablero. Ninguno gasta movimientos.</string>
+</resources>

@@ -20,6 +20,7 @@ import com.adityamathur.treattown.core.match3.Tile
 import com.adityamathur.treattown.core.match3.TileColor
 import com.adityamathur.treattown.feature.game.render.DessertPainter.drawDessert
 import com.adityamathur.treattown.feature.game.render.DessertPainter.drawSpecial
+import com.adityamathur.treattown.feature.game.render.DessertPainter.drawSymbol
 
 /**
  * Pre-renders every tile look once per cell size, so a frame only blits bitmaps.
@@ -28,7 +29,13 @@ import com.adityamathur.treattown.feature.game.render.DessertPainter.drawSpecial
  * Replaceable art: if `assets/art/tiles/<name>.png` exists (cupcake, donut, macaron,
  * cookie, cherry, muffin) it is used instead of the shape-drawn placeholder.
  */
-class TileSprites(private val px: Int, private val density: Density, private val assets: AssetManager?) {
+class TileSprites(
+    private val px: Int,
+    private val density: Density,
+    private val assets: AssetManager?,
+    /** Colour-blind mode: every dessert also carries a symbol. */
+    private val symbols: Boolean = false,
+) {
 
     private val cache = HashMap<Long, ImageBitmap>()
     private val customArt: Map<TileColor, ImageBitmap> by lazy { loadCustomArt() }
@@ -65,6 +72,7 @@ class TileSprites(private val px: Int, private val density: Density, private val
                 }
             }
             if (special != null) drawSpecial(special, color)
+            if (symbols && color != null && special != SpecialType.RAINBOW) drawSymbol(color)
         }
         return image
     }

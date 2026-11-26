@@ -4,7 +4,7 @@
     <color name="tt_pink">#E85D8F</color>
     <color name="tt_pink_light">#FFC2D6</color>
 
-    <style name="Theme.TreatTown" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.TreatTown" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:windowBackground">@color/tt_cream</item>
     </style>
 

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_level_title">Bölüm %1$d</string>
+    <string name="game_test_level">Test bölümü</string>
+    <string name="game_moves">Hamle</string>
+    <string name="game_score">Puan</string>
+    <string name="game_back">Haritaya dön</string>
+    <string name="game_pause">Duraklat</string>
+    <string name="game_board_description">Oyun tahtası, %1$d x %2$d. Yer değiştirmek için bir tatlıyı komşusunun üzerine sürükle.</string>
+    <string name="game_loading">Bölümün fırında…</string>
+    <string name="game_load_error">Bu bölüm yüklenemedi.</string>
+    <string name="game_goal_score">Puan: %1$d</string>
+    <string name="game_goal_collect_description">%2$s: %1$d tane daha topla</string>
+    <string name="game_goal_score_description">%1$d puana ulaş</string>
+    <string name="game_goal_clear_description">%2$s: %1$d tane daha temizle</string>
+    <string name="game_goal_bring_down_description">İndirilecek hediye kutusu: %1$d</string>
+    <string name="action_close">Kapat</string>
+
+    <string name="dessert_cupcake">Kek</string>
+    <string name="dessert_donut">Donut</string>
+    <string name="dessert_macaron">Makaron</string>
+    <string name="dessert_cookie">Kurabiye</string>
+    <string name="dessert_cherry">Kiraz</string>
+    <string name="dessert_muffin">Yaban mersinli muffin</string>
+
+    <string name="obstacle_crate">Sandık katmanı</string>
+    <string name="obstacle_chain">Zincir</string>
+    <string name="obstacle_frosting">Krema katmanı</string>
+    <string name="obstacle_syrup">Şurup</string>
+    <string name="obstacle_cookie_jar">Kurabiye kavanozu katmanı</string>
+    <string name="obstacle_gift_box">Hediye kutusu</string>
+
+    <string name="difficulty_hard">ZOR</string>
+    <string name="difficulty_super_hard">ÇOK ZOR</string>
+
+    <string name="callout_yum">Nefis!</string>
+    <string name="callout_awesome">Harika!</string>
+    <string name="callout_incredible">İnanılmaz!</string>
+    <string name="callout_treat_tastic">Tatlıtastik!</string>
+    <string name="callout_treat_bonus">Tatlı Bonus!</string>
+
+    <string name="level_start_goals">Hedefler</string>
+    <string name="level_start_moves">%1$d hamle</string>
+    <string name="level_start_play">Oyna</string>
+
+    <string name="lives_none_title">Can kalmadı</string>
+    <string name="lives_next_in">Sonraki can: %1$s</string>
+    <string name="lives_refill">%1$d altına canları doldur</string>
+    <string name="coins_balance">Altın: %1$d</string>
+
+    <string name="win_title">Bölüm tamam!</string>
+    <string name="win_stars_description">3 yıldızdan %1$d</string>
+    <string name="win_treat_bonus">Tatlı Bonus: %1$d hamle rokete dönüştü</string>
+    <string name="win_coins">+%1$d altın</string>
+    <string name="win_next">Sonraki bölüm</string>
+    <string name="result_levels">Harita</string>
+    <string name="fail_title">Hamle kalmadı</string>
+    <string name="fail_so_close">Çok yaklaştın! Hedefin sadece %%%1$d kısmı kaldı.</string>
+    <string name="fail_goal_left">Hedefin %%%1$d kısmı kaldı. Başarabilirsin!</string>
+    <string name="fail_extra_moves">%2$d altına +%1$d hamle</string>
+    <string name="fail_retry">Tekrar dene</string>
+
+    <string name="intro_new">Yeni!</string>
+    <string name="intro_got_it">Anladım</string>
+    <string name="intro_crate_title">Sandıklar</string>
+    <string name="intro_crate_body">Sandığı kırmak için hemen yanında eşleştirme yap. Kalın sandıklar birden fazla vuruş ister. Özel tatlılar da onları kırar.</string>
+    <string name="intro_frosting_title">Krema</string>
+    <string name="intro_frosting_body">Krema tatlıların altında saklanır. Bir katmanı eritmek için üstteki tatlıyı temizle.</string>
+    <string name="intro_chain_title">Zincirler</string>
+    <string name="intro_chain_body">Zincirli tatlılar hareket edemez. Serbest bırakmak için onları eşleştir ya da bir özel tatlıyla vur.</string>
+    <string name="intro_gift_title">Hediye kutuları</string>
+    <string name="intro_gift_body">Hediye kutusunun altındaki tatlıları temizle ki en alt sıraya düşüp teslim edilsin.</string>
+    <string name="intro_jar_title">Kurabiye kavanozları</string>
+    <string name="intro_jar_body">Bir kurabiye çıkarmak için kavanozun yanında eşleştirme yap. Bütün kavanozları boşalt!</string>
+    <string name="intro_syrup_title">Şurup</string>
+    <string name="intro_syrup_body">Şurup, ona dokunmayan her hamleden sonra yayılır. Silmek için yanında eşleştirme yap.</string>
+
+    <string name="booster_rocket">Roket</string>
+    <string name="booster_bomb">Bomba</string>
+    <string name="booster_rainbow">Gökkuşağı Girdabı</string>
+    <string name="booster_hammer">Çekiç</string>
+    <string name="booster_hand_swap">Serbest Takas</string>
+    <string name="booster_shuffle">Karıştır</string>
+    <string name="booster_hammer_hint">Kırmak için bir kareye dokun</string>
+    <string name="booster_hand_swap_hint">Yer değiştirmek için iki kareye dokun</string>
+    <string name="level_start_boosters">Güçlendiriciler</string>
+    <string name="booster_selected">%1$s, seçildi</string>
+    <string name="booster_count">%1$s, %2$d kaldı</string>
+    <string name="streak_title">Galibiyet serisi: %1$d</string>
+    <string name="streak_reward">Serin bu bölüme şunlarla başlıyor:</string>
+    <string name="streak_win_back">%1$d galibiyetlik serin beklemede. Korumak için bu bölümü bir sonraki denemende kazan!</string>
+    <string name="streak_hint">Üst üste bölüm kazan, bedava özellerle başla!</string>
+
+    <string name="pause_title">Duraklatıldı</string>
+    <string name="pause_resume">Devam et</string>
+    <string name="pause_quit">Bölümden çık</string>
+    <string name="pause_quit_warning">Şimdi çıkarsan bu denemenin canı harcanır.</string>
+    <string name="pause_sound">Ses efektleri</string>
+    <string name="pause_music">Müzik</string>
+    <string name="pause_haptics">Titreşim</string>
+
+    <string name="tutorial_swap">3’lü bir sıra yapmak için parlayan tatlıyı komşusunun üzerine sürükle!</string>
+    <string name="tutorial_goals_title">Hedefin</string>
+    <string name="tutorial_goals_body">Hamlelerin bitmeden yukarıda gösterilen tatlıları topla. Sonda kalan hamleler rokete dönüşür!</string>
+    <string name="tutorial_rocket_title">Bir Roket yaptın!</string>
+    <string name="tutorial_rocket_body">Yapmak için 4’ü bir sırada eşleştir. Bütün bir satırı ya da sütunu temizlemek için onu eşleştir ya da kaydır.</string>
+    <string name="tutorial_bomb_title">Bir Bomba yaptın!</string>
+    <string name="tutorial_bomb_body">Yapmak için L ya da T şeklinde eşleştir. Etrafındaki her şeyi iki kez patlatır!</string>
+    <string name="tutorial_kite_title">Bir Uçurtma yaptın!</string>
+    <string name="tutorial_kite_body">Yapmak için 4’ü kare şeklinde eşleştir. Bir hedefe uçar ve senin yerine vurur.</string>
+    <string name="tutorial_rainbow_title">Bir Gökkuşağı Girdabı yaptın!</string>
+    <string name="tutorial_rainbow_body">Yapmak için 5’i bir sırada eşleştir. Herhangi bir tatlıyla yer değiştir, o türden bütün tatlılar temizlensin.</string>
+    <string name="tutorial_boosters_title">Güçlendiriciler</string>
+    <string name="tutorial_boosters_body">Takıldın mı? Çekiç bir kareyi kırar, Serbest Takas istediğin iki kareyi değiştirir, Karıştır da tahtayı karıştırır. Hiçbiri hamle harcamaz.</string>
+</resources>

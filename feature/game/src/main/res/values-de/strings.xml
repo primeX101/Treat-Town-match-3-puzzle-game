@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_level_title">Level %1$d</string>
+    <string name="game_test_level">Testlevel</string>
+    <string name="game_moves">Züge</string>
+    <string name="game_score">Punkte</string>
+    <string name="game_back">Zurück zur Karte</string>
+    <string name="game_pause">Pause</string>
+    <string name="game_board_description">Spielfeld, %1$d mal %2$d. Ziehe eine Leckerei auf ihren Nachbarn, um beide zu tauschen.</string>
+    <string name="game_loading">Dein Level wird gebacken…</string>
+    <string name="game_load_error">Dieses Level konnte nicht geladen werden.</string>
+    <string name="game_goal_score">Punkte: %1$d</string>
+    <string name="game_goal_collect_description">%2$s: noch %1$d sammeln</string>
+    <string name="game_goal_score_description">Erreiche %1$d Punkte</string>
+    <string name="game_goal_clear_description">%2$s: noch %1$d entfernen</string>
+    <string name="game_goal_bring_down_description">Geschenkboxen nach unten bringen: noch %1$d</string>
+    <string name="action_close">Schließen</string>
+
+    <string name="dessert_cupcake">Cupcakes</string>
+    <string name="dessert_donut">Donuts</string>
+    <string name="dessert_macaron">Macarons</string>
+    <string name="dessert_cookie">Kekse</string>
+    <string name="dessert_cherry">Kirschen</string>
+    <string name="dessert_muffin">Blaubeermuffins</string>
+
+    <string name="obstacle_crate">Kistenschichten</string>
+    <string name="obstacle_chain">Ketten</string>
+    <string name="obstacle_frosting">Zuckergussschichten</string>
+    <string name="obstacle_syrup">Sirup</string>
+    <string name="obstacle_cookie_jar">Keksdosenschichten</string>
+    <string name="obstacle_gift_box">Geschenkboxen</string>
+
+    <string name="difficulty_hard">SCHWER</string>
+    <string name="difficulty_super_hard">SUPERSCHWER</string>
+
+    <string name="callout_yum">Lecker!</string>
+    <string name="callout_awesome">Klasse!</string>
+    <string name="callout_incredible">Unglaublich!</string>
+    <string name="callout_treat_tastic">Zuckersüß!</string>
+    <string name="callout_treat_bonus">Naschbonus!</string>
+
+    <string name="level_start_goals">Ziele</string>
+    <string name="level_start_moves">Züge: %1$d</string>
+    <string name="level_start_play">Spielen</string>
+
+    <string name="lives_none_title">Keine Leben mehr</string>
+    <string name="lives_next_in">Nächstes Leben in %1$s</string>
+    <string name="lives_refill">Leben für %1$d Münzen auffüllen</string>
+    <string name="coins_balance">Münzen: %1$d</string>
+
+    <string name="win_title">Level geschafft!</string>
+    <string name="win_stars_description">%1$d von 3 Sternen</string>
+    <string name="win_treat_bonus">Naschbonus: %1$d Züge wurden zu Raketen</string>
+    <string name="win_coins">+%1$d Münzen</string>
+    <string name="win_next">Nächstes Level</string>
+    <string name="result_levels">Karte</string>
+    <string name="fail_title">Keine Züge mehr</string>
+    <string name="fail_so_close">Knapp! Nur noch %1$d%% des Ziels fehlen.</string>
+    <string name="fail_goal_left">Noch %1$d%% des Ziels. Du schaffst das!</string>
+    <string name="fail_extra_moves">+%1$d Züge für %2$d Münzen</string>
+    <string name="fail_retry">Nochmal versuchen</string>
+
+    <string name="intro_new">Neu!</string>
+    <string name="intro_got_it">Verstanden</string>
+    <string name="intro_crate_title">Kisten</string>
+    <string name="intro_crate_body">Bilde Reihen direkt neben einer Kiste, um sie zu zerbrechen. Dicke Kisten brauchen mehrere Treffer. Spezialteile zerbrechen sie auch.</string>
+    <string name="intro_frosting_title">Zuckerguss</string>
+    <string name="intro_frosting_body">Zuckerguss versteckt sich unter Leckereien. Entferne die Leckerei darüber, um eine Schicht zu schmelzen.</string>
+    <string name="intro_chain_title">Ketten</string>
+    <string name="intro_chain_body">Angekettete Leckereien können sich nicht bewegen. Bilde mit ihnen eine Reihe oder triff sie mit einem Spezialteil, um sie zu befreien.</string>
+    <string name="intro_gift_title">Geschenkboxen</string>
+    <string name="intro_gift_body">Entferne die Leckereien unter einer Geschenkbox, damit sie bis in die unterste Reihe fällt und ausgeliefert wird.</string>
+    <string name="intro_jar_title">Keksdosen</string>
+    <string name="intro_jar_body">Bilde eine Reihe neben einer Keksdose, damit ein Keks herausfällt. Leere alle Dosen!</string>
+    <string name="intro_syrup_title">Sirup</string>
+    <string name="intro_syrup_body">Sirup breitet sich nach jedem Zug aus, der ihn nicht berührt. Bilde Reihen daneben, um ihn wegzuwischen.</string>
+
+    <string name="booster_rocket">Rakete</string>
+    <string name="booster_bomb">Bombe</string>
+    <string name="booster_rainbow">Regenbogenwirbel</string>
+    <string name="booster_hammer">Hammer</string>
+    <string name="booster_hand_swap">Freier Tausch</string>
+    <string name="booster_shuffle">Mischen</string>
+    <string name="booster_hammer_hint">Tippe auf ein Feld, um es zu zerschlagen</string>
+    <string name="booster_hand_swap_hint">Tippe auf zwei Felder, um sie zu tauschen</string>
+    <string name="level_start_boosters">Booster</string>
+    <string name="booster_selected">%1$s, ausgewählt</string>
+    <string name="booster_count">%1$s, noch %2$d</string>
+    <string name="streak_title">Siegesserie: %1$d</string>
+    <string name="streak_reward">Deine Serie startet dieses Level mit:</string>
+    <string name="streak_win_back">Deine Siegesserie von %1$d ist pausiert. Gewinne dieses Level beim nächsten Versuch, um sie zu behalten!</string>
+    <string name="streak_hint">Gewinne Level am Stück und starte mit gratis Spezialteilen!</string>
+
+    <string name="pause_title">Pausiert</string>
+    <string name="pause_resume">Weiter</string>
+    <string name="pause_quit">Level verlassen</string>
+    <string name="pause_quit_warning">Wenn du jetzt aufhörst, ist das Leben für diesen Versuch verbraucht.</string>
+    <string name="pause_sound">Soundeffekte</string>
+    <string name="pause_music">Musik</string>
+    <string name="pause_haptics">Vibration</string>
+
+    <string name="tutorial_swap">Zieh die leuchtende Leckerei auf ihren Nachbarn, um eine Dreierreihe zu bilden!</string>
+    <string name="tutorial_goals_title">Dein Ziel</string>
+    <string name="tutorial_goals_body">Sammle die oben gezeigten Leckereien, bevor dir die Züge ausgehen. Übrige Züge werden am Ende zu Raketen!</string>
+    <string name="tutorial_rocket_title">Du hast eine Rakete gebaut!</string>
+    <string name="tutorial_rocket_body">Bilde eine Viererreihe, um eine zu bauen. Verbinde oder tausche sie, um eine ganze Reihe oder Spalte zu leeren.</string>
+    <string name="tutorial_bomb_title">Du hast eine Bombe gebaut!</string>
+    <string name="tutorial_bomb_body">Bilde ein L oder T, um eine zu bauen. Sie sprengt alles um sich herum, und zwar zweimal!</string>
+    <string name="tutorial_kite_title">Du hast einen Drachen gebaut!</string>
+    <string name="tutorial_kite_body">Bilde ein Quadrat aus 4, um einen zu bauen. Er fliegt zu einem Ziel und trifft es für dich.</string>
+    <string name="tutorial_rainbow_title">Du hast einen Regenbogenwirbel gebaut!</string>
+    <string name="tutorial_rainbow_body">Bilde eine Fünferreihe, um einen zu bauen. Tausche ihn mit einer Leckerei, um alle dieser Sorte zu entfernen.</string>
+    <string name="tutorial_boosters_title">Booster</string>
+    <string name="tutorial_boosters_body">Festgefahren? Der Hammer zerschlägt ein Feld, der freie Tausch tauscht zwei beliebige Felder und Mischen wirbelt das Brett durch. Keiner kostet einen Zug.</string>
+</resources>

@@ -54,9 +54,24 @@ data class PlayerProgress(
     val lastNotificationDay: Long = -1,
     /** DEV menu only: force a live event to test it. */
     val debugEvent: EventTheme? = null,
+    val settings: GameSettings = GameSettings(),
+    /** Guided tutorial steps already shown (see `Tutorials` in feature:game). */
+    val seenTutorials: Set<String> = emptySet(),
 ) {
     val totalStars: Int get() = stars.values.sum()
 }
+
+/** Player options from Settings. The language is kept by the system (per-app language). */
+@Serializable
+data class GameSettings(
+    val sound: Boolean = true,
+    val music: Boolean = true,
+    val haptics: Boolean = true,
+    /** Draws a symbol on every dessert as well as its colour and shape. */
+    val colorBlind: Boolean = false,
+    /** No screen shake, particles or pulsing, and quicker animations. */
+    val reducedMotion: Boolean = false,
+)
 
 object Economy {
     const val STARTING_COINS = 300

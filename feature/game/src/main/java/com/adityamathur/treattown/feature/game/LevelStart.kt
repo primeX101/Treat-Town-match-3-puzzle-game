@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -242,7 +243,7 @@ fun LevelStartDialog(
                     onClick = { viewModel.play(onPlay) },
                     enabled = state.spec != null && !state.starting,
                     colors = ButtonDefaults.buttonColors(containerColor = Strawberry),
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 ) { Text(stringResource(R.string.level_start_play), fontSize = 20.sp, fontWeight = FontWeight.Bold) }
             } else {
                 Text(stringResource(R.string.lives_none_title), color = Cocoa, fontWeight = FontWeight.Bold)
@@ -251,7 +252,7 @@ fun LevelStartDialog(
                 OutlinedButton(
                     onClick = viewModel::refill,
                     enabled = state.coins >= Economy.REFILL_LIVES_COST,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 ) { Text(stringResource(R.string.lives_refill, Economy.REFILL_LIVES_COST), textAlign = TextAlign.Center) }
             }
         }

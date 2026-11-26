@@ -6,11 +6,11 @@
     <string name="district_ice_cream_pier">Ice Cream Pier</string>
     <string name="district_festival_square">Festival Square</string>
     <string name="map_play_level">Play level %1$d</string>
-    <string name="map_coins">%1$d coins</string>
-    <string name="map_stars">%1$d stars</string>
+    <string name="map_coins">Coins: %1$d</string>
+    <string name="map_stars">Stars: %1$d</string>
     <string name="map_lives_full">Full</string>
-    <string name="map_lives_description">%1$d lives, %2$s</string>
-    <string name="map_node">Level %1$d, %2$d stars</string>
+    <string name="map_lives_description">Lives: %1$d, %2$s</string>
+    <string name="map_node">Level %1$d, stars: %2$d</string>
     <string name="map_node_locked">Level %1$d, locked</string>
     <string name="map_hard">HARD</string>
     <string name="map_super_hard">SUPER HARD</string>
@@ -21,7 +21,7 @@
     <string name="town_progress">%1$d of %2$d restored</string>
     <string name="town_next_task">Next task</string>
     <string name="town_restore">Restore</string>
-    <string name="town_cost_description">Costs %1$d stars</string>
+    <string name="town_cost_description">Stars needed: %1$d</string>
     <string name="town_need_stars">Win levels to earn stars (+1 per win)</string>
     <string name="town_chapter_done">%1$s is restored!</string>
     <string name="town_open_chest">Open the reward chest</string>
@@ -33,7 +33,7 @@
     <string name="town_coming_soon">Ice Cream Pier and Festival Square open in a future update. Keep playing to collect stars!</string>
     <string name="town_scene_description">%1$s, %2$d of %3$d tasks restored</string>
     <string name="town_next">Next</string>
-    <string name="town_stars_label">%1$d stars to spend</string>
+    <string name="town_stars_label">Stars to spend: %1$d</string>
 
     <string name="booster_name_rocket">Rocket</string>
     <string name="booster_name_bomb">Bomb</string>
@@ -100,6 +100,36 @@
 
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notifications_hint">Lives full, daily gift, events ending. At most one a day.</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_section_sound">Sound and vibration</string>
+    <string name="settings_sound">Sound effects</string>
+    <string name="settings_music">Music</string>
+    <string name="settings_haptics">Vibration</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">Phone language</string>
+    <string name="settings_section_accessibility">Accessibility</string>
+    <string name="settings_color_blind">Colour-blind mode</string>
+    <string name="settings_color_blind_hint">Adds a symbol to every treat.</string>
+    <string name="settings_reduced_motion">Reduce motion</string>
+    <string name="settings_reduced_motion_hint">No screen shake, sparkles or pulsing, and quicker animations.</string>
+    <string name="settings_section_privacy">Privacy and help</string>
+    <string name="settings_privacy_options">Privacy options</string>
+    <string name="settings_restore_purchases">Restore purchases</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_support">Contact support</string>
+    <string name="settings_support_subject">Treat Town support (version %1$s)</string>
+    <string name="settings_version">Version %1$s</string>
+
+    <!-- Each language is written in its own language, so these are never translated. -->
+    <string name="language_en" translatable="false">English</string>
+    <string name="language_es" translatable="false">Español</string>
+    <string name="language_pt_br" translatable="false">Português (Brasil)</string>
+    <string name="language_hi" translatable="false">हिन्दी</string>
+    <string name="language_id" translatable="false">Bahasa Indonesia</string>
+    <string name="language_ru" translatable="false">Русский</string>
+    <string name="language_de" translatable="false">Deutsch</string>
+    <string name="language_fr" translatable="false">Français</string>
+    <string name="language_tr" translatable="false">Türkçe</string>
 
     <string name="notif_prompt_title">Stay in the loop?</string>
     <string name="notif_prompt_body">We can let you know when your lives are full or a gift is waiting. Never more than once a day.</string>

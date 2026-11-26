@@ -1,5 +1,10 @@
 package com.adityamathur.treattown.feature.game.render
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -22,7 +27,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.rotate
+import com.adityamathur.treattown.core.match3.TileColor
+import com.adityamathur.treattown.feature.game.anim.Particle
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.changedToUp
@@ -96,7 +105,21 @@ fun BoardView(
     onCellTap: (Pos) -> Unit = {},
     /** Cell to outline (the first pick of a Hand Swap). */
     marked: Pos? = null,
+    /** Accessibility: a symbol on every dessert. */
+    colorBlind: Boolean = false,
+    /** Accessibility: no hint pulse (the animator handles shake and particles). */
+    reducedMotion: Boolean = false,
+    /** A guided tutorial only accepts this swap (either direction). */
+    onlyMove: com.adityamathur.treattown.core.match3.Move? = null,
 ) {
+    val allowed by rememberUpdatedState(onlyMove)
+    // Only ticks while a tutorial guide is on screen.
+    val guideT = if (onlyMove != null) {
+        rememberInfiniteTransition(label = "guide")
+            .animateFloat(0f, 1f, infiniteRepeatable(tween(1500, easing = LinearEasing)), label = "guideT")
+    } else {
+        null
+    }
     val touched by rememberUpdatedState(onTouch)
     val selecting by rememberUpdatedState(selectionMode)
     val cellTap by rememberUpdatedState(onCellTap)
@@ -104,9 +127,13 @@ fun BoardView(
     val assets = LocalContext.current.assets
     var selected by remember { mutableStateOf<Pos?>(null) }
     var spritePx by remember { mutableStateOf(0) }
-    val sprites = remember(spritePx) { if (spritePx > 0) TileSprites(spritePx, density, assets) else null }
+    val sprites = remember(spritePx, colorBlind) { if (spritePx > 0) TileSprites(spritePx, density, assets, colorBlind) else null }
     val enabled by rememberUpdatedState(inputEnabled)
-    val swap by rememberUpdatedState(onSwap)
+    val rawSwap by rememberUpdatedState(onSwap)
+    val swap: (Pos, Pos) -> Unit = { a, b ->
+        val only = allowed
+        if (only == null || (only.a == a && only.b == b) || (only.a == b && only.b == a)) rawSwap(a, b)
+    }
     val rows = animator.rows.coerceAtLeast(1)
     val cols = animator.cols.coerceAtLeast(1)
 
@@ -174,8 +201,24 @@ fun BoardView(
         val cell = size.width / cols
         val px = cell.roundToInt().coerceAtLeast(1)
         if (px != spritePx) spritePx = px
+        translate(animator.shakeX * cell, animator.shakeY * cell) {
+            drawBoard(animator, cell, sprites, marked, selected, reducedMotion)
+        }
+        onlyMove?.let { drawGuide(it, cell, guideT?.value ?: 0f) }
+    }
+}
+
+private fun DrawScope.drawBoard(
+    animator: BoardAnimator,
+    cell: Float,
+    sprites: TileSprites?,
+    marked: Pos?,
+    selected: Pos?,
+    reducedMotion: Boolean,
+) {
+    run {
         drawBoardBackground(animator, cell)
-        val tiles = sprites ?: return@Canvas
+        val tiles = sprites ?: return
         fun blit(image: androidx.compose.ui.graphics.ImageBitmap, p: Pos, alpha: Float = 1f) =
             drawImage(image, topLeft = Offset(p.col * cell + (cell - image.width) / 2f, p.row * cell + (cell - image.height) / 2f), alpha = alpha)
 
@@ -184,7 +227,7 @@ fun BoardView(
 
         val hint = animator.hint
         val hintIds = hint?.let { listOfNotNull(tileIdAt(animator, it.a), tileIdAt(animator, it.b)) }.orEmpty()
-        val hintPulse = 1f + 0.1f * sin(animator.hintAgeMs / 1000f * 2f * PI.toFloat() * 1.2f).coerceAtLeast(0f)
+        val hintPulse = if (reducedMotion) 1.06f else 1f + 0.1f * sin(animator.hintAgeMs / 1000f * 2f * PI.toFloat() * 1.2f).coerceAtLeast(0f)
         clipRect(0f, 0f, size.width, size.height) {
             for (v in animator.tiles.values) {
                 if (v.alpha <= 0.01f || v.scale <= 0.01f) continue
@@ -204,6 +247,7 @@ fun BoardView(
             for (p in animator.chains) blit(tiles.obstacle(ObstacleType.CHAIN, 1), p)
             animator.effects.forEach { drawEffect(it, cell) }
         }
+        animator.particles.forEach { drawParticle(it, cell) }
         marked?.let { p ->
             drawRoundRect(
                 Color(0xFFFFC83D), topLeft = Offset(p.col * cell + cell * 0.02f, p.row * cell + cell * 0.02f),
@@ -216,6 +260,54 @@ fun BoardView(
                 size = Size(cell * 0.92f, cell * 0.92f), cornerRadius = CornerRadius(cell * 0.2f), style = Stroke(cell * 0.07f),
             )
         }
+    }
+}
+
+/** Tutorial: both cells glow and a fingertip slides from one to the other. */
+private fun DrawScope.drawGuide(move: com.adityamathur.treattown.core.match3.Move, cell: Float, t: Float) {
+    for (p in listOf(move.a, move.b)) {
+        drawRoundRect(
+            Color(0xFFFFD447), topLeft = Offset(p.col * cell + cell * 0.02f, p.row * cell + cell * 0.02f),
+            size = Size(cell * 0.96f, cell * 0.96f), cornerRadius = CornerRadius(cell * 0.2f), style = Stroke(cell * 0.08f),
+        )
+    }
+    val a = Offset(move.a.col * cell + cell * 0.6f, move.a.row * cell + cell * 0.65f)
+    val b = Offset(move.b.col * cell + cell * 0.6f, move.b.row * cell + cell * 0.65f)
+    val slide = ((t - 0.15f) / 0.55f).coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }
+    val alpha = when {
+        t < 0.15f -> t / 0.15f
+        t > 0.85f -> (1f - t) / 0.15f
+        else -> 1f
+    }
+    val c = Offset(a.x + (b.x - a.x) * slide, a.y + (b.y - a.y) * slide)
+    val r = cell * 0.24f
+    drawCircle(Color.Black.copy(alpha = 0.18f * alpha), radius = r, center = Offset(c.x + r * 0.15f, c.y + r * 0.2f))
+    drawCircle(Color.White.copy(alpha = alpha), radius = r, center = c)
+    drawCircle(Color(0xFF4A2E22).copy(alpha = alpha), radius = r, center = c, style = Stroke(cell * 0.05f))
+}
+
+private val SprinkleTints =listOf(Color(0xFFFF7EB0), Color(0xFFFFD447), Color(0xFF7FD3FF), Color.White)
+
+/** Each dessert throws its own bits: sprinkles, donut rings, macaron dots, cookie crumbs, cherry drops, berries. */
+private fun DrawScope.drawParticle(p: Particle, cell: Float) {
+    val alpha = 1f - p.progress * p.progress
+    val c = Offset(p.x * cell, p.y * cell)
+    val r = p.size * cell
+    when (p.color) {
+        TileColor.CUPCAKE -> rotate(p.angle * 57.3f, c) {
+            drawLine(SprinkleTints[p.variant].copy(alpha = alpha), Offset(c.x - r, c.y), Offset(c.x + r, c.y), r * 0.7f, cap = StrokeCap.Round)
+        }
+        TileColor.DONUT -> drawCircle(Color(0xFFFFA24C).copy(alpha = alpha), radius = r * 0.9f, center = c, style = Stroke(r * 0.5f))
+        TileColor.MACARON -> drawCircle(Color(0xFF8ED6A0).copy(alpha = alpha), radius = r * 0.8f, center = c)
+        TileColor.COOKIE -> rotate(p.angle * 57.3f, c) {
+            drawRect(Color(0xFFB07A47).copy(alpha = alpha), topLeft = Offset(c.x - r * 0.7f, c.y - r * 0.5f), size = Size(r * 1.4f, r))
+        }
+        TileColor.CHERRY -> {
+            drawCircle(Color(0xFFE53950).copy(alpha = alpha), radius = r * 0.8f, center = c)
+            drawCircle(Color.White.copy(alpha = alpha * 0.7f), radius = r * 0.25f, center = Offset(c.x - r * 0.3f, c.y - r * 0.3f))
+        }
+        TileColor.MUFFIN -> drawCircle(Color(0xFF3F5FC7).copy(alpha = alpha), radius = r * 0.75f, center = c)
+        null -> drawCircle(Color.White.copy(alpha = alpha), radius = r * 0.6f, center = c)
     }
 }
 

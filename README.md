@@ -18,8 +18,9 @@ grandmother's run-down dessert town and restores it district by district.
 | M4 | Debug level editor, difficulty bot, 120 tuned levels | Done |
 | M5 | Town restoration meta, story, win streaks, boosters | Done |
 | M6 | Daily gifts, quests, piggy bank, Remote Config events, notifications | Done |
-| M7 | Game feel, tutorials, 9 languages, accessibility, full Settings | Next |
-| M8–M9 | See `docs/NOTES.md` | Planned |
+| M7 | Game feel, tutorials, 9 languages, accessibility, full Settings | Done |
+| M8 | Billing, AdMob + UMP, Firebase, In-App Review/Updates, Shop | Next |
+| M9 | Release hardening, signing, Play Store checklist | Planned |
 
 Engine rules and design decisions: `docs/NOTES.md` → "Engine rules".
 

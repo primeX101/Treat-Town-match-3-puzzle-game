@@ -95,4 +95,22 @@
     <string name="pause_resume">Resume</string>
     <string name="pause_quit">Quit level</string>
     <string name="pause_quit_warning">Quitting now uses up the life for this attempt.</string>
+    <string name="pause_sound">Sound effects</string>
+    <string name="pause_music">Music</string>
+    <string name="pause_haptics">Vibration</string>
+
+    <!-- Guided tutorial -->
+    <string name="tutorial_swap">Drag the glowing treat onto its neighbour to make a line of 3!</string>
+    <string name="tutorial_goals_title">Your goal</string>
+    <string name="tutorial_goals_body">Collect the treats shown at the top before you run out of moves. Moves left at the end turn into rockets!</string>
+    <string name="tutorial_rocket_title">You made a Rocket!</string>
+    <string name="tutorial_rocket_body">Match 4 in a line to make one. Match or swap it to clear a whole row or column.</string>
+    <string name="tutorial_bomb_title">You made a Bomb!</string>
+    <string name="tutorial_bomb_body">Match in an L or T shape to make one. It blasts everything around it, twice!</string>
+    <string name="tutorial_kite_title">You made a Kite!</string>
+    <string name="tutorial_kite_body">Match 4 in a square to make one. It flies to a goal and hits it for you.</string>
+    <string name="tutorial_rainbow_title">You made a Rainbow Swirl!</string>
+    <string name="tutorial_rainbow_body">Match 5 in a line to make one. Swap it with any treat to clear every treat of that kind.</string>
+    <string name="tutorial_boosters_title">Boosters</string>
+    <string name="tutorial_boosters_body">Stuck? The Hammer smashes one tile, Hand Swap swaps any two tiles and Shuffle mixes the board. None of them uses a move.</string>
 </resources>

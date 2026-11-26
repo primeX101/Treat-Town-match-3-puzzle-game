@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_level_title">Level %1$d</string>
+    <string name="game_test_level">Level uji</string>
+    <string name="game_moves">Langkah</string>
+    <string name="game_score">Skor</string>
+    <string name="game_back">Kembali ke peta</string>
+    <string name="game_pause">Jeda</string>
+    <string name="game_board_description">Papan permainan, %1$d kali %2$d. Seret kue ke tetangganya untuk menukar.</string>
+    <string name="game_loading">Memanggang level kamu…</string>
+    <string name="game_load_error">Level ini tidak bisa dimuat.</string>
+    <string name="game_goal_score">Skor %1$d</string>
+    <string name="game_goal_collect_description">Kumpulkan %1$d %2$s lagi</string>
+    <string name="game_goal_score_description">Raih %1$d poin</string>
+    <string name="game_goal_clear_description">Bersihkan %1$d %2$s lagi</string>
+    <string name="game_goal_bring_down_description">Turunkan %1$d kotak hadiah lagi</string>
+    <string name="action_close">Tutup</string>
+
+    <string name="dessert_cupcake">cupcake</string>
+    <string name="dessert_donut">donat</string>
+    <string name="dessert_macaron">macaron</string>
+    <string name="dessert_cookie">kue kering</string>
+    <string name="dessert_cherry">ceri</string>
+    <string name="dessert_muffin">muffin blueberry</string>
+
+    <string name="obstacle_crate">lapisan peti</string>
+    <string name="obstacle_chain">rantai</string>
+    <string name="obstacle_frosting">lapisan krim</string>
+    <string name="obstacle_syrup">sirup</string>
+    <string name="obstacle_cookie_jar">lapisan toples kue</string>
+    <string name="obstacle_gift_box">kotak hadiah</string>
+
+    <string name="difficulty_hard">SULIT</string>
+    <string name="difficulty_super_hard">SANGAT SULIT</string>
+
+    <string name="callout_yum">Nyam!</string>
+    <string name="callout_awesome">Keren!</string>
+    <string name="callout_incredible">Luar biasa!</string>
+    <string name="callout_treat_tastic">Manis-tastis!</string>
+    <string name="callout_treat_bonus">Bonus Manis!</string>
+
+    <string name="level_start_goals">Target</string>
+    <string name="level_start_moves">%1$d langkah</string>
+    <string name="level_start_play">Main</string>
+
+    <string name="lives_none_title">Nyawa habis</string>
+    <string name="lives_next_in">Nyawa berikutnya dalam %1$s</string>
+    <string name="lives_refill">Isi ulang nyawa dengan %1$d koin</string>
+    <string name="coins_balance">Kamu punya %1$d koin</string>
+
+    <string name="win_title">Level selesai!</string>
+    <string name="win_stars_description">%1$d dari 3 bintang</string>
+    <string name="win_treat_bonus">Bonus Manis: %1$d langkah jadi roket</string>
+    <string name="win_coins">+%1$d koin</string>
+    <string name="win_next">Level berikutnya</string>
+    <string name="result_levels">Peta</string>
+    <string name="fail_title">Langkah habis</string>
+    <string name="fail_so_close">Hampir! Tinggal %1$d%% dari target.</string>
+    <string name="fail_goal_left">Tinggal %1$d%% dari target. Kamu pasti bisa!</string>
+    <string name="fail_extra_moves">+%1$d langkah seharga %2$d koin</string>
+    <string name="fail_retry">Coba lagi</string>
+
+    <string name="intro_new">Baru!</string>
+    <string name="intro_got_it">Mengerti</string>
+    <string name="intro_crate_title">Peti</string>
+    <string name="intro_crate_body">Buat padanan tepat di samping peti untuk memecahkannya. Peti tebal perlu lebih dari satu pukulan. Spesial juga bisa memecahkannya.</string>
+    <string name="intro_frosting_title">Krim</string>
+    <string name="intro_frosting_body">Krim bersembunyi di bawah kue. Hapus kue di atasnya untuk melelehkan satu lapisan.</string>
+    <string name="intro_chain_title">Rantai</string>
+    <string name="intro_chain_body">Kue yang dirantai tidak bisa bergerak. Padankan atau hantam dengan spesial untuk melepaskannya.</string>
+    <string name="intro_gift_title">Kotak hadiah</string>
+    <string name="intro_gift_body">Hapus kue di bawah kotak hadiah agar kotak turun ke baris paling bawah dan terkirim.</string>
+    <string name="intro_jar_title">Toples kue</string>
+    <string name="intro_jar_body">Buat padanan di samping toples untuk mengeluarkan kue. Kosongkan semua toples!</string>
+    <string name="intro_syrup_title">Sirup</string>
+    <string name="intro_syrup_body">Sirup menyebar setelah setiap langkah yang tidak menyentuhnya. Buat padanan di sampingnya untuk membersihkannya.</string>
+
+    <string name="booster_rocket">Roket</string>
+    <string name="booster_bomb">Bom</string>
+    <string name="booster_rainbow">Pusaran Pelangi</string>
+    <string name="booster_hammer">Palu</string>
+    <string name="booster_hand_swap">Tukar Bebas</string>
+    <string name="booster_shuffle">Kocok</string>
+    <string name="booster_hammer_hint">Ketuk ubin untuk menghancurkannya</string>
+    <string name="booster_hand_swap_hint">Ketuk dua ubin untuk menukarnya</string>
+    <string name="level_start_boosters">Penguat</string>
+    <string name="booster_selected">%1$s, dipilih</string>
+    <string name="booster_count">%1$s, sisa %2$d</string>
+    <string name="streak_title">Rentetan menang: %1$d</string>
+    <string name="streak_reward">Rentetanmu memulai level ini dengan:</string>
+    <string name="streak_win_back">Rentetan %1$d kemenanganmu ditahan. Menangkan level ini di percobaan berikutnya untuk mempertahankannya!</string>
+    <string name="streak_hint">Menangkan level berturut-turut untuk mulai dengan spesial gratis!</string>
+
+    <string name="pause_title">Dijeda</string>
+    <string name="pause_resume">Lanjutkan</string>
+    <string name="pause_quit">Keluar level</string>
+    <string name="pause_quit_warning">Keluar sekarang akan memakai nyawa percobaan ini.</string>
+    <string name="pause_sound">Efek suara</string>
+    <string name="pause_music">Musik</string>
+    <string name="pause_haptics">Getaran</string>
+
+    <string name="tutorial_swap">Seret kue yang bersinar ke tetangganya untuk membuat barisan 3!</string>
+    <string name="tutorial_goals_title">Target kamu</string>
+    <string name="tutorial_goals_body">Kumpulkan kue yang ditampilkan di atas sebelum langkahmu habis. Sisa langkah di akhir berubah jadi roket!</string>
+    <string name="tutorial_rocket_title">Kamu membuat Roket!</string>
+    <string name="tutorial_rocket_body">Padankan 4 dalam satu baris untuk membuatnya. Padankan atau tukar untuk membersihkan satu baris atau kolom penuh.</string>
+    <string name="tutorial_bomb_title">Kamu membuat Bom!</string>
+    <string name="tutorial_bomb_body">Padankan dalam bentuk L atau T untuk membuatnya. Bom meledakkan semua di sekitarnya, dua kali!</string>
+    <string name="tutorial_kite_title">Kamu membuat Layang-layang!</string>
+    <string name="tutorial_kite_body">Padankan 4 berbentuk kotak untuk membuatnya. Ia terbang ke target dan menghantamnya untukmu.</string>
+    <string name="tutorial_rainbow_title">Kamu membuat Pusaran Pelangi!</string>
+    <string name="tutorial_rainbow_body">Padankan 5 dalam satu baris untuk membuatnya. Tukar dengan kue apa saja untuk menghapus semua kue jenis itu.</string>
+    <string name="tutorial_boosters_title">Penguat</string>
+    <string name="tutorial_boosters_body">Buntu? Palu menghancurkan satu ubin, Tukar Bebas menukar dua ubin mana saja, dan Kocok mengacak papan. Semuanya tidak memakai langkah.</string>
+</resources>

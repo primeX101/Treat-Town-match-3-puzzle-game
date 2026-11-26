@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_level_title">लेवल %1$d</string>
+    <string name="game_test_level">टेस्ट लेवल</string>
+    <string name="game_moves">चालें</string>
+    <string name="game_score">स्कोर</string>
+    <string name="game_back">मैप पर वापस जाएँ</string>
+    <string name="game_pause">रोकें</string>
+    <string name="game_board_description">गेम बोर्ड, %1$d गुणा %2$d। अदला-बदली के लिए किसी मिठाई को उसके पड़ोसी पर खींचें।</string>
+    <string name="game_loading">आपका लेवल बेक हो रहा है…</string>
+    <string name="game_load_error">यह लेवल लोड नहीं हो सका।</string>
+    <string name="game_goal_score">स्कोर: %1$d</string>
+    <string name="game_goal_collect_description">%2$s: %1$d और इकट्ठा करें</string>
+    <string name="game_goal_score_description">%1$d पॉइंट बनाएँ</string>
+    <string name="game_goal_clear_description">%2$s: %1$d और हटाएँ</string>
+    <string name="game_goal_bring_down_description">नीचे लाने के लिए गिफ़्ट बॉक्स: %1$d</string>
+    <string name="action_close">बंद करें</string>
+
+    <string name="dessert_cupcake">कपकेक</string>
+    <string name="dessert_donut">डोनट</string>
+    <string name="dessert_macaron">मैकरॉन</string>
+    <string name="dessert_cookie">कुकी</string>
+    <string name="dessert_cherry">चेरी</string>
+    <string name="dessert_muffin">ब्लूबेरी मफ़िन</string>
+
+    <string name="obstacle_crate">क्रेट की परतें</string>
+    <string name="obstacle_chain">ज़ंजीरें</string>
+    <string name="obstacle_frosting">फ़्रॉस्टिंग की परतें</string>
+    <string name="obstacle_syrup">सिरप</string>
+    <string name="obstacle_cookie_jar">कुकी जार की परतें</string>
+    <string name="obstacle_gift_box">गिफ़्ट बॉक्स</string>
+
+    <string name="difficulty_hard">कठिन</string>
+    <string name="difficulty_super_hard">बहुत कठिन</string>
+
+    <string name="callout_yum">यम्मी!</string>
+    <string name="callout_awesome">शानदार!</string>
+    <string name="callout_incredible">कमाल!</string>
+    <string name="callout_treat_tastic">मीठा-धमाका!</string>
+    <string name="callout_treat_bonus">मीठा बोनस!</string>
+
+    <string name="level_start_goals">लक्ष्य</string>
+    <string name="level_start_moves">चालें: %1$d</string>
+    <string name="level_start_play">खेलें</string>
+
+    <string name="lives_none_title">लाइफ़ खत्म</string>
+    <string name="lives_next_in">अगली लाइफ़ %1$s में</string>
+    <string name="lives_refill">%1$d सिक्कों में लाइफ़ भरें</string>
+    <string name="coins_balance">सिक्के: %1$d</string>
+
+    <string name="win_title">लेवल पूरा!</string>
+    <string name="win_stars_description">3 में से %1$d स्टार</string>
+    <string name="win_treat_bonus">मीठा बोनस: %1$d चालें रॉकेट बन गईं</string>
+    <string name="win_coins">+%1$d सिक्के</string>
+    <string name="win_next">अगला लेवल</string>
+    <string name="result_levels">मैप</string>
+    <string name="fail_title">चालें खत्म</string>
+    <string name="fail_so_close">बस थोड़ा सा! लक्ष्य का सिर्फ़ %1$d%% बाकी है।</string>
+    <string name="fail_goal_left">लक्ष्य का %1$d%% बाकी है। आप कर सकते हैं!</string>
+    <string name="fail_extra_moves">%2$d सिक्कों में +%1$d चालें</string>
+    <string name="fail_retry">फिर से कोशिश करें</string>
+
+    <string name="intro_new">नया!</string>
+    <string name="intro_got_it">समझ गए</string>
+    <string name="intro_crate_title">क्रेट</string>
+    <string name="intro_crate_body">क्रेट तोड़ने के लिए उसके ठीक बगल में मैच बनाएँ। मोटे क्रेट को एक से ज़्यादा चोट चाहिए। स्पेशल भी इन्हें तोड़ते हैं।</string>
+    <string name="intro_frosting_title">फ़्रॉस्टिंग</string>
+    <string name="intro_frosting_body">फ़्रॉस्टिंग मिठाइयों के नीचे छिपी होती है। ऊपर की मिठाई हटाएँ और एक परत पिघल जाएगी।</string>
+    <string name="intro_chain_title">ज़ंजीरें</string>
+    <string name="intro_chain_body">ज़ंजीर में बंधी मिठाइयाँ हिल नहीं सकतीं। उन्हें आज़ाद करने के लिए उनका मैच बनाएँ या स्पेशल से मारें।</string>
+    <string name="intro_gift_title">गिफ़्ट बॉक्स</string>
+    <string name="intro_gift_body">गिफ़्ट बॉक्स के नीचे की मिठाइयाँ हटाएँ ताकि वह सबसे नीचे की लाइन तक गिरकर पहुँच जाए।</string>
+    <string name="intro_jar_title">कुकी जार</string>
+    <string name="intro_jar_body">कुकी जार के बगल में मैच बनाएँ और एक कुकी बाहर निकलेगी। हर जार खाली करें!</string>
+    <string name="intro_syrup_title">सिरप</string>
+    <string name="intro_syrup_body">जो चाल सिरप को नहीं छूती, उसके बाद सिरप फैल जाता है। उसे साफ़ करने के लिए उसके बगल में मैच बनाएँ।</string>
+
+    <string name="booster_rocket">रॉकेट</string>
+    <string name="booster_bomb">बम</string>
+    <string name="booster_rainbow">रेनबो स्वर्ल</string>
+    <string name="booster_hammer">हथौड़ा</string>
+    <string name="booster_hand_swap">हैंड स्वैप</string>
+    <string name="booster_shuffle">शफ़ल</string>
+    <string name="booster_hammer_hint">तोड़ने के लिए किसी टाइल पर टैप करें</string>
+    <string name="booster_hand_swap_hint">अदला-बदली के लिए दो टाइलों पर टैप करें</string>
+    <string name="level_start_boosters">बूस्टर</string>
+    <string name="booster_selected">%1$s, चुना गया</string>
+    <string name="booster_count">%1$s, %2$d बचे</string>
+    <string name="streak_title">जीत का सिलसिला: %1$d</string>
+    <string name="streak_reward">आपका सिलसिला यह लेवल इनके साथ शुरू करेगा:</string>
+    <string name="streak_win_back">आपका %1$d जीतों का सिलसिला रुका हुआ है। इसे बचाने के लिए अगली कोशिश में यह लेवल जीतें!</string>
+    <string name="streak_hint">लगातार लेवल जीतें और मुफ़्त स्पेशल के साथ शुरुआत करें!</string>
+
+    <string name="pause_title">रुका हुआ</string>
+    <string name="pause_resume">जारी रखें</string>
+    <string name="pause_quit">लेवल छोड़ें</string>
+    <string name="pause_quit_warning">अभी छोड़ने पर इस कोशिश की लाइफ़ खर्च हो जाएगी।</string>
+    <string name="pause_sound">साउंड इफ़ेक्ट</string>
+    <string name="pause_music">संगीत</string>
+    <string name="pause_haptics">वाइब्रेशन</string>
+
+    <string name="tutorial_swap">3 की लाइन बनाने के लिए चमकती मिठाई को उसके पड़ोसी पर खींचें!</string>
+    <string name="tutorial_goals_title">आपका लक्ष्य</string>
+    <string name="tutorial_goals_body">चालें खत्म होने से पहले ऊपर दिखाई गई मिठाइयाँ इकट्ठा करें। आखिर में बची चालें रॉकेट बन जाती हैं!</string>
+    <string name="tutorial_rocket_title">आपने रॉकेट बनाया!</string>
+    <string name="tutorial_rocket_body">एक लाइन में 4 का मैच बनाकर इसे बनाएँ। पूरी पंक्ति या कॉलम साफ़ करने के लिए इसका मैच बनाएँ या इसे खिसकाएँ।</string>
+    <string name="tutorial_bomb_title">आपने बम बनाया!</string>
+    <string name="tutorial_bomb_body">L या T आकार में मैच बनाकर इसे बनाएँ। यह आसपास की हर चीज़ को दो बार उड़ा देता है!</string>
+    <string name="tutorial_kite_title">आपने पतंग बनाई!</string>
+    <string name="tutorial_kite_body">चौकोर आकार में 4 का मैच बनाकर इसे बनाएँ। यह उड़कर किसी लक्ष्य पर चोट करती है।</string>
+    <string name="tutorial_rainbow_title">आपने रेनबो स्वर्ल बनाया!</string>
+    <string name="tutorial_rainbow_body">एक लाइन में 5 का मैच बनाकर इसे बनाएँ। किसी भी मिठाई से इसकी अदला-बदली करें और उस तरह की सारी मिठाइयाँ हट जाएँगी।</string>
+    <string name="tutorial_boosters_title">बूस्टर</string>
+    <string name="tutorial_boosters_body">अटक गए? हथौड़ा एक टाइल तोड़ता है, हैंड स्वैप कोई भी दो टाइलें बदलता है और शफ़ल बोर्ड मिलाता है। इनमें से कोई भी चाल खर्च नहीं करता।</string>
+</resources>

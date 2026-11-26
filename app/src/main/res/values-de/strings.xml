@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_channel">Erinnerungen</string>
+    <string name="notif_channel_description">Volle Leben, Tagesgeschenk und Events (höchstens eine pro Tag)</string>
+    <string name="notif_lives_title">Deine Leben sind voll!</string>
+    <string name="notif_lives_text">Treat Town vermisst dich. Komm und spiel ein Level.</string>
+    <string name="notif_gift_title">Ein Tagesgeschenk wartet</string>
+    <string name="notif_gift_text">Öffne das heutige Geschenk, bevor es weg ist.</string>
+    <string name="notif_event_title">Das Event endet in 3 Stunden</string>
+    <string name="notif_event_text">Hol dir deine letzten Belohnungen, bevor es vorbei ist!</string>
+</resources>

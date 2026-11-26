@@ -11,6 +11,10 @@ import com.adityamathur.treattown.feature.game.gameScreen
 import com.adityamathur.treattown.feature.game.levelStartDialog
 import com.adityamathur.treattown.feature.meta.map.MapRoute
 import com.adityamathur.treattown.feature.meta.map.mapScreen
+import com.adityamathur.treattown.BuildConfig
+import com.adityamathur.treattown.feature.meta.settings.SettingsLinks
+import com.adityamathur.treattown.feature.meta.settings.SettingsRoute
+import com.adityamathur.treattown.feature.meta.settings.settingsScreen
 import com.adityamathur.treattown.feature.meta.town.TownRoute
 import com.adityamathur.treattown.feature.meta.town.townScreen
 
@@ -25,6 +29,17 @@ fun TreatTownNavHost() {
         townScreen(
             onPlay = { level -> nav.navigate(LevelStartRoute(level)) },
             onMap = { nav.navigate(MapRoute) },
+            onSettings = { nav.navigate(SettingsRoute) },
+            debugTools = DebugTools.ENABLED,
+        )
+        settingsScreen(
+            onBack = { nav.popBackStack() },
+            links = SettingsLinks(
+                privacyPolicyUrl = BuildConfig.PRIVACY_POLICY_URL,
+                supportEmail = BuildConfig.SUPPORT_EMAIL,
+                versionName = BuildConfig.VERSION_NAME,
+                // Privacy options (UMP) and Restore purchases (Billing) arrive in M8.
+            ),
             debugTools = DebugTools.ENABLED,
         )
         mapScreen(

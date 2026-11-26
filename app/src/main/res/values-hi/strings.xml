@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_channel">रिमाइंडर</string>
+    <string name="notif_channel_description">लाइफ़ भरी, रोज़ का गिफ़्ट और इवेंट रिमाइंडर (दिन में ज़्यादा से ज़्यादा एक)</string>
+    <string name="notif_lives_title">आपकी लाइफ़ भर गई हैं!</string>
+    <string name="notif_lives_text">Treat Town आपको याद कर रहा है। आइए, एक लेवल खेलें।</string>
+    <string name="notif_gift_title">रोज़ का गिफ़्ट इंतज़ार कर रहा है</string>
+    <string name="notif_gift_text">आज का गिफ़्ट खत्म होने से पहले खोलें।</string>
+    <string name="notif_event_title">इवेंट 3 घंटे में खत्म होगा</string>
+    <string name="notif_event_text">खत्म होने से पहले अपने आखिरी इनाम ले लें!</string>
+</resources>

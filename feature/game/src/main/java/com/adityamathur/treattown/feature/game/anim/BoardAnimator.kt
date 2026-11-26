@@ -9,7 +9,10 @@ import com.adityamathur.treattown.core.match3.Pos
 import com.adityamathur.treattown.core.match3.SpecialType
 import com.adityamathur.treattown.core.match3.Tile
 import com.adityamathur.treattown.core.match3.TileColor
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** Where and how one tile is drawn this frame. Positions are in cell units. */
@@ -34,6 +37,27 @@ class Effect(
 
     /** Set for obstacle-hit puffs instead of a special's effect. */
     var obstacle: ObstacleType? = null
+}
+
+/**
+ * A crumb, sprinkle or berry flying out of a cleared dessert. Positions are in cell units,
+ * velocities in cells per second. The renderer picks the shape from [color].
+ */
+class Particle(
+    var x: Float,
+    var y: Float,
+    var vx: Float,
+    var vy: Float,
+    val color: TileColor?,
+    val size: Float,
+    val lifeMs: Float,
+    val spin: Float,
+    /** Picks one of a few tints (sprinkles come in several colours). */
+    val variant: Int,
+) {
+    var ageMs = 0f
+    var angle = 0f
+    val progress: Float get() = (ageMs / lifeMs).coerceIn(0f, 1f)
 }
 
 enum class CalloutKind { YUM, AWESOME, INCREDIBLE, TREAT_TASTIC, TREAT_BONUS }
@@ -83,13 +107,53 @@ class BoardAnimator {
     /** Called when the phase that plays an event starts (HUD counters, sounds, haptics). */
     var onEvent: ((BoardEvent) -> Unit)? = null
 
+    /** Accessibility: no shake, no particles, no squash, quicker phases. */
+    var reducedMotion = false
+
+    val particles = ArrayList<Particle>()
+    private val random = java.util.Random(11)
+
+    /** Screen shake: strength in cells, decaying over [shakeLeftMs]. */
+    private var shakeStrength = 0f
+    private var shakeLeftMs = 0f
+    private var shakeAgeMs = 0f
+
+    /** Board offset this frame, in cells (x to y). */
+    val shakeX: Float get() = if (shakeLeftMs <= 0f) 0f else shakeStrength * (shakeLeftMs / SHAKE_MS) * sin(shakeAgeMs * 0.09f)
+    val shakeY: Float get() = if (shakeLeftMs <= 0f) 0f else shakeStrength * (shakeLeftMs / SHAKE_MS) * sin(shakeAgeMs * 0.11f + 1.3f)
+
+    internal fun shake(strength: Float) {
+        if (reducedMotion) return
+        shakeStrength = maxOf(strength, if (shakeLeftMs > 0f) shakeStrength else 0f)
+        shakeLeftMs = SHAKE_MS
+    }
+
+    /** A little burst of bits from a cleared dessert at cell ([row], [col]). */
+    internal fun burst(row: Float, col: Float, color: TileColor?, count: Int = 6) {
+        if (reducedMotion || particles.size > MAX_PARTICLES) return
+        repeat(count) {
+            val angle = random.nextFloat() * 2f * PI.toFloat()
+            val speed = 1.5f + random.nextFloat() * 2.5f
+            particles += Particle(
+                x = col + 0.5f, y = row + 0.5f,
+                vx = cos(angle) * speed, vy = sin(angle) * speed - 2f,
+                color = color,
+                size = 0.07f + random.nextFloat() * 0.06f,
+                lifeMs = 420f + random.nextFloat() * 260f,
+                spin = (random.nextFloat() - 0.5f) * 12f,
+                variant = random.nextInt(4),
+            )
+        }
+    }
+
     private val phases = ArrayDeque<Phase>()
     private var current: Phase? = null
     private var elapsed = 0f
     private var playedSomething = false
 
     val isIdle: Boolean get() = current == null && phases.isEmpty()
-    val hasActiveEffects: Boolean get() = effects.isNotEmpty() || callout != null || hint != null
+    val hasActiveEffects: Boolean
+        get() = effects.isNotEmpty() || callout != null || hint != null || particles.isNotEmpty() || shakeLeftMs > 0f
 
     fun isPlayable(row: Int, col: Int): Boolean =
         row in 0 until rows && col in 0 until cols && mask[row * cols + col]
@@ -100,6 +164,8 @@ class BoardAnimator {
         mask = board.maskArray()
         tiles.clear()
         effects.clear()
+        particles.clear()
+        shakeLeftMs = 0f
         callout = null
         hint = null
         phases.clear()
@@ -150,8 +216,24 @@ class BoardAnimator {
             it.ageMs += dtMs
             if (it.ageMs >= Callout.DURATION_MS) callout = null
         }
+        if (particles.isNotEmpty()) {
+            val dt = dtMs / 1000f
+            for (p in particles) {
+                p.ageMs += dtMs
+                p.vy += GRAVITY * dt
+                p.x += p.vx * dt
+                p.y += p.vy * dt
+                p.angle += p.spin * dt
+            }
+            particles.removeAll { it.ageMs >= it.lifeMs }
+        }
+        if (shakeLeftMs > 0f) {
+            shakeLeftMs -= dtMs
+            shakeAgeMs += dtMs
+        }
 
-        var remaining = dtMs * ((current ?: phases.firstOrNull())?.speed ?: 1f)
+        val motion = if (reducedMotion) REDUCED_MOTION_SPEED else 1f
+        var remaining = dtMs * motion * ((current ?: phases.firstOrNull())?.speed ?: 1f)
         while (true) {
             val phase = current ?: (phases.removeFirstOrNull() ?: break).also {
                 current = it
@@ -189,7 +271,16 @@ class BoardAnimator {
     fun finishAll() {
         while (!isIdle) advance(10_000f)
         effects.clear()
+        particles.clear()
+        shakeLeftMs = 0f
         callout = null
+    }
+
+    private companion object {
+        const val SHAKE_MS = 320f
+        const val GRAVITY = 14f
+        const val MAX_PARTICLES = 260
+        const val REDUCED_MOTION_SPEED = 1.6f
     }
 
     internal fun tileIdAt(p: Pos): Int? = tiles.values.firstOrNull {
@@ -236,7 +327,7 @@ internal class SwapPhase(private val from: Pos, private val to: Pos, private val
 
     override fun update(a: BoardAnimator, t: Float) {
         val p = if (bounce) Easing.inOutQuad(if (t < 0.5f) t * 2f else (1f - t) * 2f) * 0.45f else Easing.inOutQuad(t)
-        val squash = 1f + 0.12f * Easing.bump(t)
+        val squash = if (a.reducedMotion) 1f else 1f + 0.12f * Easing.bump(t)
         a.tiles[idA]?.let { move(it, from, to, p, squash) }
         a.tiles[idB]?.let { move(it, to, from, p, squash) }
     }
@@ -262,6 +353,7 @@ internal class MatchPhase(val depth: Int) : Phase(110f) {
 
     override fun start(a: BoardAnimator) {
         cells.mapNotNullTo(ids) { a.tileIdAt(it) }
+        if (depth >= 4) a.shake(0.06f)
         when {
             depth >= 5 -> a.showCallout(CalloutKind.TREAT_TASTIC)
             depth == 4 -> a.showCallout(CalloutKind.INCREDIBLE)
@@ -291,6 +383,10 @@ internal class ActivationPhase(private val event: BoardEvent.SpecialActivated) :
             else -> 300f
         }
         a.effects += Effect(event.type, event.pos, event.target, event.affected, color, life)
+        when {
+            event.comboWith != null && event.tileId != null -> a.shake(0.16f) // special + special
+            event.type == SpecialType.BOMB || event.type == SpecialType.RAINBOW -> a.shake(0.08f)
+        }
     }
 
     override fun update(a: BoardAnimator, t: Float) = Unit
@@ -298,6 +394,12 @@ internal class ActivationPhase(private val event: BoardEvent.SpecialActivated) :
 
 internal class ClearPhase : Phase(160f) {
     val ids = ArrayList<Int>()
+
+    override fun start(a: BoardAnimator) {
+        // Fewer bits per tile when a lot clears at once (rainbows, combos).
+        val each = if (ids.size > 20) 3 else 6
+        ids.forEach { id -> a.tiles[id]?.let { a.burst(it.row, it.col, it.tile.color, each) } }
+    }
 
     override fun update(a: BoardAnimator, t: Float) {
         ids.forEachIndexed { i, id ->
@@ -360,7 +462,7 @@ internal class FallPhase private constructor(
             val local = ((now - m.delay) / m.ms).coerceIn(0f, 1f)
             v.row = lerp(m.fromRow, m.toRow.toFloat(), Easing.inQuad(local))
             v.col = m.col.toFloat()
-            val land = if (local >= 1f) 0f else ((local - 0.85f) / 0.15f).coerceIn(0f, 1f)
+            val land = if (local >= 1f || a.reducedMotion) 0f else ((local - 0.85f) / 0.15f).coerceIn(0f, 1f)
             v.scaleY = 1f - 0.12f * Easing.bump(land)
             v.scaleX = 1f + 0.08f * Easing.bump(land)
         }

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_level_title">Nível %1$d</string>
+    <string name="game_test_level">Nível de teste</string>
+    <string name="game_moves">Jogadas</string>
+    <string name="game_score">Pontos</string>
+    <string name="game_back">Voltar ao mapa</string>
+    <string name="game_pause">Pausar</string>
+    <string name="game_board_description">Tabuleiro de %1$d por %2$d. Arraste um doce até o vizinho para trocar.</string>
+    <string name="game_loading">Assando seu nível…</string>
+    <string name="game_load_error">Não foi possível carregar este nível.</string>
+    <string name="game_goal_score">Pontos: %1$d</string>
+    <string name="game_goal_collect_description">%2$s: faltam %1$d</string>
+    <string name="game_goal_score_description">Faça %1$d pontos</string>
+    <string name="game_goal_clear_description">%2$s: faltam %1$d</string>
+    <string name="game_goal_bring_down_description">Caixas de presente para descer: %1$d</string>
+    <string name="action_close">Fechar</string>
+
+    <string name="dessert_cupcake">cupcakes</string>
+    <string name="dessert_donut">donuts</string>
+    <string name="dessert_macaron">macarons</string>
+    <string name="dessert_cookie">cookies</string>
+    <string name="dessert_cherry">cerejas</string>
+    <string name="dessert_muffin">muffins de mirtilo</string>
+
+    <string name="obstacle_crate">camadas de caixote</string>
+    <string name="obstacle_chain">correntes</string>
+    <string name="obstacle_frosting">camadas de cobertura</string>
+    <string name="obstacle_syrup">calda</string>
+    <string name="obstacle_cookie_jar">camadas de pote de cookies</string>
+    <string name="obstacle_gift_box">caixas de presente</string>
+
+    <string name="difficulty_hard">DIFÍCIL</string>
+    <string name="difficulty_super_hard">SUPERDIFÍCIL</string>
+
+    <string name="callout_yum">Nham!</string>
+    <string name="callout_awesome">Demais!</string>
+    <string name="callout_incredible">Incrível!</string>
+    <string name="callout_treat_tastic">Docetástico!</string>
+    <string name="callout_treat_bonus">Bônus doce!</string>
+
+    <string name="level_start_goals">Objetivos</string>
+    <string name="level_start_moves">Jogadas: %1$d</string>
+    <string name="level_start_play">Jogar</string>
+
+    <string name="lives_none_title">Sem vidas</string>
+    <string name="lives_next_in">Próxima vida em %1$s</string>
+    <string name="lives_refill">Recarregar vidas por %1$d moedas</string>
+    <string name="coins_balance">Moedas: %1$d</string>
+
+    <string name="win_title">Nível concluído!</string>
+    <string name="win_stars_description">%1$d de 3 estrelas</string>
+    <string name="win_treat_bonus">Bônus doce: %1$d jogadas viraram foguetes</string>
+    <string name="win_coins">+%1$d moedas</string>
+    <string name="win_next">Próximo nível</string>
+    <string name="result_levels">Mapa</string>
+    <string name="fail_title">Sem jogadas</string>
+    <string name="fail_so_close">Quase lá! Só falta %1$d%% do objetivo.</string>
+    <string name="fail_goal_left">Falta %1$d%% do objetivo. Você consegue!</string>
+    <string name="fail_extra_moves">+%1$d jogadas por %2$d moedas</string>
+    <string name="fail_retry">Tentar de novo</string>
+
+    <string name="intro_new">Novo!</string>
+    <string name="intro_got_it">Entendi</string>
+    <string name="intro_crate_title">Caixotes</string>
+    <string name="intro_crate_body">Faça combinações ao lado de um caixote para quebrá-lo. Caixotes grossos precisam de mais de um golpe. Especiais também quebram.</string>
+    <string name="intro_frosting_title">Cobertura</string>
+    <string name="intro_frosting_body">A cobertura fica escondida sob os doces. Elimine o doce de cima para derreter uma camada.</string>
+    <string name="intro_chain_title">Correntes</string>
+    <string name="intro_chain_body">Doces acorrentados não se movem. Combine-os ou acerte-os com um especial para soltá-los.</string>
+    <string name="intro_gift_title">Caixas de presente</string>
+    <string name="intro_gift_body">Elimine os doces embaixo de uma caixa de presente para que ela desça até a última fileira e seja entregue.</string>
+    <string name="intro_jar_title">Potes de cookies</string>
+    <string name="intro_jar_body">Combine ao lado de um pote para tirar um cookie. Esvazie todos os potes!</string>
+    <string name="intro_syrup_title">Calda</string>
+    <string name="intro_syrup_body">A calda se espalha a cada jogada que não a atinge. Combine ao lado dela para limpá-la.</string>
+
+    <string name="booster_rocket">Foguete</string>
+    <string name="booster_bomb">Bomba</string>
+    <string name="booster_rainbow">Redemoinho arco-íris</string>
+    <string name="booster_hammer">Martelo</string>
+    <string name="booster_hand_swap">Troca livre</string>
+    <string name="booster_shuffle">Embaralhar</string>
+    <string name="booster_hammer_hint">Toque em uma casa para esmagá-la</string>
+    <string name="booster_hand_swap_hint">Toque em duas casas para trocá-las</string>
+    <string name="level_start_boosters">Reforços</string>
+    <string name="booster_selected">%1$s, selecionado</string>
+    <string name="booster_count">%1$s, restam %2$d</string>
+    <string name="streak_title">Sequência de vitórias: %1$d</string>
+    <string name="streak_reward">Sua sequência começa este nível com:</string>
+    <string name="streak_win_back">Sua sequência de %1$d está em espera. Vença este nível na próxima tentativa para mantê-la!</string>
+    <string name="streak_hint">Vença níveis seguidos para começar com especiais grátis!</string>
+
+    <string name="pause_title">Pausado</string>
+    <string name="pause_resume">Continuar</string>
+    <string name="pause_quit">Sair do nível</string>
+    <string name="pause_quit_warning">Se sair agora, você perde a vida desta tentativa.</string>
+    <string name="pause_sound">Efeitos sonoros</string>
+    <string name="pause_music">Música</string>
+    <string name="pause_haptics">Vibração</string>
+
+    <string name="tutorial_swap">Arraste o doce brilhante até o vizinho para formar uma linha de 3!</string>
+    <string name="tutorial_goals_title">Seu objetivo</string>
+    <string name="tutorial_goals_body">Junte os doces mostrados no topo antes que as jogadas acabem. As jogadas que sobrarem viram foguetes!</string>
+    <string name="tutorial_rocket_title">Você fez um foguete!</string>
+    <string name="tutorial_rocket_body">Combine 4 em linha para criar um. Combine ou mova o foguete para limpar uma fileira ou coluna inteira.</string>
+    <string name="tutorial_bomb_title">Você fez uma bomba!</string>
+    <string name="tutorial_bomb_body">Combine em formato de L ou T para criar uma. Ela explode tudo ao redor, duas vezes!</string>
+    <string name="tutorial_kite_title">Você fez uma pipa!</string>
+    <string name="tutorial_kite_body">Combine 4 em quadrado para criar uma. Ela voa até um objetivo e o atinge para você.</string>
+    <string name="tutorial_rainbow_title">Você fez um redemoinho arco-íris!</string>
+    <string name="tutorial_rainbow_body">Combine 5 em linha para criar um. Troque-o com qualquer doce para eliminar todos daquele tipo.</string>
+    <string name="tutorial_boosters_title">Reforços</string>
+    <string name="tutorial_boosters_body">Travou? O martelo esmaga uma casa, a troca livre troca quaisquer duas casas e embaralhar mistura o tabuleiro. Nenhum gasta jogadas.</string>
+</resources>

@@ -68,8 +68,8 @@ import kotlinx.serialization.Serializable
 data object TownRoute
 
 /** @param debugTools debug builds only: DEV options in Settings. */
-fun NavGraphBuilder.townScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, debugTools: Boolean = false) {
-    composable<TownRoute> { TownScreen(onPlay, onMap, debugTools) }
+fun NavGraphBuilder.townScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, onSettings: () -> Unit, debugTools: Boolean = false) {
+    composable<TownRoute> { TownScreen(onPlay, onMap, onSettings, debugTools) }
 }
 
 private val Cocoa = Color(0xFF4A2E22)
@@ -77,7 +77,7 @@ private val Strawberry = Color(0xFFE85D8F)
 private val Gold = Color(0xFFFFC83D)
 
 @Composable
-fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, debugTools: Boolean = false, viewModel: TownViewModel = hiltViewModel()) {
+fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, onSettings: () -> Unit, debugTools: Boolean = false, viewModel: TownViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var panel by remember { mutableStateOf(Panel.NONE) }
     BackHandler(enabled = panel != Panel.NONE) { panel = Panel.NONE }
@@ -108,8 +108,14 @@ fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, debugTools: Boolean = f
         ) {
             TopBar(lives = state.lives, coins = state.coins, stars = state.stars)
             FeatureRow(state) { p ->
-                if (p == Panel.QUESTS) viewModel.openQuests()
-                panel = p
+                when (p) {
+                    Panel.SETTINGS -> onSettings()
+                    Panel.QUESTS -> {
+                        viewModel.openQuests()
+                        panel = p
+                    }
+                    else -> panel = p
+                }
             }
             val chapterName = stringResource(TownContent.chapterName(state.chapter))
             Text(chapterName, color = Cocoa, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp)
@@ -168,7 +174,7 @@ fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, debugTools: Boolean = f
                 panel = Panel.NONE
             }
             Panel.PIGGY -> PiggyPanel(state, onClose = { panel = Panel.NONE })
-            Panel.SETTINGS -> SettingsPanel(state, debugTools, viewModel::setNotifications, viewModel::setDebugEvent, onClose = { panel = Panel.NONE })
+            Panel.SETTINGS -> Unit // its own screen
         }
 
         // Ask for notifications at a natural moment (after a few levels), not on first launch.

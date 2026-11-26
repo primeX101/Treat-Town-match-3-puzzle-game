@@ -40,6 +40,63 @@ object DessertPainter {
         }
     }
 
+    /**
+     * Colour-blind mode: a white symbol on a dark badge in the bottom-right corner.
+     * Cupcake heart, donut ring, macaron triangle, cookie square, cherry star, muffin diamond.
+     */
+    fun DrawScope.drawSymbol(color: TileColor) {
+        val s = size.minDimension
+        val c = Offset(s * 0.78f, s * 0.78f)
+        val r = s * 0.13f
+        drawCircle(Color(0xFF3B2A4A), radius = r * 1.45f, center = c)
+        val white = Color.White
+        when (color) {
+            TileColor.CUPCAKE -> {
+                val heart = Path().apply {
+                    moveTo(c.x, c.y + r * 0.9f)
+                    cubicTo(c.x - r * 1.6f, c.y - r * 0.2f, c.x - r * 0.6f, c.y - r * 1.3f, c.x, c.y - r * 0.35f)
+                    cubicTo(c.x + r * 0.6f, c.y - r * 1.3f, c.x + r * 1.6f, c.y - r * 0.2f, c.x, c.y + r * 0.9f)
+                    close()
+                }
+                drawPath(heart, white)
+            }
+            TileColor.DONUT -> drawCircle(white, radius = r * 0.75f, center = c, style = Stroke(r * 0.4f))
+            TileColor.MACARON -> drawPath(
+                Path().apply {
+                    moveTo(c.x, c.y - r)
+                    lineTo(c.x + r * 0.95f, c.y + r * 0.7f)
+                    lineTo(c.x - r * 0.95f, c.y + r * 0.7f)
+                    close()
+                },
+                white,
+            )
+            TileColor.COOKIE -> drawRect(white, topLeft = Offset(c.x - r * 0.75f, c.y - r * 0.75f), size = Size(r * 1.5f, r * 1.5f))
+            TileColor.CHERRY -> drawPath(
+                Path().apply {
+                    for (i in 0 until 10) {
+                        val a = -Math.PI / 2 + i * Math.PI / 5
+                        val rr = if (i % 2 == 0) r * 1.05f else r * 0.45f
+                        val x = c.x + (rr * kotlin.math.cos(a)).toFloat()
+                        val y = c.y + (rr * kotlin.math.sin(a)).toFloat()
+                        if (i == 0) moveTo(x, y) else lineTo(x, y)
+                    }
+                    close()
+                },
+                white,
+            )
+            TileColor.MUFFIN -> drawPath(
+                Path().apply {
+                    moveTo(c.x, c.y - r)
+                    lineTo(c.x + r * 0.8f, c.y)
+                    lineTo(c.x, c.y + r)
+                    lineTo(c.x - r * 0.8f, c.y)
+                    close()
+                },
+                white,
+            )
+        }
+    }
+
     /** Draws the special marker on top of (or instead of) the dessert. */
     fun DrawScope.drawSpecial(special: SpecialType, color: TileColor?) {
         val s = size.minDimension
