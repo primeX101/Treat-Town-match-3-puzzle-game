@@ -106,6 +106,11 @@ fun GameScreen(
     val view = LocalView.current
     val currentSettings by rememberUpdatedState(state.settings)
     LaunchedEffect(state.settings.reducedMotion) { animator.reducedMotion = state.settings.reducedMotion }
+    // Low-end phones (Android's low-RAM flag): a smaller particle budget keeps cascades smooth.
+    LaunchedEffect(animator) {
+        val am = view.context.getSystemService(android.app.ActivityManager::class.java)
+        if (am?.isLowRamDevice == true) animator.maxParticles = BoardAnimator.LOW_END_PARTICLES
+    }
     LaunchedEffect(viewModel, animator) {
         animator.onEvent = { e ->
             if (e is BoardEvent.GoalCollected) viewModel.onGoalCollected(e)

@@ -376,3 +376,43 @@ without Firebase, without Google Play and offline: it just does less.
    installed by a tester account.
 4. **Licence key:** Play Console > Monetize > Monetization setup > Licensing. Copy the
    base64 key into `local.properties` as `play.licenseKey=...` to switch on signature checks.
+
+## Release hardening (M9)
+
+- **Signing:** the upload key comes from `local.properties` (`release.storeFile`,
+  `release.storePassword`, `release.keyAlias`, `release.keyPassword`). Without it, release
+  builds are unsigned. A signed `bundleRelease`/`assembleRelease` refuses to build without
+  the three AdMob IDs, so Google's test ads can't reach production. All steps are in
+  `docs/PLAY_STORE_CHECKLIST.md`.
+- **R8:** minify and resource shrinking on. Every library ships its own rules; the app keeps
+  only line numbers (Crashlytics) and the `SpecialType` enum names (passed through the
+  level-start route). Checked by installing the signed, minified build and playing through
+  story, level 1, pause/quit, Shop, Settings and the map, then backgrounding the app:
+  no crashes, no missing classes, the reminder job scheduled, and no DEV options in release.
+- **Baseline Profile:** the `:baselineprofile` module (Macrobenchmark 1.4.1) drives cold start,
+  the story, level start, swipes on the board, pause/quit and the map, and writes
+  `app/src/release/generated/baselineProfiles/` (about 35,800 rules, 2,569 for our own code,
+  also used as the startup profile). `profileinstaller` applies it on sideloaded installs too.
+  Regenerate after big UI changes, with an English-language emulator (API 33+) running:
+  `./gradlew :app:generateReleaseBaselineProfile`. It needs a few GB of free RAM: close
+  other apps first (the emulator crashed once here when the PC ran out of memory).
+- **Low-end devices:** on phones that report Android's low-RAM flag, cascades throw at most
+  80 particles instead of 260. Debug builds run StrictMode (disk and network on the main
+  thread, leaked closeables and activities, logged to Logcat) to catch ANR risks early.
+  Level loading, the engine and DataStore all run off the main thread.
+- **Measured on the API 35 emulator** (software-rendered, so frame times there are not
+  meaningful): cold start about 1.9 s, total memory about 163 MB PSS while playing (Java heap
+  16 MB). Real frame timing needs a physical low-end phone: run a release build with
+  Developer options > Profile HWUI rendering, or Android Studio's profiler.
+- **Size:** release APK 6.7 MB, AAB 11.4 MB (all ABIs + native symbols; Play serves less).
+  The 1.3 MB music WAV is the largest asset; an OGG version would halve it.
+- **16 KB page sizes:** the only native code is two tiny AndroidX libraries
+  (graphics-path, DataStore). Both have 16 KB-aligned LOAD segments, are stored uncompressed
+  and pass `zipalign -c -P 16`. To re-check after adding a library with native code, run
+  `zipalign -c -P 16 -v 4 app-release.apk` (build-tools 36) and check every `.so`.
+- **Version:** `versionName` 1.0.0, `versionCode` 1; raise `versionCode` for every upload.
+- **Store:** `docs/PLAY_STORE_CHECKLIST.md` (setup, build, Play Console app content, Data
+  safety table, content rating, target audience, store listing in all 9 languages with
+  short descriptions checked under 80 characters, screenshot and feature graphic ideas,
+  internal → closed (12 testers, 14 days) → production) and `docs/PRIVACY_POLICY.md`
+  (template matching the Data safety answers).

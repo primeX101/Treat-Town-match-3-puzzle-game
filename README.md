@@ -20,7 +20,7 @@ grandmother's run-down dessert town and restores it district by district.
 | M6 | Daily gifts, quests, piggy bank, Remote Config events, notifications | Done |
 | M7 | Game feel, tutorials, 9 languages, accessibility, full Settings | Done |
 | M8 | Billing, AdMob + UMP, Firebase, In-App Review/Updates, Shop | Done |
-| M9 | Release hardening, signing, Play Store checklist | Next |
+| M9 | Release hardening, signing, Play Store checklist | Done |
 
 Engine rules and design decisions: `docs/NOTES.md` → "Engine rules".
 

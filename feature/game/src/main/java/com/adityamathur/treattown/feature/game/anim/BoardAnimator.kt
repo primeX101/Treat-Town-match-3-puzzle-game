@@ -110,6 +110,9 @@ class BoardAnimator {
     /** Accessibility: no shake, no particles, no squash, quicker phases. */
     var reducedMotion = false
 
+    /** Particle budget; lowered on low-RAM phones (see GameScreen). */
+    var maxParticles = MAX_PARTICLES
+
     val particles = ArrayList<Particle>()
     private val random = java.util.Random(11)
 
@@ -130,7 +133,7 @@ class BoardAnimator {
 
     /** A little burst of bits from a cleared dessert at cell ([row], [col]). */
     internal fun burst(row: Float, col: Float, color: TileColor?, count: Int = 6) {
-        if (reducedMotion || particles.size > MAX_PARTICLES) return
+        if (reducedMotion || particles.size > maxParticles) return
         repeat(count) {
             val angle = random.nextFloat() * 2f * PI.toFloat()
             val speed = 1.5f + random.nextFloat() * 2.5f
@@ -276,11 +279,12 @@ class BoardAnimator {
         callout = null
     }
 
-    private companion object {
-        const val SHAKE_MS = 320f
-        const val GRAVITY = 14f
+    companion object {
+        private const val SHAKE_MS = 320f
+        private const val GRAVITY = 14f
         const val MAX_PARTICLES = 260
-        const val REDUCED_MOTION_SPEED = 1.6f
+        const val LOW_END_PARTICLES = 80
+        private const val REDUCED_MOTION_SPEED = 1.6f
     }
 
     internal fun tileIdAt(p: Pos): Int? = tiles.values.firstOrNull {
