@@ -1,11 +1,14 @@
 package com.adityamathur.treattown.feature.game
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -30,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableLongState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,8 +45,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -51,22 +54,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.adityamathur.treattown.core.data.Economy
 import com.adityamathur.treattown.core.match3.BoardEvent
 import com.adityamathur.treattown.core.match3.GoalSpec
 import com.adityamathur.treattown.core.match3.SessionStatus
-import com.adityamathur.treattown.core.match3.TileColor
 import com.adityamathur.treattown.feature.game.anim.BoardAnimator
 import com.adityamathur.treattown.feature.game.anim.CalloutKind
 import com.adityamathur.treattown.feature.game.render.BoardView
-import com.adityamathur.treattown.feature.game.render.DessertPainter.drawDessert
 import com.adityamathur.treattown.feature.game.render.rememberAnimationLoop
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.sin
 
-private val Cocoa = Color(0xFF4A2E22)
-private val Strawberry = Color(0xFFE85D8F)
-private val StarGold = Color(0xFFFFC83D)
+private const val HINT_DELAY_MS = 5_000L
 
 @Composable
 fun GameScreen(
@@ -78,6 +78,7 @@ fun GameScreen(
     val animator = remember { BoardAnimator() }
     val wake = remember { Channel<Unit>(Channel.CONFLATED) }
     val tick = rememberAnimationLoop(animator, wake, onFinished = viewModel::onAnimationsFinished)
+    val interaction = remember { mutableIntStateOf(0) }
 
     LaunchedEffect(viewModel, animator) {
         animator.onEvent = { e -> if (e is BoardEvent.GoalCollected) viewModel.onGoalCollected(e) }
@@ -90,46 +91,99 @@ fun GameScreen(
         }
         launch { viewModel.resets.collect { resync() } }
         viewModel.turns.collect { turn ->
+            animator.clearHint()
             if (animator.version == turn.fromVersion) {
                 animator.enqueue(turn.events)
                 animator.version = turn.toVersion
-                wake.trySend(Unit)
+                // Nothing to play means nothing will report "finished": do it now.
+                if (animator.isIdle) viewModel.onAnimationsFinished(turn.toVersion) else wake.trySend(Unit)
             } else {
                 resync()
             }
         }
     }
 
+    // Idle hint: after 5 s without input, pulse the best move.
+    LaunchedEffect(state.inputLocked, state.paused, state.status, interaction.intValue) {
+        if (state.inputLocked || state.paused || state.status != SessionStatus.PLAYING) return@LaunchedEffect
+        delay(HINT_DELAY_MS)
+        viewModel.requestHint()
+    }
+    LaunchedEffect(state.hintToken) {
+        state.hint?.let {
+            animator.showHint(it)
+            wake.trySend(Unit)
+        }
+    }
+
+    BackHandler(enabled = !state.showResult) { viewModel.setPaused(!state.paused) }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFFFFE3EC), Color(0xFFFFF6EC), Color(0xFFE6F6FF))))
-            .safeDrawingPadding(),
+            .background(Brush.verticalGradient(listOf(Color(0xFFFFE3EC), Color(0xFFFFF6EC), Color(0xFFE6F6FF)))),
     ) {
-        when {
-            state.loadError -> CenterMessage(stringResource(R.string.game_load_error), onExit)
-            state.loading -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                CircularProgressIndicator(color = Strawberry)
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.game_loading), color = Cocoa)
+        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+            when {
+                state.loadError -> CenterMessage(stringResource(R.string.game_load_error), onExit)
+                state.loading -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator(color = Strawberry)
+                    Spacer(Modifier.height(12.dp))
+                    Text(stringResource(R.string.game_loading), color = Cocoa)
+                }
+                else -> GameContent(
+                    state = state,
+                    animator = animator,
+                    tick = tick,
+                    onSwap = viewModel::onSwap,
+                    onTouch = {
+                        animator.clearHint()
+                        interaction.intValue++
+                    },
+                    onPause = { viewModel.setPaused(true) },
+                )
             }
-            else -> GameContent(state, animator, tick, viewModel, onExit)
         }
 
+        if (state.paused && !state.showResult) {
+            Scrim()
+            PauseCard(
+                onResume = { viewModel.setPaused(false) },
+                onQuit = onExit,
+                modifier = Modifier.align(Alignment.Center),
+            )
+        }
+
+        if (state.showResult) Scrim()
         AnimatedVisibility(
             visible = state.showResult,
             enter = fadeIn() + scaleIn(initialScale = 0.85f),
             exit = fadeOut(),
             modifier = Modifier.align(Alignment.Center),
         ) {
-            ResultCard(
-                state = state,
-                onNext = { onNextLevel(state.levelId) },
-                onRetry = viewModel::retry,
-                onExit = onExit,
-            )
+            if (state.status == SessionStatus.WON) {
+                WinCard(state, onNext = { onNextLevel(state.levelId) }, onExit = onExit)
+            } else {
+                FailCard(
+                    state = state,
+                    onBuyMoves = viewModel::buyExtraMoves,
+                    onRetry = viewModel::retry,
+                    onRefill = viewModel::refillLives,
+                    onExit = onExit,
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun Scrim() {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.35f))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
+    )
 }
 
 @Composable
@@ -137,25 +191,28 @@ private fun GameContent(
     state: GameUiState,
     animator: BoardAnimator,
     tick: MutableLongState,
-    viewModel: GameViewModel,
-    onExit: () -> Unit,
+    onSwap: (com.adityamathur.treattown.core.match3.Pos, com.adityamathur.treattown.core.match3.Pos) -> Unit,
+    onTouch: () -> Unit,
+    onPause: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            val backLabel = stringResource(R.string.game_back)
-            TextButton(onClick = onExit, modifier = Modifier.size(48.dp).semantics { contentDescription = backLabel }) {
-                Text("‹", fontSize = 30.sp, color = Cocoa)
+            val pauseLabel = stringResource(R.string.game_pause)
+            TextButton(onClick = onPause, modifier = Modifier.size(48.dp).semantics { contentDescription = pauseLabel }) {
+                Text("❚❚", fontSize = 18.sp, color = Cocoa)
             }
-            Text(
-                stringResource(R.string.game_level_title, state.levelId),
-                style = MaterialTheme.typography.titleLarge,
-                color = Cocoa,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.game_level_title, state.levelId),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Cocoa,
+                    fontWeight = FontWeight.Bold,
+                )
+                DifficultyTag(state.difficulty)
+            }
             MovesBadge(state.movesLeft)
         }
         Spacer(Modifier.height(8.dp))
@@ -167,10 +224,11 @@ private fun GameContent(
             BoardView(
                 animator = animator,
                 tick = tick,
-                inputEnabled = !state.inputLocked,
-                onSwap = viewModel::onSwap,
+                inputEnabled = !state.inputLocked && !state.paused,
+                onSwap = onSwap,
                 description = stringResource(R.string.game_board_description, animator.rows, animator.cols),
                 modifier = Modifier.fillMaxWidth(),
+                onTouch = onTouch,
             )
             CalloutText(animator, tick)
         }
@@ -205,35 +263,17 @@ private fun GoalsRow(goals: List<GoalUi>) {
 
 @Composable
 private fun GoalChip(goal: GoalUi) {
-    val description = when (val g = goal.goal) {
-        is GoalSpec.Collect -> stringResource(R.string.game_goal_collect_description, goal.remaining, dessertName(g.color))
-        is GoalSpec.Score -> stringResource(R.string.game_goal_score_description, g.points)
-    }
+    val description = goalDescription(goal.goal, goal.remaining)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description }) {
-        when (val g = goal.goal) {
-            is GoalSpec.Collect -> Canvas(Modifier.size(36.dp)) { drawDessert(g.color) }
-            is GoalSpec.Score -> Text(stringResource(R.string.game_goal_score, g.points), color = Cocoa, fontSize = 14.sp)
-        }
+        GoalIcon(goal.goal)
         Spacer(Modifier.size(6.dp))
         if (goal.done) {
             Text("✓", color = Color(0xFF3FAE60), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        } else if (goal.goal is GoalSpec.Collect) {
+        } else if (goal.goal !is GoalSpec.Score) {
             Text("${goal.remaining}", color = Cocoa, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
-
-@Composable
-private fun dessertName(color: TileColor): String = stringResource(
-    when (color) {
-        TileColor.CUPCAKE -> R.string.dessert_cupcake
-        TileColor.DONUT -> R.string.dessert_donut
-        TileColor.MACARON -> R.string.dessert_macaron
-        TileColor.COOKIE -> R.string.dessert_cookie
-        TileColor.CHERRY -> R.string.dessert_cherry
-        TileColor.MUFFIN -> R.string.dessert_muffin
-    },
-)
 
 /** Score bar with marks for 1, 2 and 3 stars. */
 @Composable
@@ -256,22 +296,10 @@ private fun ScoreBar(score: Int, starScores: List<Int>) {
             }
             starScores.forEach { mark ->
                 val x = (mark / max) * size.width
-                drawStar(Offset(x, size.height / 2), size.height * 0.5f, if (score >= mark) StarGold else Color(0xFFE0D2C8))
+                drawStar(Offset(x, size.height / 2), size.height * 0.5f, if (score >= mark) StarGold else StarEmpty)
             }
         }
     }
-}
-
-private fun DrawScope.drawStar(center: Offset, radius: Float, color: Color) {
-    val path = Path()
-    for (i in 0 until 10) {
-        val r = if (i % 2 == 0) radius else radius * 0.45f
-        val angle = Math.toRadians(-90.0 + i * 36.0)
-        val p = Offset(center.x + (r * kotlin.math.cos(angle)).toFloat(), center.y + (r * sin(angle)).toFloat())
-        if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
-    }
-    path.close()
-    drawPath(path, color)
 }
 
 @Composable
@@ -305,48 +333,142 @@ private fun CalloutText(animator: BoardAnimator, tick: MutableLongState) {
 }
 
 @Composable
-private fun ResultCard(state: GameUiState, onNext: () -> Unit, onRetry: () -> Unit, onExit: () -> Unit) {
-    val won = state.status == SessionStatus.WON
+private fun ResultSurface(content: @Composable () -> Unit) {
     Surface(
         shape = RoundedCornerShape(28.dp),
         color = Color(0xFFFFFBF6),
         shadowElevation = 12.dp,
         modifier = Modifier.padding(24.dp).widthIn(max = 420.dp),
     ) {
-        Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) { content() }
+    }
+}
+
+@Composable
+private fun WinCard(state: GameUiState, onNext: () -> Unit, onExit: () -> Unit) {
+    ResultSurface {
+        Text(
+            stringResource(R.string.win_title),
+            style = MaterialTheme.typography.headlineSmall,
+            color = Cocoa,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(16.dp))
+        val starsText = stringResource(R.string.win_stars_description, state.stars)
+        Canvas(Modifier.size(width = 180.dp, height = 56.dp).semantics { contentDescription = starsText }) {
+            for (i in 0 until 3) {
+                val cx = size.width * (0.2f + i * 0.3f)
+                val r = size.height * (if (i == 1) 0.5f else 0.4f)
+                drawStar(Offset(cx, size.height / 2), r, if (i < state.stars) StarGold else StarEmpty)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text("${stringResource(R.string.game_score)}: ${state.score}", color = Cocoa, fontSize = 18.sp)
+        if (state.treatBonusMoves > 0) {
+            Text(stringResource(R.string.win_treat_bonus, state.treatBonusMoves), color = Strawberry, textAlign = TextAlign.Center)
+        }
+        if (state.rewardCoins > 0) {
+            Spacer(Modifier.height(6.dp))
+            Text(stringResource(R.string.win_coins, state.rewardCoins), color = Color(0xFFB8860B), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        }
+        // Double Coins (rewarded ad) arrives in M8.
+        Spacer(Modifier.height(20.dp))
+        if (state.hasNextLevel) {
+            Button(
+                onClick = onNext,
+                colors = ButtonDefaults.buttonColors(containerColor = Strawberry),
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) { Text(stringResource(R.string.win_next)) }
+            Spacer(Modifier.height(8.dp))
+        }
+        OutlinedButton(onClick = onExit, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.result_levels)) }
+    }
+}
+
+@Composable
+private fun FailCard(
+    state: GameUiState,
+    onBuyMoves: () -> Unit,
+    onRetry: () -> Unit,
+    onRefill: () -> Unit,
+    onExit: () -> Unit,
+) {
+    ResultSurface {
+        Text(
+            stringResource(R.string.fail_title),
+            style = MaterialTheme.typography.headlineSmall,
+            color = Cocoa,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(8.dp))
+        // How close the goal was.
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            state.goals.filter { !it.done }.forEach { g ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GoalIcon(g.goal, 32.dp)
+                    if (g.goal !is GoalSpec.Score) Text(" ${g.remaining}", color = Cocoa, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            stringResource(
+                if (state.goalsRemainingPct <= 30) R.string.fail_so_close else R.string.fail_goal_left,
+                state.goalsRemainingPct,
+            ),
+            color = Cocoa,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(16.dp))
+        Button(
+            onClick = onBuyMoves,
+            enabled = state.coins >= Economy.EXTRA_MOVES_COST,
+            colors = ButtonDefaults.buttonColors(containerColor = Strawberry),
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+        ) {
             Text(
-                stringResource(if (won) R.string.win_title else R.string.fail_title),
-                style = MaterialTheme.typography.headlineSmall,
-                color = Cocoa,
-                fontWeight = FontWeight.Bold,
+                stringResource(R.string.fail_extra_moves, Economy.EXTRA_MOVES, Economy.EXTRA_MOVES_COST),
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(16.dp))
-            if (won) {
-                val starsText = stringResource(R.string.win_stars_description, state.stars)
-                Canvas(Modifier.size(width = 180.dp, height = 56.dp).semantics { contentDescription = starsText }) {
-                    for (i in 0 until 3) {
-                        val cx = size.width * (0.2f + i * 0.3f)
-                        val r = size.height * (if (i == 1) 0.5f else 0.4f)
-                        drawStar(Offset(cx, size.height / 2), r, if (i < state.stars) StarGold else Color(0xFFE0D2C8))
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                Text("${stringResource(R.string.game_score)}: ${state.score}", color = Cocoa, fontSize = 18.sp)
-                if (state.treatBonusMoves > 0) {
-                    Text(stringResource(R.string.win_treat_bonus, state.treatBonusMoves), color = Strawberry, textAlign = TextAlign.Center)
-                }
-                Spacer(Modifier.height(20.dp))
-                if (state.hasNextLevel) {
-                    Button(onClick = onNext, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.win_next)) }
-                }
-            } else {
-                Text(stringResource(R.string.fail_so_close, state.goalsRemainingPct), color = Cocoa, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(20.dp))
-                Button(onClick = onRetry, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.fail_retry)) }
+        }
+        Text(stringResource(R.string.coins_balance, state.coins), color = Cocoa.copy(alpha = 0.7f), fontSize = 13.sp)
+        // "+5 moves by watching an ad" arrives in M8. Win-streak warning arrives in M5.
+        Spacer(Modifier.height(12.dp))
+        if (state.noLivesForRetry && state.lives?.canPlay != true) {
+            Text(stringResource(R.string.lives_none_title), color = Cocoa, fontWeight = FontWeight.Bold)
+            state.lives?.msToNext?.let { Text(stringResource(R.string.lives_next_in, formatCountdown(it)), color = Cocoa) }
+            OutlinedButton(
+                onClick = onRefill,
+                enabled = state.coins >= Economy.REFILL_LIVES_COST,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) { Text(stringResource(R.string.lives_refill, Economy.REFILL_LIVES_COST)) }
+        } else {
+            OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                Text(stringResource(R.string.fail_retry))
             }
+        }
+        Spacer(Modifier.height(8.dp))
+        TextButton(onClick = onExit, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.result_levels), color = Cocoa) }
+    }
+}
+
+@Composable
+private fun PauseCard(onResume: () -> Unit, onQuit: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(shape = RoundedCornerShape(28.dp), color = Color(0xFFFFFBF6), modifier = modifier.padding(24.dp).widthIn(max = 380.dp)) {
+        Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.pause_title), style = MaterialTheme.typography.headlineSmall, color = Cocoa, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(20.dp))
+            Button(
+                onClick = onResume,
+                colors = ButtonDefaults.buttonColors(containerColor = Strawberry),
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) { Text(stringResource(R.string.pause_resume)) }
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = onExit, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.result_levels)) }
+            OutlinedButton(onClick = onQuit, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.pause_quit)) }
+            Text(stringResource(R.string.pause_quit_warning), color = Cocoa.copy(alpha = 0.7f), fontSize = 13.sp, textAlign = TextAlign.Center)
+            // Sound, music and haptics toggles arrive with Settings in M7.
         }
     }
 }

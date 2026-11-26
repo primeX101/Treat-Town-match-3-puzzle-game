@@ -1,7 +1,10 @@
 package com.adityamathur.treattown.feature.game.anim
 
+import com.adityamathur.treattown.core.match3.Blocker
 import com.adityamathur.treattown.core.match3.Board
 import com.adityamathur.treattown.core.match3.BoardEvent
+import com.adityamathur.treattown.core.match3.Move
+import com.adityamathur.treattown.core.match3.ObstacleType
 import com.adityamathur.treattown.core.match3.Pos
 import com.adityamathur.treattown.core.match3.SpecialType
 import com.adityamathur.treattown.core.match3.Tile
@@ -28,6 +31,9 @@ class Effect(
 ) {
     var ageMs = 0f
     val progress: Float get() = (ageMs / durationMs).coerceIn(0f, 1f)
+
+    /** Set for obstacle-hit puffs instead of a special's effect. */
+    var obstacle: ObstacleType? = null
 }
 
 enum class CalloutKind { YUM, AWESOME, INCREDIBLE, TREAT_TASTIC, TREAT_BONUS }
@@ -63,6 +69,17 @@ class BoardAnimator {
     var callout: Callout? = null
         private set
 
+    /** Obstacle state as currently shown. */
+    val blockers = HashMap<Pos, Blocker>()
+    val chains = HashSet<Pos>()
+    val frosting = HashMap<Pos, Int>()
+
+    /** Idle hint: these two cells pulse until the player touches the board. */
+    var hint: Move? = null
+        private set
+    var hintAgeMs = 0f
+        private set
+
     /** Called when the phase that plays an event starts (HUD counters, sounds, haptics). */
     var onEvent: ((BoardEvent) -> Unit)? = null
 
@@ -72,7 +89,7 @@ class BoardAnimator {
     private var playedSomething = false
 
     val isIdle: Boolean get() = current == null && phases.isEmpty()
-    val hasActiveEffects: Boolean get() = effects.isNotEmpty() || callout != null
+    val hasActiveEffects: Boolean get() = effects.isNotEmpty() || callout != null || hint != null
 
     fun isPlayable(row: Int, col: Int): Boolean =
         row in 0 until rows && col in 0 until cols && mask[row * cols + col]
@@ -84,14 +101,30 @@ class BoardAnimator {
         tiles.clear()
         effects.clear()
         callout = null
+        hint = null
         phases.clear()
         current = null
         elapsed = 0f
         playedSomething = false
+        blockers.clear()
+        chains.clear()
+        frosting.clear()
         for (p in board.playablePositions) {
+            board.blocker(p)?.let { blockers[p] = it }
+            if (board.isChained(p)) chains += p
+            board.frosting(p).takeIf { it > 0 }?.let { frosting[p] = it }
             val tile = board[p] ?: continue
             tiles[tile.id] = TileVisual(tile, p.row.toFloat(), p.col.toFloat())
         }
+    }
+
+    fun showHint(move: Move) {
+        hint = move
+        hintAgeMs = 0f
+    }
+
+    fun clearHint() {
+        hint = null
     }
 
     fun enqueue(events: List<BoardEvent>) {
@@ -110,6 +143,7 @@ class BoardAnimator {
     /** Advances time by [dtMs]. Returns true if anything visible changed. */
     fun advance(dtMs: Float): Boolean {
         var changed = hasActiveEffects
+        if (hint != null) hintAgeMs += dtMs
         effects.forEach { it.ageMs += dtMs }
         effects.removeAll { it.ageMs >= it.durationMs }
         callout?.let {
@@ -393,6 +427,51 @@ internal class ShufflePhase(private val event: BoardEvent.Shuffle) : Phase(520f)
     }
 }
 
+/** Obstacles losing layers. State changes at the start; a puff effect plays on top. */
+internal class ObstaclePhase : Phase(90f) {
+    val hits = ArrayList<BoardEvent.ObstacleHit>()
+
+    override fun start(a: BoardAnimator) {
+        for (h in hits) {
+            when (h.type) {
+                ObstacleType.CHAIN -> a.chains -= h.pos
+                ObstacleType.FROSTING -> if (h.layersLeft > 0) a.frosting[h.pos] = h.layersLeft else a.frosting.remove(h.pos)
+                else -> {
+                    val b = a.blockers[h.pos]
+                    if (h.layersLeft > 0 && b != null) a.blockers[h.pos] = b.copy(layers = h.layersLeft) else a.blockers.remove(h.pos)
+                }
+            }
+            a.effects += Effect(SpecialType.BOMB, h.pos, null, emptyList(), null, 260f).also { it.obstacle = h.type }
+        }
+    }
+
+    override fun update(a: BoardAnimator, t: Float) = Unit
+}
+
+internal class SyrupSpreadPhase(private val event: BoardEvent.SyrupSpread) : Phase(240f) {
+    override fun update(a: BoardAnimator, t: Float) {
+        event.coveredTile?.let { a.tiles[it.id]?.alpha = 1f - t }
+    }
+
+    override fun end(a: BoardAnimator) {
+        event.coveredTile?.let { a.tiles.remove(it.id) }
+        a.blockers[event.to] = Blocker(ObstacleType.SYRUP, 1)
+    }
+}
+
+internal class GiftExitPhase(private val event: BoardEvent.GiftExited) : Phase(260f) {
+    override fun update(a: BoardAnimator, t: Float) {
+        a.tiles[event.tile.id]?.apply {
+            row = event.pos.row + 0.6f * Easing.inQuad(t)
+            alpha = 1f - t
+        }
+    }
+
+    override fun end(a: BoardAnimator) {
+        a.tiles.remove(event.tile.id)
+    }
+}
+
 internal class CalloutPhase(private val kind: CalloutKind, duration: Float) : Phase(duration) {
     override fun start(a: BoardAnimator) = a.showCallout(kind)
     override fun update(a: BoardAnimator, t: Float) = Unit
@@ -449,6 +528,17 @@ internal class PhaseBuilder(private val out: ArrayDeque<Phase>) {
                     // Attach to the previous phase so HUD counters tick as tiles vanish.
                     out.lastOrNull()?.sources?.add(e) ?: add(PausePhase(0f), e)
                 }
+                is BoardEvent.ObstacleHit -> {
+                    val last = out.lastOrNull()
+                    if (last is ObstaclePhase) {
+                        last.hits += e
+                        last.sources += e
+                    } else {
+                        add(ObstaclePhase().also { it.hits += e }, e)
+                    }
+                }
+                is BoardEvent.SyrupSpread -> add(SyrupSpreadPhase(e), e)
+                is BoardEvent.GiftExited -> add(GiftExitPhase(e), e)
                 is BoardEvent.TreatBonus -> {
                     lastDepth = 1
                     inBonus = true

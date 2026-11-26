@@ -146,6 +146,57 @@ class GameSessionTest {
     }
 
     @Test
+    fun `clear-all goal counts obstacle layers and is won when none remain`() {
+        val spec = LevelSpec(
+            id = 1, rows = 7, cols = 7, colors = TileColor.entries.take(4), moves = 60,
+            goals = listOf(GoalSpec.ClearAll(ObstacleType.CRATE)), starScores = listOf(1, 2, 3),
+            layout = listOf(
+                ". . . . . . .",
+                ". . . . . . .",
+                ". . X2 . X1 . .",
+                ". . . . . . .",
+                ". . . . . . .",
+                ". . . . . . .",
+                ". . . . . . .",
+            ),
+        ).validate()
+        val session = GameSession.start(spec, seed = 6)
+        assertEquals(3, session.goals.single().target)
+        val turns = mutableListOf<TurnResult>()
+        while (session.status == SessionStatus.PLAYING) {
+            val move = session.hint()!!
+            turns += session.swap(move.a, move.b)
+        }
+        assertEquals(SessionStatus.WON, session.status)
+        val collected = turns.flatMap { it.events }.filterIsInstance<BoardEvent.GoalCollected>()
+        assertEquals(3, collected.size)
+        assertEquals(0, collected.last().remaining)
+    }
+
+    @Test
+    fun `bring-down goal spawns gift boxes and counts them leaving`() {
+        val spec = LevelSpec(
+            id = 1, rows = 7, cols = 7, colors = TileColor.entries.take(4), moves = 80,
+            goals = listOf(GoalSpec.BringDown(2)), starScores = listOf(1, 2, 3),
+        ).validate()
+        val session = GameSession.start(spec, seed = 2)
+        assertEquals(2, session.goals.single().remaining)
+        while (session.status == SessionStatus.PLAYING) {
+            val move = session.hint()!!
+            session.swap(move.a, move.b)
+        }
+        assertEquals(SessionStatus.WON, session.status)
+        assertTrue(session.goals.single().done)
+    }
+
+    @Test
+    fun `clear-all needs that obstacle in the layout`() {
+        assertThrows<IllegalArgumentException> {
+            level(listOf(GoalSpec.ClearAll(ObstacleType.CRATE)))
+        }
+    }
+
+    @Test
     fun `invalid level definitions are rejected`() {
         assertThrows<IllegalArgumentException> {
             level(listOf(GoalSpec.Collect(TileColor.MUFFIN, 5))) // muffin not in the 4 colours

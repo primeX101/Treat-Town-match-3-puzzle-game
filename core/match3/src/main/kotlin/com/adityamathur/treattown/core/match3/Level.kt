@@ -6,24 +6,29 @@ import kotlinx.serialization.json.Json
 
 enum class Difficulty { NORMAL, HARD, SUPER_HARD }
 
-/** A level goal. 1–3 per level. CLEAR_ALL and BRING_DOWN arrive with obstacles in M3. */
+/** A level goal. 1–3 per level. */
 @Serializable
 sealed interface GoalSpec {
-    val target: Int
 
     /** Clear [count] tiles of [color]. */
     @Serializable
     @SerialName("COLLECT")
-    data class Collect(val color: TileColor, val count: Int) : GoalSpec {
-        override val target: Int get() = count
-    }
+    data class Collect(val color: TileColor, val count: Int) : GoalSpec
 
     /** Reach a score of [points]. */
     @Serializable
     @SerialName("SCORE")
-    data class Score(val points: Int) : GoalSpec {
-        override val target: Int get() = points
-    }
+    data class Score(val points: Int) : GoalSpec
+
+    /** Remove every layer of [obstacle] (crates, chains, frosting, syrup or cookie jars). */
+    @Serializable
+    @SerialName("CLEAR_ALL")
+    data class ClearAll(val obstacle: ObstacleType) : GoalSpec
+
+    /** Bring [count] gift boxes down to the bottom row. */
+    @Serializable
+    @SerialName("BRING_DOWN")
+    data class BringDown(val count: Int) : GoalSpec
 }
 
 /**
@@ -53,26 +58,43 @@ data class LevelSpec(
         require(colors.size in 3..6 && colors.distinct().size == colors.size) { "Level $id: needs 3–6 distinct colours" }
         require(moves > 0) { "Level $id: moves must be positive" }
         require(goals.size in 1..3) { "Level $id: needs 1–3 goals" }
-        require(goals.all { it.target > 0 }) { "Level $id: goal targets must be positive" }
-        goals.filterIsInstance<GoalSpec.Collect>().forEach {
-            require(it.color in colors) { "Level $id: goal colour ${it.color} is not in the level colours" }
+        val template = template()
+        require(template.rows == rows && template.cols == cols) { "Level $id: layout size differs from rows/cols" }
+        for (goal in goals) {
+            when (goal) {
+                is GoalSpec.Collect -> {
+                    require(goal.count > 0) { "Level $id: collect count must be positive" }
+                    require(goal.color in colors) { "Level $id: goal colour ${goal.color} is not in the level colours" }
+                }
+                is GoalSpec.Score -> require(goal.points > 0) { "Level $id: score goal must be positive" }
+                is GoalSpec.BringDown -> require(goal.count > 0) { "Level $id: bring-down count must be positive" }
+                is GoalSpec.ClearAll -> {
+                    require(goal.obstacle != ObstacleType.GIFT_BOX) { "Level $id: use BRING_DOWN for gift boxes" }
+                    require(template.obstacleLayers(goal.obstacle) > 0) { "Level $id: no ${goal.obstacle} to clear" }
+                }
+            }
         }
         require(starScores.size == 3 && starScores.zipWithNext().all { (a, b) -> a < b }) {
             "Level $id: starScores needs 3 increasing values"
         }
-        layout?.let {
-            val board = BoardParser.parse(it.joinToString("\n"))
-            require(board.rows == rows && board.cols == cols) { "Level $id: layout size differs from rows/cols" }
-        }
         return this
     }
 
+    /** Obstacles that appear in this level (for tutorials and the map). */
+    fun obstacles(): Set<ObstacleType> {
+        val board = template()
+        return ObstacleType.entries.filter { board.obstacleLayers(it) > 0 }.toSet() +
+            if (goals.any { it is GoalSpec.BringDown }) setOf(ObstacleType.GIFT_BOX) else emptySet()
+    }
+
+    /** Mask, obstacles and pre-placed tiles; `.` cells are empty here and get random desserts. */
+    fun template(): Board = if (layout == null) Board(rows, cols) else BoardParser.parse(layout.joinToString("\n"))
+
     internal fun buildEngine(seed: Long): Match3Engine {
-        val config = EngineConfig(colors, spawnWeights)
-        if (layout == null) return Match3Engine.create(rows, cols, config, seed)
-        val board = BoardParser.parse(layout.joinToString("\n"))
-        val preset = board.occupiedPositions().associateWith { board[it]!! }
-        return Match3Engine.create(rows, cols, config, seed, board.maskArray(), preset)
+        val template = template()
+        val wanted = goals.filterIsInstance<GoalSpec.BringDown>().sumOf { it.count }
+        val gifts = (wanted - template.obstacleLayers(ObstacleType.GIFT_BOX)).coerceAtLeast(0)
+        return Match3Engine.create(template, EngineConfig(colors, spawnWeights, giftsToSpawn = gifts), seed)
     }
 
     companion object {

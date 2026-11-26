@@ -51,6 +51,18 @@ sealed interface BoardEvent {
 
     data class Spawn(val tiles: List<SpawnedTile>) : BoardEvent
 
+    /**
+     * An obstacle at [pos] lost a layer ([layersLeft] = 0: it is gone). For a chain the
+     * tile is freed; for a cookie jar a treat pops out; frosting melts under a cleared tile.
+     */
+    data class ObstacleHit(val pos: Pos, val type: ObstacleType, val layersLeft: Int, val depth: Int) : BoardEvent
+
+    /** Nothing damaged the syrup this move, so it spread from [from] over the tile at [to]. */
+    data class SyrupSpread(val from: Pos, val to: Pos, val coveredTile: Tile?) : BoardEvent
+
+    /** A gift box reached the bottom row and left the board. */
+    data class GiftExited(val pos: Pos, val tile: Tile) : BoardEvent
+
     /** No moves were left. Tiles moved as listed; [recolored] tiles changed colour. */
     data class Shuffle(val moves: List<TileMove>, val recolored: Map<Int, TileColor>) : BoardEvent
 

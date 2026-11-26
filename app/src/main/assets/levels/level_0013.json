@@ -1,0 +1,20 @@
+{
+  "id": 13, "rows": 8, "cols": 7,
+  "colors": ["CUPCAKE", "DONUT", "MACARON", "CHERRY", "MUFFIN"],
+  "moves": 24,
+  "goals": [
+    { "type": "CLEAR_ALL", "obstacle": "CHAIN" },
+    { "type": "COLLECT", "color": "CHERRY", "count": 15 }
+  ],
+  "starScores": [2000, 4500, 7500],
+  "layout": [
+    ". . . . . . .",
+    ". . . . . . .",
+    "./L . . ./L . . ./L",
+    ". . . . . . .",
+    ". ./L . . . ./L .",
+    ". . . . . . .",
+    ". . . ./L . . .",
+    ". . . . . . ."
+  ]
+}

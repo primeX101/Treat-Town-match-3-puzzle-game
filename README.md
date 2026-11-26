@@ -14,8 +14,9 @@ grandmother's run-down dessert town and restores it district by district.
 | M0 | Project skeleton, modules, git, docs | Done |
 | M1 | `:core:match3` engine: matches, specials, combos, cascades, shuffle | Done |
 | M2 | Playable board, animation pipeline, goals, moves, win/fail, 10 levels | Done |
-| M3 | Obstacles, hints, level-start/win/fail flow, level map, save/load, lives | Next |
-| M4–M9 | See `docs/NOTES.md` | Planned |
+| M3 | Obstacles, hints, level-start/win/fail flow, level map, save/load, lives | Done |
+| M4 | Debug level editor, difficulty bot, 120 tuned levels | Next |
+| M5–M9 | See `docs/NOTES.md` | Planned |
 
 Engine rules and design decisions: `docs/NOTES.md` → "Engine rules".
 

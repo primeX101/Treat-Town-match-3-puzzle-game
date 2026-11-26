@@ -29,6 +29,38 @@ class BoardAnimatorTest {
             assertEquals(1f, v.scale, 1e-4f)
             assertEquals(1f, v.alpha, 1e-4f)
         }
+        val ps = board.playablePositions
+        assertEquals(ps.mapNotNull { p -> board.blocker(p)?.let { p to it } }.toMap(), animator.blockers, "blockers $context")
+        assertEquals(ps.filter { board.isChained(it) }.toSet(), animator.chains, "chains $context")
+        assertEquals(ps.mapNotNull { p -> board.frosting(p).takeIf { it > 0 }?.let { p to it } }.toMap(), animator.frosting, "frosting $context")
+    }
+
+    @Test
+    fun `visuals and obstacles stay in sync on a board with every obstacle`() {
+        val layout = """
+            . . . X2 . . .
+            . P/L . . . ~ .
+            . . ./F2 . . . .
+            J3 . . . . . .
+            . . . ./F1 X1 . .
+            . @ . . . . .
+            . . . . . . .
+        """
+        for (seed in 1L..6L) {
+            val engine = Match3Engine.create(
+                com.adityamathur.treattown.core.match3.BoardParser.parse(layout),
+                EngineConfig(TileColor.entries.take(5), giftsToSpawn = 2),
+                seed,
+            )
+            val animator = BoardAnimator().apply { reset(engine.boardCopy()) }
+            repeat(30) { i ->
+                val moves = engine.rankMoves()
+                val m = moves[(i * 5) % moves.size]
+                animator.enqueue(engine.trySwap(m.a, m.b).events)
+                animator.finishAll()
+                assertInSync(animator, engine, "seed $seed move $i")
+            }
+        }
     }
 
     @Test

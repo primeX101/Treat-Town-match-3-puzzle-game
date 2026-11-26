@@ -1,0 +1,16 @@
+{
+  "id": 12, "rows": 7, "cols": 7,
+  "colors": ["CUPCAKE", "DONUT", "MACARON", "COOKIE", "MUFFIN"],
+  "moves": 22,
+  "goals": [{ "type": "CLEAR_ALL", "obstacle": "FROSTING" }],
+  "starScores": [1500, 4000, 7000],
+  "layout": [
+    ". . . . . . .",
+    ". . . . . . .",
+    ". . ./F1 ./F1 ./F1 . .",
+    ". ./F1 ./F2 ./F2 ./F2 ./F1 .",
+    ". . ./F1 ./F1 ./F1 . .",
+    ". . . . . . .",
+    ". . . . . . ."
+  ]
+}

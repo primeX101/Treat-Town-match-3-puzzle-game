@@ -4,10 +4,16 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.adityamathur.treattown.core.data.Economy
+import com.adityamathur.treattown.core.data.LevelRepository
+import com.adityamathur.treattown.core.data.LivesStatus
+import com.adityamathur.treattown.core.data.PlayerRepository
 import com.adityamathur.treattown.core.match3.Board
 import com.adityamathur.treattown.core.match3.BoardEvent
+import com.adityamathur.treattown.core.match3.Difficulty
 import com.adityamathur.treattown.core.match3.GameSession
 import com.adityamathur.treattown.core.match3.GoalSpec
+import com.adityamathur.treattown.core.match3.Move
 import com.adityamathur.treattown.core.match3.Pos
 import com.adityamathur.treattown.core.match3.SessionSnapshot
 import com.adityamathur.treattown.core.match3.SessionStatus
@@ -31,6 +37,7 @@ data class GameUiState(
     val levelId: Int,
     val loading: Boolean = true,
     val loadError: Boolean = false,
+    val difficulty: Difficulty = Difficulty.NORMAL,
     val movesLeft: Int = 0,
     val score: Int = 0,
     val starScores: List<Int> = emptyList(),
@@ -43,6 +50,14 @@ data class GameUiState(
     val treatBonusMoves: Int = 0,
     val goalsRemainingPct: Int = 0,
     val hasNextLevel: Boolean = false,
+    val coins: Int = 0,
+    val rewardCoins: Int = 0,
+    val lives: LivesStatus? = null,
+    val paused: Boolean = false,
+    /** Retry was tapped with no life left. */
+    val noLivesForRetry: Boolean = false,
+    val hint: Move? = null,
+    val hintToken: Int = 0,
 )
 
 /** The board the UI should show for [version] (on first draw or to resync). */
@@ -55,6 +70,7 @@ data class Turn(val fromVersion: Int, val toVersion: Int, val events: List<Board
 class GameViewModel @Inject constructor(
     private val savedState: SavedStateHandle,
     private val levels: LevelRepository,
+    private val player: PlayerRepository,
 ) : ViewModel() {
 
     private val levelId = savedState.toRoute<GameRoute>().levelId
@@ -75,22 +91,34 @@ class GameViewModel @Inject constructor(
 
     init {
         viewModelScope.launch { load(restart = false) }
+        viewModelScope.launch {
+            player.progress.collect { p -> _ui.update { it.copy(coins = p.coins, lives = player.livesStatus(p)) } }
+        }
     }
 
     fun currentFrame(): BoardFrame? = board?.let { BoardFrame(version, it) }
 
     fun onSwap(a: Pos, b: Pos) {
         val s = session ?: return
-        if (_ui.value.inputLocked || s.status != SessionStatus.PLAYING) return
-        _ui.update { it.copy(inputLocked = true) }
+        if (_ui.value.inputLocked || _ui.value.paused || s.status != SessionStatus.PLAYING) return
+        _ui.update { it.copy(inputLocked = true, hint = null) }
         viewModelScope.launch {
-            val turn = withContext(Dispatchers.Default) { s.swap(a, b) to s.board() }
-            val (result, newBoard) = turn
+            val (result, newBoard) = withContext(Dispatchers.Default) { s.swap(a, b) to s.board() }
+            if (result.events.isEmpty()) {
+                // Not a swap at all (e.g. onto a blocker or a chained tile): nothing to animate.
+                _ui.update { it.copy(inputLocked = false) }
+                return@launch
+            }
             val from = version
             version++
             board = newBoard
             if (result.valid) {
                 lastTreatBonus = result.treatBonusMoves
+                when (result.status) {
+                    SessionStatus.WON -> recordOutcome(won = true, s)
+                    SessionStatus.FAILED -> recordOutcome(won = false, s)
+                    SessionStatus.PLAYING -> Unit
+                }
                 persist(s)
                 _ui.update { it.copy(movesLeft = s.movesLeft + result.treatBonusMoves) }
             }
@@ -113,10 +141,65 @@ class GameViewModel @Inject constructor(
         }
     }
 
+    /** 5 s without input: show the best move. */
+    fun requestHint() {
+        val s = session ?: return
+        val state = _ui.value
+        if (state.inputLocked || state.paused || s.status != SessionStatus.PLAYING) return
+        viewModelScope.launch {
+            val move = withContext(Dispatchers.Default) { s.hint() } ?: return@launch
+            _ui.update { it.copy(hint = move, hintToken = it.hintToken + 1) }
+        }
+    }
+
+    fun setPaused(paused: Boolean) {
+        _ui.update { it.copy(paused = paused) }
+    }
+
+    /** +5 moves for coins after running out. */
+    fun buyExtraMoves() {
+        val s = session ?: return
+        if (s.status != SessionStatus.FAILED) return
+        viewModelScope.launch {
+            if (!player.spendCoins(Economy.EXTRA_MOVES_COST)) return@launch
+            s.addMoves(Economy.EXTRA_MOVES)
+            savedState[KEY_OUTCOME_RECORDED] = false
+            persist(s)
+            publish()
+        }
+    }
+
+    /** A new attempt costs a life (the failed one already used its life). */
     fun retry() {
-        savedState.remove<String>(KEY_SESSION)
-        _ui.update { it.copy(showResult = false, inputLocked = true) }
-        viewModelScope.launch { load(restart = true) }
+        viewModelScope.launch {
+            if (!player.startLevel(levelId)) {
+                _ui.update { it.copy(noLivesForRetry = true) }
+                return@launch
+            }
+            savedState.remove<String>(KEY_SESSION)
+            savedState[KEY_OUTCOME_RECORDED] = false
+            _ui.update { it.copy(showResult = false, inputLocked = true, noLivesForRetry = false, rewardCoins = 0) }
+            load(restart = true)
+        }
+    }
+
+    fun refillLives() {
+        viewModelScope.launch {
+            if (player.refillLivesWithCoins()) _ui.update { it.copy(noLivesForRetry = false) }
+        }
+    }
+
+    private suspend fun recordOutcome(won: Boolean, s: GameSession) {
+        // Once per attempt, even across process death.
+        if (savedState.get<Boolean>(KEY_OUTCOME_RECORDED) == true) return
+        savedState[KEY_OUTCOME_RECORDED] = true
+        if (won) {
+            val reward = player.recordWin(levelId, s.stars, s.movesLeftAtWin)
+            savedState[KEY_REWARD] = reward.coins
+            _ui.update { it.copy(rewardCoins = reward.coins) }
+        } else {
+            player.recordFail(levelId)
+        }
     }
 
     private suspend fun load(restart: Boolean) {
@@ -137,7 +220,15 @@ class GameViewModel @Inject constructor(
         lastTreatBonus = 0
         persist(s)
         val hasNext = levels.levelCount() > levelId
-        _ui.update { it.copy(loading = false, hasNextLevel = hasNext, starScores = spec.starScores) }
+        _ui.update {
+            it.copy(
+                loading = false,
+                hasNextLevel = hasNext,
+                starScores = spec.starScores,
+                difficulty = spec.difficulty,
+                rewardCoins = savedState.get<Int>(KEY_REWARD) ?: 0,
+            )
+        }
         _resets.value++
         publish()
     }
@@ -166,5 +257,7 @@ class GameViewModel @Inject constructor(
 
     private companion object {
         const val KEY_SESSION = "session"
+        const val KEY_OUTCOME_RECORDED = "outcomeRecorded"
+        const val KEY_REWARD = "rewardCoins"
     }
 }

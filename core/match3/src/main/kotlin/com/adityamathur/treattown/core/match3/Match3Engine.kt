@@ -22,8 +22,18 @@ class Match3Engine private constructor(
     private val rng: SeededRandom,
     private var nextTileId: Int,
     score: Int,
+    giftsToSpawn: Int,
+    giftsExited: Int,
 ) {
     var score: Int = score
+        private set
+
+    /** Gift boxes still to drop in from the top. */
+    var giftsToSpawn: Int = giftsToSpawn
+        private set
+
+    /** Gift boxes that reached the bottom (BRING_DOWN goal). */
+    var giftsExited: Int = giftsExited
         private set
 
     /** Colours a kite prefers to fly to. The game session sets this from the level goals. */
@@ -44,6 +54,10 @@ class Match3Engine private constructor(
 
     fun boardCopy(): Board = board.copy()
 
+    /** Remaining layers of an obstacle type, including gift boxes still to come. */
+    fun obstacleLayers(type: ObstacleType): Int =
+        board.obstacleLayers(type) + if (type == ObstacleType.GIFT_BOX) giftsToSpawn else 0
+
     // ---------------------------------------------------------------- moves
 
     fun findValidMoves(): List<Move> = buildList {
@@ -63,13 +77,27 @@ class Match3Engine private constructor(
         if (!canSwap(a, b)) return false
         val ta = board[a]!!
         val tb = board[b]!!
-        if (ta.isRainbow || tb.isRainbow) return true
-        if (ta.isSpecial && tb.isSpecial) return true
+        if (ta.gift && tb.gift) return false
+        if (!ta.gift && !tb.gift) {
+            if (ta.isRainbow || tb.isRainbow) return true
+            if (ta.isSpecial && tb.isSpecial) return true
+        }
         swapTiles(a, b)
         val ok = MatchFinder.hasMatchAt(board, a) || MatchFinder.hasMatchAt(board, b)
         swapTiles(a, b)
         return ok
     }
+
+    /**
+     * Valid moves ranked best first, for hints and the difficulty bot. Prefers combos and
+     * specials, then goal colours and obstacles next to the match, then bigger matches.
+     */
+    fun rankMoves(): List<Move> = findValidMoves()
+        .map { it to moveValue(it) }
+        .sortedByDescending { it.second }
+        .map { it.first }
+
+    fun bestMove(): Move? = rankMoves().firstOrNull()
 
     /** The player drags the tile at [a] onto [b]. Invalid swaps leave the board unchanged. */
     fun trySwap(a: Pos, b: Pos): MoveResult {
@@ -77,13 +105,14 @@ class Match3Engine private constructor(
         if (!canSwap(a, b)) return ctx.result(valid = false)
         val dragged = board[a]!!
         val other = board[b]!!
+        val involvesGift = dragged.gift || other.gift
         swapTiles(a, b)
 
         val step = Step(ctx, depth = 1)
         when {
-            dragged.isSpecial && other.isSpecial -> combo(step, a, b, dragged, other)
-            dragged.isRainbow -> rainbowWithColour(step, b, dragged, other.color!!)
-            other.isRainbow -> rainbowWithColour(step, a, other, dragged.color!!)
+            !involvesGift && dragged.isSpecial && other.isSpecial -> combo(step, a, b, dragged, other)
+            !involvesGift && dragged.isRainbow -> rainbowWithColour(step, b, dragged, other.color!!)
+            !involvesGift && other.isRainbow -> rainbowWithColour(step, a, other, dragged.color!!)
             else -> {
                 val groups = MatchFinder.findGroups(board, preferredAnchors = listOf(b, a))
                 if (groups.isEmpty()) {
@@ -97,14 +126,20 @@ class Match3Engine private constructor(
         ctx.events.add(0, BoardEvent.Swap(a, b))
         step.finish()
         cascade(ctx, startDepth = 1)
+        endOfTurn(ctx)
         return ctx.result(valid = true)
     }
 
-    /** Hammer booster: breaks one tile (a special goes off), then the board settles. */
+    /**
+     * Hammer booster: breaks one tile (a special goes off), takes a layer off a blocker,
+     * or frees a chained tile. Then the board settles. Does not spread syrup.
+     */
     fun useHammer(p: Pos): MoveResult {
         val ctx = MoveContext()
+        if (!board.isPlayable(p)) return ctx.result(valid = false)
         val tile = board[p]
-        if (!board.isPlayable(p) || tile == null || tile.armed) return ctx.result(valid = false)
+        val usable = board.blocker(p) != null || (tile != null && !tile.armed && !tile.gift)
+        if (!usable) return ctx.result(valid = false)
         Step(ctx, depth = 1).apply {
             hit(p)
             finish()
@@ -119,7 +154,7 @@ class Match3Engine private constructor(
      * tile is left.
      */
     fun placeRandomSpecial(type: SpecialType): BoardEvent.SpecialCreated? {
-        val plain = board.playablePositions.filter { board[it]?.let { t -> !t.isSpecial && !t.armed } == true }
+        val plain = board.playablePositions.filter { p -> board[p]?.isPlain == true && !board.isChained(p) }
         if (plain.isEmpty()) return null
         val p = plain[rng.nextInt(plain.size)]
         val actual = when {
@@ -135,17 +170,24 @@ class Match3Engine private constructor(
 
     fun snapshot(): EngineSnapshot {
         check(pendingBlasts.isEmpty()) { "Snapshot taken mid-move" }
+        val all = (0 until rows * cols).map { Pos(it / cols, it % cols) }
         return EngineSnapshot(
             rows = rows,
             cols = cols,
             mask = board.maskArray().toList(),
-            tiles = (0 until rows * cols).map { board[Pos(it / cols, it % cols)] },
+            tiles = all.map { board[it] },
             colors = config.colors,
             spawnWeights = config.spawnWeights,
             kiteTargetColors = kiteTargetColors,
             rngState = rng.state,
             nextTileId = nextTileId,
             score = score,
+            blockers = all.map { board.blocker(it) },
+            chains = all.map { board.isChained(it) },
+            frosting = all.map { board.frosting(it) },
+            giftsToSpawn = giftsToSpawn,
+            maxGiftsOnBoard = config.maxGiftsOnBoard,
+            giftsExited = giftsExited,
         )
     }
 
@@ -154,6 +196,7 @@ class Match3Engine private constructor(
     private fun canSwap(a: Pos, b: Pos): Boolean =
         a.isAdjacentTo(b) &&
             board.isPlayable(a) && board.isPlayable(b) &&
+            !board.isChained(a) && !board.isChained(b) &&
             board[a]?.armed == false && board[b]?.armed == false
 
     private fun swapTiles(a: Pos, b: Pos) {
@@ -166,6 +209,7 @@ class Match3Engine private constructor(
         var depth = startDepth
         repeat(MAX_CASCADE_STEPS) {
             applyGravity(ctx.events)
+            if (exitGifts(ctx)) return@repeat
             if (pendingBlasts.isNotEmpty()) {
                 depth++
                 detonatePending(Step(ctx, depth))
@@ -185,25 +229,73 @@ class Match3Engine private constructor(
         error("Cascade did not settle after $MAX_CASCADE_STEPS steps")
     }
 
+    /** After a player swap: syrup spreads if this move did not damage any syrup. */
+    private fun endOfTurn(ctx: MoveContext) {
+        if (ctx.syrupDamaged) return
+        val sources = board.playablePositions.filter { board.blocker(it)?.type == ObstacleType.SYRUP }
+        if (sources.isEmpty()) return
+        val options = sources.flatMap { s ->
+            s.neighbours().filter { n ->
+                board.isPlayable(n) && board.blocker(n) == null && !board.isChained(n) && board[n]?.isPlain == true
+            }.map { s to it }
+        }
+        if (options.isEmpty()) return
+        val (from, to) = options[rng.nextInt(options.size)]
+        val covered = board[to]
+        board[to] = null
+        board.setBlocker(to, Blocker(ObstacleType.SYRUP, 1))
+        ctx.events += BoardEvent.SyrupSpread(from, to, covered)
+        shuffleIfNeeded(ctx.events)
+    }
+
     /**
-     * One wave of clearing. Cells are "hit" (specials queue up to go off), then every hit
-     * tile is removed at once and new specials appear at their anchors.
+     * One wave of clearing. Cells are "hit" (specials queue up to go off, obstacles lose a
+     * layer), then every hit tile is removed at once and new specials appear at their anchors.
      */
     private inner class Step(val ctx: MoveContext, val depth: Int) {
         private val hits = LinkedHashSet<Pos>()
         private val queue = ArrayDeque<Pair<Pos, Tile>>()
         private val activated = HashSet<Int>()
         private val kept = HashSet<Int>()
+        private val damaged = HashSet<Pos>()
         private val creations = mutableListOf<MatchGroup>()
+        private var bonusPoints = 0
 
         fun hit(p: Pos) {
             if (!board.isPlayable(p)) return
+            if (board.blocker(p) != null) {
+                damage(p)
+                return
+            }
             val tile = board[p] ?: return
+            if (board.isChained(p)) {
+                breakChain(p)
+                return
+            }
+            if (tile.gift) return
             hits += p
             if (tile.special != null && activated.add(tile.id)) queue.addLast(p to tile)
         }
 
-        fun isHit(p: Pos): Boolean = p in hits
+        /** Blockers lose one layer per step at most. */
+        fun damage(p: Pos) {
+            val b = board.blocker(p) ?: return
+            if (!damaged.add(p)) return
+            val left = b.layers - 1
+            board.setBlocker(p, if (left > 0) b.copy(layers = left) else null)
+            ctx.events += BoardEvent.ObstacleHit(p, b.type, left, depth)
+            if (b.type == ObstacleType.SYRUP) ctx.syrupDamaged = true
+            bonusPoints += Scoring.OBSTACLE_POINTS
+        }
+
+        private fun breakChain(p: Pos) {
+            if (!damaged.add(p)) return
+            board.setChained(p, false)
+            ctx.events += BoardEvent.ObstacleHit(p, ObstacleType.CHAIN, 0, depth)
+            bonusPoints += Scoring.OBSTACLE_POINTS
+        }
+
+        fun isHit(p: Pos): Boolean = p in hits || p in damaged
 
         /** The tile goes off (or is consumed) without being queued again. */
         fun markActivated(tileId: Int) {
@@ -226,6 +318,12 @@ class Match3Engine private constructor(
                 if (g.special != null) creations += g
             }
             for (g in groups) g.cells.forEach(::hit)
+            // Matches also damage blockers right next to them.
+            for (g in groups) {
+                for (cell in g.cells) {
+                    for (n in cell.neighbours()) if (board.blocker(n) != null) damage(n)
+                }
+            }
         }
 
         fun finish() {
@@ -245,12 +343,21 @@ class Match3Engine private constructor(
             }
             if (cleared.isNotEmpty()) ctx.events += BoardEvent.TilesCleared(cleared, depth)
             cleared.forEach { ctx.onCleared(it.tile) }
-            var points = cleared.size * Scoring.TILE_POINTS * depth
+            // Frosting melts under every cleared tile.
+            for (c in cleared) {
+                val layers = board.frosting(c.pos)
+                if (layers > 0) {
+                    board.setFrosting(c.pos, layers - 1)
+                    ctx.events += BoardEvent.ObstacleHit(c.pos, ObstacleType.FROSTING, layers - 1, depth)
+                    bonusPoints += Scoring.OBSTACLE_POINTS
+                }
+            }
+            var points = cleared.size * Scoring.TILE_POINTS * depth + bonusPoints
 
             for (g in creations) {
                 val anchor = g.anchor ?: continue
                 val type = g.special ?: continue
-                if (board[anchor] != null) continue
+                if (board[anchor] != null || board.blocker(anchor) != null) continue
                 val tile = Tile(nextTileId++, if (type == RAINBOW) null else g.color, type)
                 board[anchor] = tile
                 ctx.events += BoardEvent.SpecialCreated(anchor, tile, depth)
@@ -258,7 +365,9 @@ class Match3Engine private constructor(
                 points += Scoring.creationBonus(type)
             }
 
-            if (cleared.isNotEmpty() || creations.isNotEmpty()) ctx.maxDepth = maxOf(ctx.maxDepth, depth)
+            if (cleared.isNotEmpty() || creations.isNotEmpty() || damaged.isNotEmpty()) {
+                ctx.maxDepth = maxOf(ctx.maxDepth, depth)
+            }
             ctx.points += points
             score += points
         }
@@ -330,14 +439,14 @@ class Match3Engine private constructor(
         }
     }
 
-    /**
-     * Kite target: a tile of a goal colour if any, otherwise any tile. Obstacles take
-     * priority once they exist (M3).
-     */
+    /** Kite target: an obstacle first, then a tile of a goal colour, then any tile. */
     private fun chooseKiteTarget(step: Step, excluded: Set<Pos>): Pos? {
-        val candidates = board.playablePositions.filter { p ->
-            p !in excluded && !step.isHit(p) && board[p]?.armed == false
+        val open = board.playablePositions.filter { it !in excluded && !step.isHit(it) }
+        val obstacles = open.filter { p ->
+            board.blocker(p) != null || board.isChained(p) || (board.frosting(p) > 0 && board[p]?.isPlain == true)
         }
+        if (obstacles.isNotEmpty()) return obstacles[rng.nextInt(obstacles.size)]
+        val candidates = open.filter { board[it]?.let { t -> !t.armed && !t.gift } == true }
         if (candidates.isEmpty()) return null
         val preferred = candidates.filter { board[it]!!.color in kiteTargetColors }
         val pool = preferred.ifEmpty { candidates }
@@ -417,7 +526,7 @@ class Match3Engine private constructor(
             emptyList()
         } else {
             board.playablePositions.filter { p ->
-                !step.isHit(p) && board[p]?.let { it.color == colour && !it.isSpecial } == true
+                !step.isHit(p) && board[p]?.let { it.color == colour && it.isPlain } == true
             }
         }
         for (p in targets) {
@@ -448,42 +557,133 @@ class Match3Engine private constructor(
     // ---------------------------------------------------------------- gravity and spawns
 
     /**
-     * Tiles fall straight down (through holes) to the lowest free cell, then new tiles
-     * spawn from the top. Spawned tiles never form a match among themselves, but they can
-     * complete a match with tiles already on the board, which is what drives cascades.
+     * Each column is split into segments by fixed cells (blockers and chained tiles).
+     * Inside a segment tiles fall straight down (through holes) to the lowest free cell, and
+     * new tiles spawn into the free cells at the segment's top. Spawned tiles never form a
+     * match only among themselves, but they can complete a match with tiles already on the
+     * board, which is what drives cascades.
      */
     internal fun applyGravity(events: MutableList<BoardEvent>) {
         val moves = mutableListOf<TileMove>()
-        for (c in 0 until board.cols) {
-            val column = board.colCells(c)
-            var write = column.lastIndex
-            for (i in column.indices.reversed()) {
-                val tile = board[column[i]] ?: continue
-                if (i != write) {
-                    board[column[write]] = tile
-                    board[column[i]] = null
-                    moves += TileMove(tile.id, column[i], column[write])
+        val segmentsByColumn = (0 until board.cols).map { c -> segments(c) }
+        for (column in segmentsByColumn) {
+            for (seg in column) {
+                var write = seg.lastIndex
+                for (i in seg.indices.reversed()) {
+                    val tile = board[seg[i]] ?: continue
+                    if (i != write) {
+                        board[seg[write]] = tile
+                        board[seg[i]] = null
+                        moves += TileMove(tile.id, seg[i], seg[write])
+                    }
+                    write--
                 }
-                write--
             }
         }
 
+        val giftCell = chooseGiftSpawn(segmentsByColumn)
         val spawned = mutableListOf<SpawnedTile>()
         val spawnedIds = HashSet<Int>()
-        for (c in 0 until board.cols) {
-            val empties = board.colCells(c).filter { board[it] == null }
-            for (p in empties.asReversed()) {
-                val colour = picker.pick(rng) { candidate ->
-                    !MatchFinder.wouldMatch(board, p, candidate) { it.id in spawnedIds }
+        for (column in segmentsByColumn) {
+            for (seg in column) {
+                val empties = seg.filter { board[it] == null }
+                for (p in empties.asReversed()) {
+                    val tile = if (p == giftCell) {
+                        giftsToSpawn--
+                        Tile(nextTileId++, null, gift = true)
+                    } else {
+                        val colour = picker.pick(rng) { candidate ->
+                            !MatchFinder.wouldMatch(board, p, candidate) { it.id in spawnedIds }
+                        }
+                        Tile(nextTileId++, colour)
+                    }
+                    board[p] = tile
+                    spawnedIds += tile.id
+                    spawned += SpawnedTile(tile, p, empties.size)
                 }
-                val tile = Tile(nextTileId++, colour)
-                board[p] = tile
-                spawnedIds += tile.id
-                spawned += SpawnedTile(tile, p, empties.size)
             }
         }
         if (moves.isNotEmpty()) events += BoardEvent.Fall(moves)
         if (spawned.isNotEmpty()) events += BoardEvent.Spawn(spawned)
+    }
+
+    private fun segments(col: Int): List<List<Pos>> {
+        val result = mutableListOf<List<Pos>>()
+        var current = mutableListOf<Pos>()
+        for (p in board.colCells(col)) {
+            if (board.isFixed(p)) {
+                if (current.isNotEmpty()) result += current
+                current = mutableListOf()
+            } else {
+                current += p
+            }
+        }
+        if (current.isNotEmpty()) result += current
+        return result
+    }
+
+    /** At most one new gift box per gravity step, dropped into the top of a column. */
+    private fun chooseGiftSpawn(segmentsByColumn: List<List<List<Pos>>>): Pos? {
+        if (giftsToSpawn <= 0) return null
+        if (board.obstacleLayers(ObstacleType.GIFT_BOX) >= config.maxGiftsOnBoard) return null
+        val tops = segmentsByColumn.mapNotNull { column ->
+            val top = column.firstOrNull() ?: return@mapNotNull null
+            val first = top.first()
+            if (first.row == board.colCells(first.col).first().row && board[first] == null) first else null
+        }
+        if (tops.isEmpty()) return null
+        return tops[rng.nextInt(tops.size)]
+    }
+
+    private fun exitGifts(ctx: MoveContext): Boolean {
+        val exits = board.playablePositions.filter { p -> board[p]?.gift == true && board.isBottomOfColumn(p) }
+        for (p in exits) {
+            val tile = board[p]!!
+            board[p] = null
+            giftsExited++
+            ctx.events += BoardEvent.GiftExited(p, tile)
+            ctx.points += Scoring.OBSTACLE_POINTS * 5
+            score += Scoring.OBSTACLE_POINTS * 5
+        }
+        return exits.isNotEmpty()
+    }
+
+    // ---------------------------------------------------------------- hints
+
+    private fun moveValue(move: Move): Int {
+        val ta = board[move.a]!!
+        val tb = board[move.b]!!
+        if (!ta.gift && !tb.gift) {
+            if (ta.isSpecial && tb.isSpecial) return 1_000 + specialValue(ta.special!!) + specialValue(tb.special!!)
+            if (ta.isRainbow || tb.isRainbow) return 800
+        }
+        swapTiles(move.a, move.b)
+        val groups = MatchFinder.findGroups(board, listOf(move.b, move.a))
+            .filter { move.a in it.cells || move.b in it.cells }
+        var value = 0
+        for (g in groups) {
+            value += g.cells.size * 10
+            g.special?.let { value += specialValue(it) * 4 }
+            if (g.color in kiteTargetColors) value += g.cells.size * 15
+            for (cell in g.cells) {
+                board[cell]?.special?.let { value += specialValue(it) }
+                if (board.isChained(cell)) value += 25
+                value += board.frosting(cell) * 20
+                value += cell.neighbours().count { board.blocker(it) != null } * 20
+                // Clearing under a gift box brings it closer to the bottom.
+                if ((0 until cell.row).any { r -> board[Pos(r, cell.col)]?.gift == true }) value += 30
+            }
+        }
+        swapTiles(move.a, move.b)
+        // Moves near the bottom stir up more cascades; tiny tie-breaker.
+        return value + maxOf(move.a.row, move.b.row)
+    }
+
+    private fun specialValue(type: SpecialType): Int = when (type) {
+        RAINBOW -> 60
+        BOMB -> 40
+        KITE -> 35
+        ROCKET_H, ROCKET_V -> 25
     }
 
     // ---------------------------------------------------------------- shuffle
@@ -496,12 +696,13 @@ class Match3Engine private constructor(
     }
 
     /**
-     * Rearranges the tiles so the board has no ready-made match and at least one move.
-     * Falls back to recolouring plain tiles, and as a last resort (tiny or odd boards)
-     * turns one tile into a Rainbow Swirl, which is always a valid move.
+     * Rearranges the movable tiles (not chained, not gift boxes) so the board has no
+     * ready-made match and at least one move. Falls back to recolouring plain tiles, and as
+     * a last resort (tiny or odd boards) turns one tile into a Rainbow Swirl, which is
+     * always a valid move.
      */
     internal fun shuffle(events: MutableList<BoardEvent>) {
-        val positions = board.occupiedPositions()
+        val positions = board.occupiedPositions().filter { !board.isChained(it) && board[it]?.gift == false }
         if (positions.isEmpty()) return
         val originalPos = positions.associate { board[it]!!.id to it }
         val originalColour = positions.associate { board[it]!!.id to board[it]!!.color }
@@ -555,9 +756,31 @@ class Match3Engine private constructor(
         private const val GENERATION_ATTEMPTS = 100
 
         /**
-         * New level board: no ready-made matches and at least one valid move.
-         * [preset] tiles (from the level file) are kept as they are.
+         * New level board from a [template] (mask, obstacles, pre-placed tiles). Empty
+         * playable cells get random desserts with no ready-made match, and the board is
+         * guaranteed to have at least one valid move.
          */
+        fun create(template: Board, config: EngineConfig, seed: Long): Match3Engine {
+            val rng = SeededRandom(seed)
+            val picker = ColourPicker(config.colors, config.spawnWeights)
+            val firstId = template.maxTileId() + 1
+            var engine: Match3Engine? = null
+            repeat(GENERATION_ATTEMPTS) {
+                val board = template.copy()
+                var id = firstId
+                for (p in board.playablePositions) {
+                    if (board[p] != null || board.blocker(p) != null) continue
+                    val colour = picker.pick(rng) { !MatchFinder.wouldMatch(board, p, it) }
+                    board[p] = Tile(id++, colour)
+                }
+                val candidate = Match3Engine(board, config, rng, id, 0, config.giftsToSpawn, 0)
+                if (MatchFinder.findGroups(board).isEmpty() && candidate.hasValidMove()) return candidate
+                engine = candidate
+            }
+            return engine!!.also { it.shuffleIfNeeded(mutableListOf()) }
+        }
+
+        /** Rectangular or masked board with optional [preset] tiles. */
         fun create(
             rows: Int,
             cols: Int,
@@ -566,41 +789,32 @@ class Match3Engine private constructor(
             mask: BooleanArray? = null,
             preset: Map<Pos, Tile> = emptyMap(),
         ): Match3Engine {
-            val rng = SeededRandom(seed)
-            val picker = ColourPicker(config.colors, config.spawnWeights)
-            val firstId = (preset.values.maxOfOrNull { it.id } ?: 0) + 1
-            var engine: Match3Engine? = null
-            repeat(GENERATION_ATTEMPTS) {
-                val board = Board(rows, cols, mask)
-                preset.forEach { (p, tile) -> board[p] = tile }
-                var id = firstId
-                for (p in board.playablePositions) {
-                    if (board[p] != null) continue
-                    val colour = picker.pick(rng) { !MatchFinder.wouldMatch(board, p, it) }
-                    board[p] = Tile(id++, colour)
-                }
-                val candidate = Match3Engine(board, config, rng, id, 0)
-                if (MatchFinder.findGroups(board).isEmpty() && candidate.hasValidMove()) return candidate
-                engine = candidate
-            }
-            return engine!!.also { it.shuffleIfNeeded(mutableListOf()) }
+            val template = Board(rows, cols, mask)
+            preset.forEach { (p, tile) -> template[p] = tile }
+            return create(template, config, seed)
         }
 
         /** Engine over an exact board (tests, level editor, debug). The board is copied. */
         fun fromBoard(board: Board, config: EngineConfig, seed: Long): Match3Engine =
-            Match3Engine(board.copy(), config, SeededRandom(seed), board.maxTileId() + 1, 0)
+            Match3Engine(board.copy(), config, SeededRandom(seed), board.maxTileId() + 1, 0, config.giftsToSpawn, 0)
 
         fun restore(snapshot: EngineSnapshot): Match3Engine {
             val board = Board(snapshot.rows, snapshot.cols, snapshot.mask.toBooleanArray())
-            snapshot.tiles.forEachIndexed { i, tile ->
-                if (tile != null) board[Pos(i / snapshot.cols, i % snapshot.cols)] = tile
+            for (i in 0 until snapshot.rows * snapshot.cols) {
+                val p = Pos(i / snapshot.cols, i % snapshot.cols)
+                snapshot.blockers.getOrNull(i)?.let { board.setBlocker(p, it) }
+                snapshot.tiles[i]?.let { board[p] = it }
+                if (snapshot.chains.getOrNull(i) == true) board.setChained(p, true)
+                snapshot.frosting.getOrNull(i)?.let { board.setFrosting(p, it) }
             }
             return Match3Engine(
                 board,
-                EngineConfig(snapshot.colors, snapshot.spawnWeights),
+                EngineConfig(snapshot.colors, snapshot.spawnWeights, snapshot.giftsToSpawn, snapshot.maxGiftsOnBoard),
                 SeededRandom(snapshot.rngState),
                 snapshot.nextTileId,
                 snapshot.score,
+                snapshot.giftsToSpawn,
+                snapshot.giftsExited,
             ).also { it.kiteTargetColors = snapshot.kiteTargetColors }
         }
     }

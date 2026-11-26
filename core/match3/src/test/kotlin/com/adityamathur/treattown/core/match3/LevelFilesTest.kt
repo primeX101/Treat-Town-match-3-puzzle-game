@@ -49,30 +49,28 @@ class LevelFilesTest {
         println("Simple bot win rate per level: $report")
         report.forEach { (id, rate) -> assertTrue(rate >= 90, "level $id win rate $rate% < 90%") }
     }
+
+    /** Every later level must at least be beatable; real tuning is the M4 level bot. */
+    @Test
+    fun `later levels are beatable`() {
+        val attempts = 20
+        val report = levels().drop(10).map { level ->
+            val wins = (1..attempts).count { seed -> SimpleBot.play(level, seed.toLong()) == SessionStatus.WON }
+            level.id to wins * 100 / attempts
+        }
+        println("Simple bot win rate (levels 11+): $report")
+        report.forEach { (id, rate) -> assertTrue(rate >= 30, "level $id win rate $rate% < 30%") }
+    }
 }
 
-/** Greedy test bot: combos first, then moves that match goal colours, then anything. */
+/** Greedy test bot: plays the engine's best-ranked move (the same one the hint shows). */
 internal object SimpleBot {
     fun play(level: LevelSpec, seed: Long): SessionStatus {
         val session = GameSession.start(level, seed)
-        val goalColours = level.goals.filterIsInstance<GoalSpec.Collect>().map { it.color }.toSet()
         while (session.status == SessionStatus.PLAYING) {
-            val moves = session.findValidMoves()
-            val best = moves.maxBy { score(session, it, goalColours) }
+            val best = session.hint() ?: break
             session.swap(best.a, best.b)
         }
         return session.status
-    }
-
-    private fun score(session: GameSession, move: Move, goalColours: Set<TileColor>): Int {
-        val a = session.tileAt(move.a)!!
-        val b = session.tileAt(move.b)!!
-        var s = 0
-        if (a.isSpecial && b.isSpecial) s += 100
-        if (a.isRainbow || b.isRainbow) s += 80
-        if (a.isSpecial || b.isSpecial) s += 20
-        if (a.color in goalColours) s += 10
-        if (b.color in goalColours) s += 10
-        return s + move.a.row // prefer lower moves: more cascades
     }
 }

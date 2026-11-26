@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="meta_welcome">Welcome to Treat Town!</string>
+    <string name="district_bakery_street">Bakery Street</string>
+    <string name="district_chocolate_harbor">Chocolate Harbor</string>
+    <string name="district_ice_cream_pier">Ice Cream Pier</string>
+    <string name="district_festival_square">Festival Square</string>
+    <string name="map_play_level">Play level %1$d</string>
+    <string name="map_coins">%1$d coins</string>
+    <string name="map_stars">%1$d stars</string>
+    <string name="map_lives_full">Full</string>
+    <string name="map_lives_description">%1$d lives, %2$s</string>
+    <string name="map_node">Level %1$d, %2$d stars</string>
+    <string name="map_node_locked">Level %1$d, locked</string>
+    <string name="map_hard">HARD</string>
+    <string name="map_super_hard">SUPER HARD</string>
 </resources>

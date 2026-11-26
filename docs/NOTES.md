@@ -74,6 +74,53 @@ Where the brief left room for interpretation, the engine does this:
 - **Emulator note:** the Android 16.1 (API 36.1) emulator image crashes in SurfaceFlinger
   on this PC. Use the `TreatTown_API35` AVD with `-gpu swiftshader_indirect`.
 
+## Obstacles, flow, map, save/load, lives (M3)
+
+- **Obstacle rules** (`:core:match3`, see `ObstacleTest`):
+  - CRATE 1–3 layers, SYRUP, COOKIE JAR (default 3 layers) fill a cell (`Blocker`). They
+    lose one layer per step when a match touches them or a special/hammer hits them.
+  - CHAIN locks a tile: it cannot be swapped and does not fall. Matching it or hitting it
+    breaks the chain and the tile stays.
+  - FROSTING (1–2) sits under a tile and melts one layer each time a tile there is cleared.
+  - SYRUP spreads onto one neighbouring plain tile after every player swap that did not
+    damage any syrup. Invalid swaps and boosters never spread it.
+  - GIFT BOX is a tile that never matches, cannot be hammered, falls normally and leaves
+    the board when it reaches the lowest playable cell of its column. BRING_DOWN levels
+    drop more boxes in from the top (at most 2 on the board at once).
+  - Kites target obstacles first, then goal colours, then any tile.
+- **Gravity with blockers:** each column is split into segments by blockers and chained
+  tiles. Tiles fall straight down inside a segment, and new tiles drop in at the top of
+  each segment (they appear to come out from under the blocker above). Level designers
+  should keep this in mind.
+- **Goals:** `CLEAR_ALL {obstacle}` counts the remaining layers of that obstacle (syrup can
+  grow). `BRING_DOWN {count}` counts gift boxes that left the board.
+- **Layout tokens** for obstacles: `X1..X3` crate, `~` syrup, `J1..J5` jar, `@` gift box,
+  plus `/L` chain and `/F1` or `/F2` frosting modifiers (e.g. `P/L/F2`). See `BoardParser`.
+- **Hints:** `GameSession.hint()` returns the engine's best-ranked move (combos, specials,
+  goal colours, obstacles, gifts). The game pulses it after 5 s without input. The test bot
+  uses the same ranking.
+- **Lives** (`core:data/Lives.kt`, tested): max 5, +1 every 30 min. While the phone stays
+  on, time comes from the boot clock, so changing the wall clock gives nothing. After a
+  reboot wall time is used; a clock set backwards restarts the timer instead of freezing
+  it. A life is used when a level starts and given back on a win, so fails and quits cost
+  one. Unlimited lives (timed) are supported for rewards.
+- **Save/load:** `PlayerProgress` (JSON in DataStore: unlocked level, best stars, coins,
+  lives, attempts, consecutive fails, wins). Corrupt files fall back to a fresh profile.
+- **Economy (placeholder, tuned later):** start 300 coins, win = 20 + 10 per extra star +
+  2 per Treat Bonus rocket, +5 moves = 100 coins, refill lives = 120 coins.
+- **Flow:** map → level-start popup (goals, difficulty, best stars, lives / refill) →
+  game (pause menu on the button or Back; quitting costs the life) → win card (stars,
+  Treat Bonus, coins, Next level opens the next popup) or fail card (how close, +5 moves for
+  coins, retry using a life, or refill when out of lives).
+- **Map:** 4 districts of 30 levels (Bakery Street, Chocolate Harbor, Ice Cream Pier,
+  Festival Square), winding path, stars per level, HARD (purple) and SUPER HARD (red) nodes.
+- **Levels 11–16** are temporary showcases, one per obstacle. M4 regenerates and tunes all 120.
+- **Debug tip:** unlock levels on a debug build by pushing a progress file:
+  `adb push progress.json /data/local/tmp/` then
+  `adb shell run-as com.adityamathur.treattown.debug cp /data/local/tmp/progress.json files/datastore/player_progress.json`.
+- **Bug found on device and fixed:** a swipe onto a cookie jar produced no events, and the
+  game waited forever for an animation. Empty turns now unlock input immediately.
+
 ## Toolchain versions (M0)
 
 | Tool | Version |

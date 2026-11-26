@@ -37,9 +37,13 @@ import com.adityamathur.treattown.feature.game.anim.BoardAnimator
 import com.adityamathur.treattown.feature.game.anim.Effect
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.isActive
+import com.adityamathur.treattown.core.match3.ObstacleType
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 private val BoardPanel = Color(0xFFFFE9F1)
 private val CellLight = Color(0xFFFFFFFF).copy(alpha = 0.75f)
@@ -86,7 +90,9 @@ fun BoardView(
     onSwap: (Pos, Pos) -> Unit,
     description: String,
     modifier: Modifier = Modifier,
+    onTouch: () -> Unit = {},
 ) {
+    val touched by rememberUpdatedState(onTouch)
     val density = LocalDensity.current
     val assets = LocalContext.current.assets
     var selected by remember { mutableStateOf<Pos?>(null) }
@@ -104,6 +110,7 @@ fun BoardView(
             .pointerInput(rows, cols) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
+                    touched()
                     if (animator.isPlayingSkippable) {
                         animator.skip() // tap skips the Treat Bonus
                         tick.longValue++
@@ -153,12 +160,22 @@ fun BoardView(
         if (px != spritePx) spritePx = px
         drawBoardBackground(animator, cell)
         val tiles = sprites ?: return@Canvas
+        fun blit(image: androidx.compose.ui.graphics.ImageBitmap, p: Pos, alpha: Float = 1f) =
+            drawImage(image, topLeft = Offset(p.col * cell + (cell - image.width) / 2f, p.row * cell + (cell - image.height) / 2f), alpha = alpha)
+
+        // Frosting sits under the tiles.
+        for ((p, layers) in animator.frosting) blit(tiles.obstacle(ObstacleType.FROSTING, layers), p)
+
+        val hint = animator.hint
+        val hintIds = hint?.let { listOfNotNull(tileIdAt(animator, it.a), tileIdAt(animator, it.b)) }.orEmpty()
+        val hintPulse = 1f + 0.1f * sin(animator.hintAgeMs / 1000f * 2f * PI.toFloat() * 1.2f).coerceAtLeast(0f)
         clipRect(0f, 0f, size.width, size.height) {
             for (v in animator.tiles.values) {
                 if (v.alpha <= 0.01f || v.scale <= 0.01f) continue
                 val image = tiles.get(v.tile)
+                val pulse = if (v.tile.id in hintIds) hintPulse else 1f
                 translate(v.col * cell, v.row * cell) {
-                    scale(v.scale * v.scaleX, v.scale * v.scaleY, Offset(cell / 2, cell / 2)) {
+                    scale(v.scale * v.scaleX * pulse, v.scale * v.scaleY * pulse, Offset(cell / 2, cell / 2)) {
                         drawImage(image, topLeft = Offset((cell - image.width) / 2f, (cell - image.height) / 2f), alpha = v.alpha)
                     }
                     if (v.tile.armed) {
@@ -166,6 +183,9 @@ fun BoardView(
                     }
                 }
             }
+            // Blockers and chains are drawn over the tiles (spawns slide in underneath).
+            for ((p, b) in animator.blockers) blit(tiles.obstacle(b.type, b.layers), p)
+            for (p in animator.chains) blit(tiles.obstacle(ObstacleType.CHAIN, 1), p)
             animator.effects.forEach { drawEffect(it, cell) }
         }
         selected?.let { p ->
@@ -200,12 +220,32 @@ private fun DrawScope.drawBoardBackground(animator: BoardAnimator, cell: Float) 
     }
 }
 
+private fun tileIdAt(animator: BoardAnimator, p: Pos): Int? = animator.tiles.values.firstOrNull {
+    it.row.roundToInt() == p.row && it.col.roundToInt() == p.col
+}?.tile?.id
+
 private fun DrawScope.drawEffect(e: Effect, cell: Float) {
     val t = e.progress
     val fade = 1f - t
     val tint = e.color?.let { DessertPainter.palette.getValue(it) } ?: Color.White
     fun center(p: Pos) = Offset(p.col * cell + cell / 2, p.row * cell + cell / 2)
     val origin = center(e.origin)
+    e.obstacle?.let { type ->
+        // Crumbs puff out of a hit obstacle.
+        val crumb = when (type) {
+            ObstacleType.CRATE -> Color(0xFFB98348)
+            ObstacleType.SYRUP -> Color(0xFF9A5426)
+            ObstacleType.COOKIE_JAR -> Color(0xFFC68B4F)
+            ObstacleType.CHAIN -> Color(0xFFB0B5C0)
+            else -> Color.White
+        }
+        for (i in 0 until 6) {
+            val angle = i * PI.toFloat() / 3f + 0.4f
+            val d = cell * (0.2f + 0.45f * t)
+            drawCircle(crumb.copy(alpha = fade), radius = cell * 0.07f * fade + 1f, center = Offset(origin.x + cos(angle) * d, origin.y + sin(angle) * d))
+        }
+        return
+    }
     when (e.type) {
         SpecialType.ROCKET_H, SpecialType.ROCKET_V -> {
             val rows = e.cells.map { it.row }.toSet()

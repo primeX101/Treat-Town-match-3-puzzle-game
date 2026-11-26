@@ -5,14 +5,19 @@ import kotlinx.serialization.Serializable
 /**
  * @param colors the 3–6 dessert colours used by the level (levels use 4–6).
  * @param spawnWeights relative spawn weight per colour; missing colours weigh 1.
+ * @param giftsToSpawn gift boxes that will drop in from the top during play.
+ * @param maxGiftsOnBoard at most this many gift boxes on the board at once.
  */
 data class EngineConfig(
     val colors: List<TileColor>,
     val spawnWeights: Map<TileColor, Int> = emptyMap(),
+    val giftsToSpawn: Int = 0,
+    val maxGiftsOnBoard: Int = 2,
 ) {
     init {
         require(colors.size in 3..6) { "Levels use 3–6 colours, got ${colors.size}" }
         require(colors.distinct().size == colors.size) { "Duplicate colours" }
+        require(giftsToSpawn >= 0 && maxGiftsOnBoard >= 1)
     }
 }
 
@@ -29,6 +34,7 @@ data class MoveResult(
 
 object Scoring {
     const val TILE_POINTS = 20
+    const val OBSTACLE_POINTS = 40
 
     fun creationBonus(type: SpecialType): Int = when (type) {
         SpecialType.ROCKET_H, SpecialType.ROCKET_V -> 60
@@ -51,6 +57,12 @@ data class EngineSnapshot(
     val rngState: Long,
     val nextTileId: Int,
     val score: Int,
+    val blockers: List<Blocker?> = emptyList(),
+    val chains: List<Boolean> = emptyList(),
+    val frosting: List<Int> = emptyList(),
+    val giftsToSpawn: Int = 0,
+    val maxGiftsOnBoard: Int = 2,
+    val giftsExited: Int = 0,
 )
 
 internal class ColourPicker(
@@ -75,6 +87,7 @@ internal class MoveContext {
     val events = mutableListOf<BoardEvent>()
     var points = 0
     var maxDepth = 0
+    var syrupDamaged = false
     private val cleared = linkedMapOf<TileColor, Int>()
     private val created = linkedMapOf<SpecialType, Int>()
     private val activated = linkedMapOf<SpecialType, Int>()

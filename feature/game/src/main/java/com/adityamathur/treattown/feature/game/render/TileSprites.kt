@@ -13,7 +13,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import com.adityamathur.treattown.core.match3.ObstacleType
 import com.adityamathur.treattown.core.match3.SpecialType
+import com.adityamathur.treattown.feature.game.render.ObstaclePainter.drawObstacle
 import com.adityamathur.treattown.core.match3.Tile
 import com.adityamathur.treattown.core.match3.TileColor
 import com.adityamathur.treattown.feature.game.render.DessertPainter.drawDessert
@@ -32,9 +34,20 @@ class TileSprites(private val px: Int, private val density: Density, private val
     private val customArt: Map<TileColor, ImageBitmap> by lazy { loadCustomArt() }
 
     fun get(tile: Tile): ImageBitmap {
+        if (tile.gift) return obstacle(ObstacleType.GIFT_BOX, 1)
         val key = (tile.color?.ordinal ?: 9).toLong() * 16 + (tile.special?.ordinal ?: 8)
         return cache.getOrPut(key) { render(tile.color, tile.special) }
     }
+
+    /** Obstacle art, cached per type and layer count. */
+    fun obstacle(type: ObstacleType, layers: Int): ImageBitmap =
+        cache.getOrPut(1_000L + type.ordinal * 10L + layers) {
+            val image = ImageBitmap(px, px)
+            CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(image), Size(px.toFloat(), px.toFloat())) {
+                drawObstacle(type, layers)
+            }
+            image
+        }
 
     private fun render(color: TileColor?, special: SpecialType?): ImageBitmap {
         val image = ImageBitmap(px, px)

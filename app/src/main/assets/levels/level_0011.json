@@ -1,0 +1,16 @@
+{
+  "id": 11, "rows": 7, "cols": 7,
+  "colors": ["CUPCAKE", "DONUT", "MACARON", "COOKIE", "CHERRY"],
+  "moves": 25,
+  "goals": [{ "type": "CLEAR_ALL", "obstacle": "CRATE" }],
+  "starScores": [1500, 4000, 7000],
+  "layout": [
+    ". . . . . . .",
+    ". . . . . . .",
+    ". . . . . . .",
+    ". X1 X1 X2 X1 X1 .",
+    ". . . . . . .",
+    ". . . . . . .",
+    ". . . . . . ."
+  ]
+}

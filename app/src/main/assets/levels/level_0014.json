@@ -1,0 +1,17 @@
+{
+  "id": 14, "rows": 8, "cols": 7,
+  "colors": ["CUPCAKE", "DONUT", "MACARON", "COOKIE", "CHERRY"],
+  "moves": 25,
+  "goals": [{ "type": "BRING_DOWN", "count": 3 }],
+  "starScores": [2000, 5000, 8000],
+  "layout": [
+    ". . . @ . . .",
+    ". . . . . . .",
+    ". . . . . . .",
+    ". . . . . . .",
+    ". . . . . . .",
+    ". . . . . . .",
+    ". . . . . . .",
+    ". . . . . . ."
+  ]
+}

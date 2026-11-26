@@ -50,8 +50,9 @@ data class Pos(val row: Int, val col: Int) {
  * A tile on the board. [id] is unique for the lifetime of an engine so the renderer can
  * follow a tile through swaps, falls and shuffles.
  *
- * Every tile has a colour except a Rainbow Swirl. An [armed] bomb has already blasted
- * once and waits for its second blast; it never takes part in matches.
+ * Every tile has a colour except a Rainbow Swirl and a [gift] box. An [armed] bomb has
+ * already blasted once and waits for its second blast; it never takes part in matches.
+ * A gift box falls like a tile, never matches, and leaves the board at the bottom row.
  */
 @Serializable
 data class Tile(
@@ -59,18 +60,55 @@ data class Tile(
     val color: TileColor?,
     val special: SpecialType? = null,
     val armed: Boolean = false,
+    val gift: Boolean = false,
 ) {
     init {
-        require((color == null) == (special == SpecialType.RAINBOW)) {
-            "Only a Rainbow Swirl has no colour (id=$id, color=$color, special=$special)"
+        require((color == null) == (special == SpecialType.RAINBOW || gift)) {
+            "Only a Rainbow Swirl or a gift box has no colour (id=$id, color=$color, special=$special)"
         }
+        require(!gift || special == null) { "A gift box cannot be special" }
     }
 
     val isSpecial: Boolean get() = special != null
     val isRainbow: Boolean get() = special == SpecialType.RAINBOW
 
-    /** Colour used for matching. Rainbows and armed bombs never match. */
-    val matchColor: TileColor? get() = if (armed) null else color
+    /** A plain dessert: no special, not a gift, not armed. */
+    val isPlain: Boolean get() = special == null && !gift && !armed
+
+    /** Colour used for matching. Rainbows, gifts and armed bombs never match. */
+    val matchColor: TileColor? get() = if (armed || gift) null else color
+}
+
+enum class ObstacleType {
+    /** 1–3 layers, fills a cell, damaged by adjacent matches and specials. */
+    CRATE,
+
+    /** Locks the tile in its cell (no swap, no fall) until that tile is matched or hit. */
+    CHAIN,
+
+    /** 1–2 layers under a tile, removed by clearing the tile on top. */
+    FROSTING,
+
+    /** Fills a cell; spreads to a neighbour on every move that did not damage any syrup. */
+    SYRUP,
+
+    /** Fills a cell; each adjacent match or hit takes a layer and drops a treat. */
+    COOKIE_JAR,
+
+    /** An item that must fall to the bottom row (BRING_DOWN goal). */
+    GIFT_BOX;
+
+    /** Obstacles that fill a whole cell (no tile there). */
+    val isBlocker: Boolean get() = this == CRATE || this == SYRUP || this == COOKIE_JAR
+}
+
+/** A cell-filling obstacle (crate, syrup, cookie jar). */
+@Serializable
+data class Blocker(val type: ObstacleType, val layers: Int) {
+    init {
+        require(type.isBlocker) { "$type does not fill a cell" }
+        require(layers in 1..5) { "layers must be 1–5" }
+    }
 }
 
 /** A swap the player could make. */

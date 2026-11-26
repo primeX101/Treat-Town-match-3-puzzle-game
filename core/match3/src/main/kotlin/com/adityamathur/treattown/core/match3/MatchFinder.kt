@@ -173,7 +173,7 @@ object MatchFinder {
         if (special == null) return MatchGroup(cells, color, null, null)
 
         val cellSet = cells.toSet()
-        fun usable(p: Pos) = p in cellSet && board[p]?.isSpecial == false
+        fun usable(p: Pos) = p in cellSet && board[p]?.isSpecial == false && !board.isChained(p)
         val anchor = preferred.firstOrNull(::usable)
             ?: defaultAnchor?.takeIf(::usable)
             ?: cells.firstOrNull(::usable)

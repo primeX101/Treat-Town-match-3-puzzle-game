@@ -2,30 +2,33 @@ package com.adityamathur.treattown.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.adityamathur.treattown.feature.game.GameRoute
+import com.adityamathur.treattown.feature.game.LevelStartRoute
 import com.adityamathur.treattown.feature.game.gameScreen
-import com.adityamathur.treattown.levels.LevelSelectScreen
-import kotlinx.serialization.Serializable
+import com.adityamathur.treattown.feature.game.levelStartDialog
+import com.adityamathur.treattown.feature.meta.map.MapRoute
+import com.adityamathur.treattown.feature.meta.map.mapScreen
 
-/** Temporary level list (M2). Replaced by the Home/Town view and level map in M3/M5. */
-@Serializable
-data object LevelSelectRoute
-
+/**
+ * Map -> level-start popup -> game -> (win) next level's start popup / (any) back to map.
+ * The Home/Town view becomes the start destination in M5.
+ */
 @Composable
 fun TreatTownNavHost() {
     val nav = rememberNavController()
-    NavHost(navController = nav, startDestination = LevelSelectRoute) {
-        composable<LevelSelectRoute> {
-            LevelSelectScreen(onPlay = { level -> nav.navigate(GameRoute(level)) })
-        }
+    NavHost(navController = nav, startDestination = MapRoute) {
+        mapScreen(onLevelSelected = { level -> nav.navigate(LevelStartRoute(level)) })
+        levelStartDialog(
+            onPlay = { level ->
+                nav.navigate(GameRoute(level)) { popUpTo(MapRoute) }
+            },
+            onDismiss = { nav.popBackStack() },
+        )
         gameScreen(
-            onExit = { nav.popBackStack(LevelSelectRoute, inclusive = false) },
+            onExit = { nav.popBackStack(MapRoute, inclusive = false) },
             onNextLevel = { current ->
-                nav.navigate(GameRoute(current + 1)) {
-                    popUpTo(LevelSelectRoute)
-                }
+                nav.navigate(LevelStartRoute(current + 1)) { popUpTo(MapRoute) }
             },
         )
     }

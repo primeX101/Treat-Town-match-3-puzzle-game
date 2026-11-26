@@ -3,14 +3,17 @@
     <string name="game_level_title">Level %1$d</string>
     <string name="game_moves">Moves</string>
     <string name="game_score">Score</string>
-    <string name="game_back">Back to levels</string>
+    <string name="game_back">Back to the map</string>
+    <string name="game_pause">Pause</string>
     <string name="game_board_description">Game board, %1$d by %2$d. Drag a dessert onto a neighbour to swap.</string>
     <string name="game_loading">Baking your level…</string>
     <string name="game_load_error">This level could not be loaded.</string>
     <string name="game_goal_score">Score %1$d</string>
-    <string name="game_goal_done">Done</string>
     <string name="game_goal_collect_description">Collect %1$d more %2$s</string>
     <string name="game_goal_score_description">Reach %1$d points</string>
+    <string name="game_goal_clear_description">Clear %1$d more %2$s</string>
+    <string name="game_goal_bring_down_description">Bring down %1$d more gift boxes</string>
+    <string name="action_close">Close</string>
 
     <string name="dessert_cupcake">cupcakes</string>
     <string name="dessert_donut">donuts</string>
@@ -19,18 +22,45 @@
     <string name="dessert_cherry">cherries</string>
     <string name="dessert_muffin">blueberry muffins</string>
 
+    <string name="obstacle_crate">crate layers</string>
+    <string name="obstacle_chain">chains</string>
+    <string name="obstacle_frosting">frosting layers</string>
+    <string name="obstacle_syrup">syrup</string>
+    <string name="obstacle_cookie_jar">cookie jar layers</string>
+    <string name="obstacle_gift_box">gift boxes</string>
+
+    <string name="difficulty_hard">HARD</string>
+    <string name="difficulty_super_hard">SUPER HARD</string>
+
     <string name="callout_yum">Yum!</string>
     <string name="callout_awesome">Awesome!</string>
     <string name="callout_incredible">Incredible!</string>
     <string name="callout_treat_tastic">Treat-tastic!</string>
     <string name="callout_treat_bonus">Treat Bonus!</string>
 
+    <string name="level_start_goals">Goals</string>
+    <string name="level_start_moves">%1$d moves</string>
+    <string name="level_start_play">Play</string>
+
+    <string name="lives_none_title">Out of lives</string>
+    <string name="lives_next_in">Next life in %1$s</string>
+    <string name="lives_refill">Refill lives for %1$d coins</string>
+    <string name="coins_balance">You have %1$d coins</string>
+
     <string name="win_title">Level complete!</string>
     <string name="win_stars_description">%1$d of 3 stars</string>
     <string name="win_treat_bonus">Treat Bonus: %1$d moves turned into rockets</string>
+    <string name="win_coins">+%1$d coins</string>
     <string name="win_next">Next level</string>
-    <string name="result_levels">Levels</string>
+    <string name="result_levels">Map</string>
     <string name="fail_title">Out of moves</string>
-    <string name="fail_so_close">So close! %1$d%% of the goal left.</string>
+    <string name="fail_so_close">So close! Only %1$d%% of the goal left.</string>
+    <string name="fail_goal_left">%1$d%% of the goal left. You can do it!</string>
+    <string name="fail_extra_moves">+%1$d moves for %2$d coins</string>
     <string name="fail_retry">Try again</string>
+
+    <string name="pause_title">Paused</string>
+    <string name="pause_resume">Resume</string>
+    <string name="pause_quit">Quit level</string>
+    <string name="pause_quit_warning">Quitting now uses up the life for this attempt.</string>
 </resources>
