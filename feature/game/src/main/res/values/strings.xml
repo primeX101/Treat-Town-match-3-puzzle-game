@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="game_level_title">Level %1$d</string>
+    <string name="game_test_level">Test level</string>
     <string name="game_moves">Moves</string>
     <string name="game_score">Score</string>
     <string name="game_back">Back to the map</string>
@@ -58,6 +59,21 @@
     <string name="fail_goal_left">%1$d%% of the goal left. You can do it!</string>
     <string name="fail_extra_moves">+%1$d moves for %2$d coins</string>
     <string name="fail_retry">Try again</string>
+
+    <string name="intro_new">New!</string>
+    <string name="intro_got_it">Got it</string>
+    <string name="intro_crate_title">Crates</string>
+    <string name="intro_crate_body">Make matches right next to a crate to break it. Thick crates need more than one hit. Specials break them too.</string>
+    <string name="intro_frosting_title">Frosting</string>
+    <string name="intro_frosting_body">Frosting hides under desserts. Clear the dessert on top to melt a layer.</string>
+    <string name="intro_chain_title">Chains</string>
+    <string name="intro_chain_body">Chained desserts can\'t move. Match them, or hit them with a special, to set them free.</string>
+    <string name="intro_gift_title">Gift boxes</string>
+    <string name="intro_gift_body">Clear the desserts under a gift box so it drops to the bottom row and gets delivered.</string>
+    <string name="intro_jar_title">Cookie jars</string>
+    <string name="intro_jar_body">Match next to a cookie jar to pop out a cookie. Empty every jar!</string>
+    <string name="intro_syrup_title">Syrup</string>
+    <string name="intro_syrup_body">Syrup spreads after every move that doesn\'t touch it. Match next to it to wipe it away.</string>
 
     <string name="pause_title">Paused</string>
     <string name="pause_resume">Resume</string>

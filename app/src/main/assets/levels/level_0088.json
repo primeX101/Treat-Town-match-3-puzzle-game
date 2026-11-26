@@ -1,0 +1,39 @@
+{
+  "id": 88,
+  "rows": 9,
+  "cols": 9,
+  "colors": [
+    "DONUT",
+    "CUPCAKE",
+    "MACARON",
+    "MUFFIN",
+    "COOKIE"
+  ],
+  "moves": 18,
+  "goals": [
+    {
+      "type": "CLEAR_ALL",
+      "obstacle": "COOKIE_JAR"
+    },
+    {
+      "type": "CLEAR_ALL",
+      "obstacle": "FROSTING"
+    }
+  ],
+  "starScores": [
+    10400,
+    13600,
+    17200
+  ],
+  "layout": [
+    ". . . . # . . . .",
+    ". . . . . . . . .",
+    ". ./F2 ./F2 ./F2 ./F2 ./F2 ./F2 ./F2 .",
+    ". ./F2 J4 ./F2 ./F2 ./F2 J4 ./F2 .",
+    ". ./F2 ./F2 ./F2 ./F2 ./F2 ./F2 ./F2 .",
+    ". ./F2 J4 ./F2 ./F2 ./F2 J4 ./F2 .",
+    ". . . . . . . . .",
+    ". . . . . . . . .",
+    ". . . . # . . . ."
+  ]
+}

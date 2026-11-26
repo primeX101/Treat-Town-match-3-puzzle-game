@@ -1,0 +1,39 @@
+{
+  "id": 41,
+  "rows": 8,
+  "cols": 8,
+  "colors": [
+    "DONUT",
+    "COOKIE",
+    "CHERRY",
+    "CUPCAKE",
+    "MACARON"
+  ],
+  "moves": 15,
+  "goals": [
+    {
+      "type": "CLEAR_ALL",
+      "obstacle": "FROSTING"
+    },
+    {
+      "type": "COLLECT",
+      "color": "DONUT",
+      "count": 27
+    }
+  ],
+  "starScores": [
+    5500,
+    6800,
+    9000
+  ],
+  "layout": [
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". ./F1 ./F1 ./F1 ./F1 ./F1 ./F1 .",
+    ". ./F1 ./F1 # # ./F1 ./F1 .",
+    ". ./F1 ./F1 # # ./F1 ./F1 .",
+    ". ./F1 ./F1 ./F1 ./F1 ./F1 ./F1 .",
+    ". . . . . . . .",
+    ". . . . . . . ."
+  ]
+}

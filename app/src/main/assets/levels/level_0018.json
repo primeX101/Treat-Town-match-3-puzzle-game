@@ -1,0 +1,39 @@
+{
+  "id": 18,
+  "rows": 7,
+  "cols": 7,
+  "colors": [
+    "COOKIE",
+    "CHERRY",
+    "CUPCAKE",
+    "DONUT",
+    "MUFFIN"
+  ],
+  "moves": 15,
+  "goals": [
+    {
+      "type": "CLEAR_ALL",
+      "obstacle": "CRATE"
+    },
+    {
+      "type": "COLLECT",
+      "color": "COOKIE",
+      "count": 36
+    }
+  ],
+  "starScores": [
+    6000,
+    7600,
+    9100
+  ],
+  "difficulty": "HARD",
+  "layout": [
+    "# . . . . . #",
+    ". . . . . . .",
+    ". . . . . . .",
+    ". X2 X1 . X1 X2 .",
+    ". . . . . . .",
+    ". . . . . . .",
+    "# . . . . . #"
+  ]
+}

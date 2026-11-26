@@ -1,0 +1,47 @@
+{
+  "id": 100,
+  "rows": 9,
+  "cols": 9,
+  "colors": [
+    "MACARON",
+    "CHERRY",
+    "CUPCAKE",
+    "MUFFIN",
+    "COOKIE",
+    "DONUT"
+  ],
+  "moves": 37,
+  "goals": [
+    {
+      "type": "BRING_DOWN",
+      "count": 4
+    },
+    {
+      "type": "COLLECT",
+      "color": "DONUT",
+      "count": 24
+    },
+    {
+      "type": "COLLECT",
+      "color": "CHERRY",
+      "count": 26
+    }
+  ],
+  "starScores": [
+    10000,
+    13700,
+    16100
+  ],
+  "difficulty": "SUPER_HARD",
+  "layout": [
+    "# . . . @ . . . #",
+    "./L ./L ./L ./L . ./L ./L ./L ./L",
+    ". ./L ./L . . . ./L ./L .",
+    ". . ./L ./L . ./L ./L . .",
+    ". . . . ./L . . . .",
+    ". . . . . . . . .",
+    ". . . . . . . . .",
+    ". . . . . . . . .",
+    "# . . . . . . . #"
+  ]
+}

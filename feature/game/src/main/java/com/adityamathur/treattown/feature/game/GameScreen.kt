@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adityamathur.treattown.core.data.Economy
 import com.adityamathur.treattown.core.match3.BoardEvent
 import com.adityamathur.treattown.core.match3.GoalSpec
+import com.adityamathur.treattown.core.match3.ObstacleType
 import com.adityamathur.treattown.core.match3.SessionStatus
 import com.adityamathur.treattown.feature.game.anim.BoardAnimator
 import com.adityamathur.treattown.feature.game.anim.CalloutKind
@@ -104,8 +105,8 @@ fun GameScreen(
     }
 
     // Idle hint: after 5 s without input, pulse the best move.
-    LaunchedEffect(state.inputLocked, state.paused, state.status, interaction.intValue) {
-        if (state.inputLocked || state.paused || state.status != SessionStatus.PLAYING) return@LaunchedEffect
+    LaunchedEffect(state.inputLocked, state.paused, state.status, state.intro, interaction.intValue) {
+        if (state.inputLocked || state.paused || state.intro != null || state.status != SessionStatus.PLAYING) return@LaunchedEffect
         delay(HINT_DELAY_MS)
         viewModel.requestHint()
     }
@@ -143,6 +144,12 @@ fun GameScreen(
                     onPause = { viewModel.setPaused(true) },
                 )
             }
+        }
+
+        val intro = state.intro
+        if (intro != null && !state.showResult && !state.loading) {
+            Scrim()
+            IntroCard(intro, onDismiss = viewModel::dismissIntro, modifier = Modifier.align(Alignment.Center))
         }
 
         if (state.paused && !state.showResult) {
@@ -206,7 +213,7 @@ private fun GameContent(
             }
             Column(Modifier.weight(1f)) {
                 Text(
-                    stringResource(R.string.game_level_title, state.levelId),
+                    if (state.testMode) stringResource(R.string.game_test_level) else stringResource(R.string.game_level_title, state.levelId),
                     style = MaterialTheme.typography.titleLarge,
                     color = Cocoa,
                     fontWeight = FontWeight.Bold,
@@ -224,7 +231,7 @@ private fun GameContent(
             BoardView(
                 animator = animator,
                 tick = tick,
-                inputEnabled = !state.inputLocked && !state.paused,
+                inputEnabled = !state.inputLocked && !state.paused && state.intro == null,
                 onSwap = onSwap,
                 description = stringResource(R.string.game_board_description, animator.rows, animator.cols),
                 modifier = Modifier.fillMaxWidth(),
@@ -451,6 +458,36 @@ private fun FailCard(
         }
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = onExit, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.result_levels), color = Cocoa) }
+    }
+}
+
+@Composable
+private fun IntroCard(type: ObstacleType, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    val (title, body) = when (type) {
+        ObstacleType.CRATE -> R.string.intro_crate_title to R.string.intro_crate_body
+        ObstacleType.FROSTING -> R.string.intro_frosting_title to R.string.intro_frosting_body
+        ObstacleType.CHAIN -> R.string.intro_chain_title to R.string.intro_chain_body
+        ObstacleType.GIFT_BOX -> R.string.intro_gift_title to R.string.intro_gift_body
+        ObstacleType.COOKIE_JAR -> R.string.intro_jar_title to R.string.intro_jar_body
+        ObstacleType.SYRUP -> R.string.intro_syrup_title to R.string.intro_syrup_body
+    }
+    Surface(shape = RoundedCornerShape(28.dp), color = Color(0xFFFFFBF6), modifier = modifier.padding(24.dp).widthIn(max = 400.dp)) {
+        Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.intro_new), color = Strawberry, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(title), style = MaterialTheme.typography.headlineSmall, color = Cocoa, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(12.dp))
+            val goal = if (type == ObstacleType.GIFT_BOX) GoalSpec.BringDown(1) else GoalSpec.ClearAll(type)
+            GoalIcon(goal, 72.dp)
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(body), color = Cocoa, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(20.dp))
+            Button(
+                onClick = onDismiss,
+                colors = ButtonDefaults.buttonColors(containerColor = Strawberry),
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) { Text(stringResource(R.string.intro_got_it)) }
+        }
     }
 }
 

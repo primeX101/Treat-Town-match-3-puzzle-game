@@ -1,0 +1,40 @@
+{
+  "id": 67,
+  "rows": 9,
+  "cols": 9,
+  "colors": [
+    "DONUT",
+    "CHERRY",
+    "CUPCAKE",
+    "COOKIE",
+    "MACARON"
+  ],
+  "moves": 23,
+  "goals": [
+    {
+      "type": "BRING_DOWN",
+      "count": 3
+    },
+    {
+      "type": "COLLECT",
+      "color": "DONUT",
+      "count": 24
+    }
+  ],
+  "starScores": [
+    10300,
+    13600,
+    17100
+  ],
+  "layout": [
+    ". . . . @ . . . .",
+    ". . . . . . . . .",
+    ". . . . . . . . .",
+    "# . . . . . . . #",
+    "# . . . . . . . #",
+    "# . . . . . . . #",
+    ". . . . . . . . .",
+    ". . . . . . . . .",
+    ". . . . . . . . ."
+  ]
+}

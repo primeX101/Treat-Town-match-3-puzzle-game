@@ -13,6 +13,7 @@ import com.adityamathur.treattown.core.match3.BoardEvent
 import com.adityamathur.treattown.core.match3.Difficulty
 import com.adityamathur.treattown.core.match3.GameSession
 import com.adityamathur.treattown.core.match3.GoalSpec
+import com.adityamathur.treattown.core.match3.LevelSpec
 import com.adityamathur.treattown.core.match3.Move
 import com.adityamathur.treattown.core.match3.Pos
 import com.adityamathur.treattown.core.match3.SessionSnapshot
@@ -52,6 +53,9 @@ data class GameUiState(
     val hasNextLevel: Boolean = false,
     val coins: Int = 0,
     val rewardCoins: Int = 0,
+    /** Tutorial card for a newly introduced obstacle (shown once). */
+    val intro: com.adityamathur.treattown.core.match3.ObstacleType? = null,
+    val testMode: Boolean = false,
     val lives: LivesStatus? = null,
     val paused: Boolean = false,
     /** Retry was tapped with no life left. */
@@ -73,7 +77,11 @@ class GameViewModel @Inject constructor(
     private val player: PlayerRepository,
 ) : ViewModel() {
 
-    private val levelId = savedState.toRoute<GameRoute>().levelId
+    private val route = savedState.toRoute<GameRoute>()
+    private val levelId = route.levelId
+
+    /** Debug test-play from the level editor: never touches lives, coins or progress. */
+    private val testMode = route.testLevelJson != null
     private var session: GameSession? = null
     private var version = 0
     private var board: Board? = null
@@ -152,6 +160,12 @@ class GameViewModel @Inject constructor(
         }
     }
 
+    fun dismissIntro() {
+        val type = _ui.value.intro ?: return
+        _ui.update { it.copy(intro = null) }
+        viewModelScope.launch { player.markIntroSeen(type) }
+    }
+
     fun setPaused(paused: Boolean) {
         _ui.update { it.copy(paused = paused) }
     }
@@ -172,7 +186,7 @@ class GameViewModel @Inject constructor(
     /** A new attempt costs a life (the failed one already used its life). */
     fun retry() {
         viewModelScope.launch {
-            if (!player.startLevel(levelId)) {
+            if (!testMode && !player.startLevel(levelId)) {
                 _ui.update { it.copy(noLivesForRetry = true) }
                 return@launch
             }
@@ -190,8 +204,8 @@ class GameViewModel @Inject constructor(
     }
 
     private suspend fun recordOutcome(won: Boolean, s: GameSession) {
-        // Once per attempt, even across process death.
-        if (savedState.get<Boolean>(KEY_OUTCOME_RECORDED) == true) return
+        // Once per attempt, even across process death. Editor test-plays are never recorded.
+        if (testMode || savedState.get<Boolean>(KEY_OUTCOME_RECORDED) == true) return
         savedState[KEY_OUTCOME_RECORDED] = true
         if (won) {
             val reward = player.recordWin(levelId, s.stars, s.movesLeftAtWin)
@@ -204,7 +218,7 @@ class GameViewModel @Inject constructor(
 
     private suspend fun load(restart: Boolean) {
         val spec = try {
-            levels.level(levelId)
+            route.testLevelJson?.let { LevelSpec.parse(it) } ?: levels.level(levelId)
         } catch (e: Exception) {
             _ui.update { it.copy(loading = false, loadError = true) }
             return
@@ -219,7 +233,10 @@ class GameViewModel @Inject constructor(
         board = s.board()
         lastTreatBonus = 0
         persist(s)
-        val hasNext = levels.levelCount() > levelId
+        val hasNext = !testMode && levels.levelCount() > levelId
+        val intro = spec.intro?.takeIf { type ->
+            !testMode && s.movesUsed == 0 && type !in player.current().seenIntros
+        }
         _ui.update {
             it.copy(
                 loading = false,
@@ -227,6 +244,8 @@ class GameViewModel @Inject constructor(
                 starScores = spec.starScores,
                 difficulty = spec.difficulty,
                 rewardCoins = savedState.get<Int>(KEY_REWARD) ?: 0,
+                intro = intro,
+                testMode = testMode,
             )
         }
         _resets.value++

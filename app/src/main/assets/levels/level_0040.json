@@ -1,0 +1,45 @@
+{
+  "id": 40,
+  "rows": 8,
+  "cols": 8,
+  "colors": [
+    "COOKIE",
+    "CUPCAKE",
+    "MUFFIN",
+    "CHERRY",
+    "DONUT"
+  ],
+  "moves": 18,
+  "goals": [
+    {
+      "type": "CLEAR_ALL",
+      "obstacle": "FROSTING"
+    },
+    {
+      "type": "COLLECT",
+      "color": "CUPCAKE",
+      "count": 36
+    },
+    {
+      "type": "COLLECT",
+      "color": "MUFFIN",
+      "count": 42
+    }
+  ],
+  "starScores": [
+    8500,
+    10100,
+    12300
+  ],
+  "difficulty": "SUPER_HARD",
+  "layout": [
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". ./F2 ./F2 ./F2 ./F2 ./F2 ./F2 .",
+    ". ./F2 ./F2 # # ./F2 ./F2 .",
+    ". ./F2 ./F2 # # ./F2 ./F2 .",
+    ". ./F2 ./F2 ./F2 ./F2 ./F2 ./F2 .",
+    ". . . . . . . .",
+    ". . . . . . . ."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": 53,
+  "rows": 8,
+  "cols": 8,
+  "colors": [
+    "MACARON",
+    "CHERRY",
+    "DONUT",
+    "COOKIE",
+    "MUFFIN"
+  ],
+  "moves": 15,
+  "goals": [
+    {
+      "type": "CLEAR_ALL",
+      "obstacle": "CHAIN"
+    },
+    {
+      "type": "COLLECT",
+      "color": "CHERRY",
+      "count": 24
+    }
+  ],
+  "starScores": [
+    5800,
+    7400,
+    9800
+  ],
+  "layout": [
+    "# . . . . . . #",
+    "./L . . . . . . ./L",
+    ". . ./L . . ./L . .",
+    ". . . . . . . .",
+    ". . . ./L ./L . . .",
+    ". . . . . . . .",
+    "./L . . ./L ./L . . ./L",
+    "# . . . . . . #"
+  ]
+}

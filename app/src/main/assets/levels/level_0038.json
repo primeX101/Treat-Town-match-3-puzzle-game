@@ -1,0 +1,40 @@
+{
+  "id": 38,
+  "rows": 8,
+  "cols": 8,
+  "colors": [
+    "MACARON",
+    "MUFFIN",
+    "CHERRY",
+    "DONUT",
+    "COOKIE"
+  ],
+  "moves": 17,
+  "goals": [
+    {
+      "type": "COLLECT",
+      "color": "DONUT",
+      "count": 32
+    },
+    {
+      "type": "COLLECT",
+      "color": "CHERRY",
+      "count": 42
+    }
+  ],
+  "starScores": [
+    8000,
+    10100,
+    12900
+  ],
+  "layout": [
+    "# . . . . . . #",
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". . . . . . . .",
+    "# . . . . . . #"
+  ]
+}

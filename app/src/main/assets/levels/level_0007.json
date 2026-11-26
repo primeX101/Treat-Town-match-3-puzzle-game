@@ -1,10 +1,30 @@
 {
-  "id": 7, "rows": 8, "cols": 8,
-  "colors": ["CUPCAKE", "DONUT", "MACARON", "COOKIE", "MUFFIN"],
+  "id": 7,
+  "rows": 8,
+  "cols": 8,
+  "colors": [
+    "CUPCAKE",
+    "DONUT",
+    "MACARON",
+    "COOKIE",
+    "MUFFIN"
+  ],
   "moves": 22,
   "goals": [
-    { "type": "COLLECT", "color": "DONUT", "count": 18 },
-    { "type": "COLLECT", "color": "COOKIE", "count": 15 }
+    {
+      "type": "COLLECT",
+      "color": "DONUT",
+      "count": 18
+    },
+    {
+      "type": "COLLECT",
+      "color": "COOKIE",
+      "count": 15
+    }
   ],
-  "starScores": [1500, 3500, 5500]
+  "starScores": [
+    7400,
+    9700,
+    13300
+  ]
 }

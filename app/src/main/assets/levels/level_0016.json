@@ -1,20 +1,39 @@
 {
-  "id": 16, "rows": 8, "cols": 8,
-  "colors": ["CUPCAKE", "DONUT", "MACARON", "COOKIE", "CHERRY"],
-  "moves": 25,
-  "goals": [
-    { "type": "CLEAR_ALL", "obstacle": "COOKIE_JAR" },
-    { "type": "COLLECT", "color": "DONUT", "count": 15 }
+  "id": 16,
+  "rows": 7,
+  "cols": 7,
+  "colors": [
+    "COOKIE",
+    "MACARON",
+    "CUPCAKE",
+    "DONUT",
+    "CHERRY"
   ],
-  "starScores": [2500, 5500, 8500],
+  "moves": 15,
+  "goals": [
+    {
+      "type": "CLEAR_ALL",
+      "obstacle": "CRATE"
+    },
+    {
+      "type": "COLLECT",
+      "color": "COOKIE",
+      "count": 20
+    }
+  ],
+  "starScores": [
+    4300,
+    5600,
+    7500
+  ],
   "layout": [
-    ". . . . . . . .",
-    ". . . . . . . .",
-    ". . J3 . . J3 . .",
-    ". . . . . . . .",
-    ". . . . . . . .",
-    ". . J3 . . J3 . .",
-    ". . . . . . . .",
-    ". . . . . . . ."
-  ]
+    ". . . . . . .",
+    ". . . . . . .",
+    ". . . . . . .",
+    ". . . . . . .",
+    ". X1 X1 . X1 X1 .",
+    ". X1 X1 . X1 X1 .",
+    ". . . . . . ."
+  ],
+  "intro": "CRATE"
 }

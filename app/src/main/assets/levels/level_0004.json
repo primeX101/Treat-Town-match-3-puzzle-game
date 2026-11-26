@@ -1,10 +1,29 @@
 {
-  "id": 4, "rows": 7, "cols": 7,
-  "colors": ["CUPCAKE", "DONUT", "MACARON", "CHERRY"],
+  "id": 4,
+  "rows": 7,
+  "cols": 7,
+  "colors": [
+    "CUPCAKE",
+    "DONUT",
+    "MACARON",
+    "CHERRY"
+  ],
   "moves": 20,
   "goals": [
-    { "type": "COLLECT", "color": "CHERRY", "count": 12 },
-    { "type": "COLLECT", "color": "MACARON", "count": 12 }
+    {
+      "type": "COLLECT",
+      "color": "CHERRY",
+      "count": 12
+    },
+    {
+      "type": "COLLECT",
+      "color": "MACARON",
+      "count": 12
+    }
   ],
-  "starScores": [800, 2000, 3200]
+  "starScores": [
+    9100,
+    13600,
+    20800
+  ]
 }

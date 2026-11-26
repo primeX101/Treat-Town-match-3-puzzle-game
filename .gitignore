@@ -35,4 +35,5 @@ Thumbs.db
 
 # --- Tool output ---
 tools/levelbot/output/*
+!tools/levelbot/output/difficulty.csv
 !tools/levelbot/output/.gitkeep

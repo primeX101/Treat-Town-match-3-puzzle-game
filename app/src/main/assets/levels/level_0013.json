@@ -1,20 +1,38 @@
 {
-  "id": 13, "rows": 8, "cols": 7,
-  "colors": ["CUPCAKE", "DONUT", "MACARON", "CHERRY", "MUFFIN"],
-  "moves": 24,
-  "goals": [
-    { "type": "CLEAR_ALL", "obstacle": "CHAIN" },
-    { "type": "COLLECT", "color": "CHERRY", "count": 15 }
+  "id": 13,
+  "rows": 7,
+  "cols": 7,
+  "colors": [
+    "MACARON",
+    "DONUT",
+    "COOKIE",
+    "CUPCAKE"
   ],
-  "starScores": [2000, 4500, 7500],
+  "moves": 15,
+  "goals": [
+    {
+      "type": "COLLECT",
+      "color": "COOKIE",
+      "count": 17
+    },
+    {
+      "type": "COLLECT",
+      "color": "DONUT",
+      "count": 19
+    }
+  ],
+  "starScores": [
+    7500,
+    11300,
+    16000
+  ],
   "layout": [
     ". . . . . . .",
     ". . . . . . .",
-    "./L . . ./L . . ./L",
     ". . . . . . .",
-    ". ./L . . . ./L .",
     ". . . . . . .",
-    ". . . ./L . . .",
+    ". . . . . . .",
+    ". . . . . . .",
     ". . . . . . ."
   ]
 }

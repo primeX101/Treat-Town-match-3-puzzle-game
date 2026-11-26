@@ -15,8 +15,9 @@ grandmother's run-down dessert town and restores it district by district.
 | M1 | `:core:match3` engine: matches, specials, combos, cascades, shuffle | Done |
 | M2 | Playable board, animation pipeline, goals, moves, win/fail, 10 levels | Done |
 | M3 | Obstacles, hints, level-start/win/fail flow, level map, save/load, lives | Done |
-| M4 | Debug level editor, difficulty bot, 120 tuned levels | Next |
-| M5–M9 | See `docs/NOTES.md` | Planned |
+| M4 | Debug level editor, difficulty bot, 120 tuned levels | Done |
+| M5 | Town restoration meta, story, win streaks, boosters | Next |
+| M6–M9 | See `docs/NOTES.md` | Planned |
 
 Engine rules and design decisions: `docs/NOTES.md` → "Engine rules".
 
@@ -50,7 +51,8 @@ dependencies and can take 15+ minutes.
 ./gradlew :core:match3:test             # engine unit tests (JUnit 5)
 ./gradlew test                          # all JVM unit tests
 ./gradlew installDebug                  # install on a connected device/emulator
-./gradlew :tools:levelbot:run           # difficulty bot (M4)
+./gradlew :tools:levelbot:run           # difficulty bot: 200 games per level -> tools/levelbot/output/difficulty.csv
+./gradlew :tools:levelbot:run --args="tune"   # re-tune moves and stars, rewrites level files
 ```
 
 ## Release (fully wired in M9)

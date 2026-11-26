@@ -1,0 +1,38 @@
+{
+  "id": 110,
+  "rows": 8,
+  "cols": 9,
+  "colors": [
+    "CHERRY",
+    "MUFFIN",
+    "COOKIE",
+    "DONUT",
+    "MACARON"
+  ],
+  "moves": 20,
+  "goals": [
+    {
+      "type": "CLEAR_ALL",
+      "obstacle": "SYRUP"
+    },
+    {
+      "type": "CLEAR_ALL",
+      "obstacle": "FROSTING"
+    }
+  ],
+  "starScores": [
+    11500,
+    14900,
+    18900
+  ],
+  "layout": [
+    "# . . . . . . . #",
+    ". . . . . . . . .",
+    ". ./F2 ./F2 ./F2 ./F2 ./F2 ./F2 ./F2 .",
+    ". ./F2 ./F2 ./F2 ./F2 ./F2 ./F2 ./F2 .",
+    ". ./F2 ./F2 ./F2 ./F2 ./F2 ./F2 ./F2 .",
+    ". ./F2 ./F2 ./F2 ./F2 ./F2 ./F2 ./F2 .",
+    "~ ~ . . . . . ~ ~",
+    "# ~ . . . . . ~ #"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": 90,
+  "rows": 9,
+  "cols": 9,
+  "colors": [
+    "COOKIE",
+    "CUPCAKE",
+    "CHERRY",
+    "DONUT",
+    "MUFFIN"
+  ],
+  "moves": 16,
+  "goals": [
+    {
+      "type": "CLEAR_ALL",
+      "obstacle": "COOKIE_JAR"
+    },
+    {
+      "type": "CLEAR_ALL",
+      "obstacle": "CHAIN"
+    }
+  ],
+  "starScores": [
+    7600,
+    10900,
+    14400
+  ],
+  "difficulty": "HARD",
+  "layout": [
+    ". . . . . . . . .",
+    ". . . . . . . . .",
+    "./L . . . . . . . ./L",
+    "# . J4 . . . J4 . #",
+    "# ./L ./L . . . ./L ./L #",
+    "# . J4 . . . J4 . #",
+    "./L . . . . . . . ./L",
+    "./L ./L . ./L ./L ./L . ./L ./L",
+    ". . . . . . . . ."
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": 113,
+  "rows": 9,
+  "cols": 9,
+  "colors": [
+    "MUFFIN",
+    "CUPCAKE",
+    "MACARON",
+    "DONUT",
+    "CHERRY"
+  ],
+  "moves": 15,
+  "goals": [
+    {
+      "type": "CLEAR_ALL",
+      "obstacle": "COOKIE_JAR"
+    },
+    {
+      "type": "COLLECT",
+      "color": "MACARON",
+      "count": 35
+    }
+  ],
+  "starScores": [
+    7500,
+    9900,
+    13100
+  ],
+  "layout": [
+    "# . . . . . . . #",
+    ". . . . . . . . .",
+    ". . . . . . . . .",
+    ". . J4 . . . J4 . .",
+    ". . . . . . . . .",
+    ". . J4 . . . J4 . .",
+    ". . . . . . . . .",
+    ". . . . . . . . .",
+    "# . . . . . . . #"
+  ]
+}

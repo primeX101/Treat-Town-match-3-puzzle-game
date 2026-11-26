@@ -1,0 +1,35 @@
+{
+  "id": 46,
+  "rows": 8,
+  "cols": 8,
+  "colors": [
+    "CUPCAKE",
+    "CHERRY",
+    "MACARON",
+    "DONUT",
+    "COOKIE"
+  ],
+  "moves": 15,
+  "goals": [
+    {
+      "type": "CLEAR_ALL",
+      "obstacle": "CHAIN"
+    }
+  ],
+  "starScores": [
+    5100,
+    6700,
+    9000
+  ],
+  "layout": [
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". . . ./L ./L . . .",
+    ". . . . . . . .",
+    ". ./L . ./L ./L . ./L .",
+    "./L . ./L . . ./L . ./L",
+    ". . . . . . . ."
+  ],
+  "intro": "CHAIN"
+}

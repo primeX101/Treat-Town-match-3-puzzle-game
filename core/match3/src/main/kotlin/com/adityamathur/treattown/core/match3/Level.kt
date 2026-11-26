@@ -52,6 +52,8 @@ data class LevelSpec(
     val layout: List<String>? = null,
     val spawnWeights: Map<TileColor, Int> = emptyMap(),
     val seed: Long? = null,
+    /** First level with this obstacle: the game shows a short tutorial card. */
+    val intro: ObstacleType? = null,
 ) {
     fun validate(): LevelSpec {
         require(rows in 1..Board.MAX_SIZE && cols in 1..Board.MAX_SIZE) { "Level $id: bad size ${rows}x$cols" }
@@ -97,8 +99,19 @@ data class LevelSpec(
         return Match3Engine.create(template, EngineConfig(colors, spawnWeights, giftsToSpawn = gifts), seed)
     }
 
+    /** Pretty JSON for `assets/levels` (defaults left out to keep files short). */
+    fun toJson(): String = writer.encodeToString(serializer(), this) + "\n"
+
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
+
+        @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+        private val writer = Json {
+            prettyPrint = true
+            prettyPrintIndent = "  "
+            encodeDefaults = false
+            explicitNulls = false
+        }
 
         fun parse(text: String): LevelSpec = json.decodeFromString(serializer(), text).validate()
 

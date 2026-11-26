@@ -1,9 +1,26 @@
 {
-  "id": 5, "rows": 7, "cols": 7,
-  "colors": ["CUPCAKE", "DONUT", "COOKIE", "MUFFIN"],
+  "id": 5,
+  "rows": 7,
+  "cols": 7,
+  "colors": [
+    "CUPCAKE",
+    "DONUT",
+    "COOKIE",
+    "MUFFIN"
+  ],
   "moves": 22,
-  "goals": [{ "type": "COLLECT", "color": "COOKIE", "count": 18 }],
-  "starScores": [800, 2200, 3600],
+  "goals": [
+    {
+      "type": "COLLECT",
+      "color": "COOKIE",
+      "count": 18
+    }
+  ],
+  "starScores": [
+    9300,
+    14400,
+    22200
+  ],
   "layout": [
     "# . . . . . #",
     ". . . . . . .",

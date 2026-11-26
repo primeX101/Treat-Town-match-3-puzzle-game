@@ -114,6 +114,10 @@ class PlayerRepository @Inject constructor(
         return ok
     }
 
+    suspend fun markIntroSeen(type: com.adityamathur.treattown.core.match3.ObstacleType) {
+        store.updateData { p -> p.copy(seenIntros = p.seenIntros + type) }
+    }
+
     suspend fun grantUnlimitedLives(durationMs: Long) {
         store.updateData { p -> p.copy(lives = Lives.grantUnlimited(p.lives, durationMs, clock)) }
     }

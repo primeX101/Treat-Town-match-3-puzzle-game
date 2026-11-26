@@ -1,5 +1,6 @@
 package com.adityamathur.treattown.core.data
 
+import com.adityamathur.treattown.core.match3.ObstacleType
 import kotlinx.serialization.Serializable
 
 /** Everything about the player that must survive restarts. Stored as JSON in DataStore. */
@@ -17,6 +18,8 @@ data class PlayerProgress(
     /** Fails in a row on the current level (drives assistance in M6). */
     val consecutiveFails: Map<Int, Int> = emptyMap(),
     val wins: Map<Int, Int> = emptyMap(),
+    /** Obstacle tutorial cards already shown. */
+    val seenIntros: Set<ObstacleType> = emptySet(),
 ) {
     val totalStars: Int get() = stars.values.sum()
 }

@@ -1,0 +1,44 @@
+{
+  "id": 54,
+  "rows": 8,
+  "cols": 8,
+  "colors": [
+    "CHERRY",
+    "MACARON",
+    "CUPCAKE",
+    "COOKIE",
+    "DONUT"
+  ],
+  "moves": 15,
+  "goals": [
+    {
+      "type": "CLEAR_ALL",
+      "obstacle": "CHAIN"
+    },
+    {
+      "type": "CLEAR_ALL",
+      "obstacle": "CRATE"
+    },
+    {
+      "type": "COLLECT",
+      "color": "CHERRY",
+      "count": 36
+    }
+  ],
+  "starScores": [
+    7200,
+    8800,
+    11000
+  ],
+  "difficulty": "HARD",
+  "layout": [
+    ". . . . . . . .",
+    ". . . ./L ./L . . .",
+    ". . . . . . . .",
+    "# . . . . . . #",
+    "# ./L X2 ./L ./L X2 ./L #",
+    ". ./L . ./L ./L . ./L .",
+    ". . . . . . . .",
+    ". . . . . . . ."
+  ]
+}

@@ -74,8 +74,9 @@ import kotlin.math.sin
 @Serializable
 data object MapRoute
 
-fun NavGraphBuilder.mapScreen(onLevelSelected: (Int) -> Unit) {
-    composable<MapRoute> { MapScreen(onLevelSelected) }
+/** @param onDebugTools non-null only in debug builds (opens the level editor). */
+fun NavGraphBuilder.mapScreen(onLevelSelected: (Int) -> Unit, onDebugTools: (() -> Unit)? = null) {
+    composable<MapRoute> { MapScreen(onLevelSelected, onDebugTools) }
 }
 
 private val Cocoa = Color(0xFF4A2E22)
@@ -110,7 +111,7 @@ private sealed interface MapItem {
 }
 
 @Composable
-fun MapScreen(onLevelSelected: (Int) -> Unit, viewModel: MapViewModel = hiltViewModel()) {
+fun MapScreen(onLevelSelected: (Int) -> Unit, onDebugTools: (() -> Unit)? = null, viewModel: MapViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Box(
         Modifier
@@ -156,6 +157,13 @@ fun MapScreen(onLevelSelected: (Int) -> Unit, viewModel: MapViewModel = hiltView
         }
 
         TopBar(state, Modifier.align(Alignment.TopCenter))
+        if (onDebugTools != null) {
+            Button(
+                onClick = onDebugTools,
+                colors = ButtonDefaults.buttonColors(containerColor = Cocoa),
+                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
+            ) { Text("DEV", fontWeight = FontWeight.Bold) }
+        }
 
         Button(
             onClick = { onLevelSelected(state.currentLevel) },

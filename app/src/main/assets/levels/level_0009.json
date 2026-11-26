@@ -1,10 +1,29 @@
 {
-  "id": 9, "rows": 8, "cols": 8,
-  "colors": ["CUPCAKE", "DONUT", "MACARON", "CHERRY", "MUFFIN"],
+  "id": 9,
+  "rows": 8,
+  "cols": 8,
+  "colors": [
+    "CUPCAKE",
+    "DONUT",
+    "MACARON",
+    "CHERRY",
+    "MUFFIN"
+  ],
   "moves": 24,
   "goals": [
-    { "type": "COLLECT", "color": "MUFFIN", "count": 15 },
-    { "type": "SCORE", "points": 3500 }
+    {
+      "type": "COLLECT",
+      "color": "MUFFIN",
+      "count": 15
+    },
+    {
+      "type": "SCORE",
+      "points": 3500
+    }
   ],
-  "starScores": [3500, 6000, 8000]
+  "starScores": [
+    8200,
+    10800,
+    14100
+  ]
 }
