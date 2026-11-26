@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -59,13 +60,14 @@ import com.adityamathur.treattown.core.data.DailyGift
 import com.adityamathur.treattown.core.data.EventTheme
 import com.adityamathur.treattown.core.data.Events
 import com.adityamathur.treattown.core.data.Piggy
+import com.adityamathur.treattown.core.data.Purchases
 import com.adityamathur.treattown.core.data.QuestState
 import com.adityamathur.treattown.core.data.QuestType
 import com.adityamathur.treattown.core.data.Quests
 import com.adityamathur.treattown.core.data.Reward
 import com.adityamathur.treattown.feature.meta.R
 
-enum class Panel { NONE, GIFT, QUESTS, EVENT, PIGGY, SETTINGS }
+enum class Panel { NONE, GIFT, QUESTS, EVENT, PIGGY, SHOP, SETTINGS }
 
 private val Cocoa = Color(0xFF4A2E22)
 private val Strawberry = Color(0xFFE85D8F)
@@ -74,34 +76,39 @@ private val Gold = Color(0xFFFFC83D)
 /** Round shortcut buttons on the home screen, with a dot when something can be collected. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun FeatureRow(state: TownUiState, onOpen: (Panel) -> Unit) {
+fun FeatureRow(state: TownUiState, onOpen: (Panel) -> Unit) = BoxWithConstraints(Modifier.fillMaxWidth()) {
+    // All shortcuts on one line: buttons shrink (down to 56 dp) before anything wraps.
+    val count = if (state.event != null) 6 else 5
+    val gap = 4.dp
+    val itemWidth = ((maxWidth - 32.dp - gap * (count - 1)) / count).coerceIn(56.dp, 76.dp) // 8 dp slack for rounding
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
-        FeatureButton(stringResource(R.string.feature_daily_gift), state.giftClaimable, { GiftIcon() }) { onOpen(Panel.GIFT) }
-        FeatureButton(stringResource(R.string.feature_quests), state.questsClaimable > 0, { QuestIcon() }) { onOpen(Panel.QUESTS) }
+        FeatureButton(itemWidth, stringResource(R.string.feature_daily_gift), state.giftClaimable, { GiftIcon() }) { onOpen(Panel.GIFT) }
+        FeatureButton(itemWidth, stringResource(R.string.feature_quests), state.questsClaimable > 0, { QuestIcon() }) { onOpen(Panel.QUESTS) }
         state.event?.let { e ->
-            FeatureButton(stringResource(themeName(e.config.theme)), state.eventClaimable, { ThemeIcon(e.config.theme) }) { onOpen(Panel.EVENT) }
+            FeatureButton(itemWidth, stringResource(themeName(e.config.theme)), state.eventClaimable, { ThemeIcon(e.config.theme) }) { onOpen(Panel.EVENT) }
         }
-        FeatureButton(stringResource(R.string.feature_piggy), state.piggyCoins >= Piggy.CAPACITY, { PiggyIcon(state.piggyCoins / Piggy.CAPACITY.toFloat()) }) { onOpen(Panel.PIGGY) }
-        FeatureButton(stringResource(R.string.feature_settings), false, { GearIcon() }) { onOpen(Panel.SETTINGS) }
+        FeatureButton(itemWidth, stringResource(R.string.feature_piggy), state.piggyCoins >= Piggy.CAPACITY, { PiggyIcon(state.piggyCoins / Piggy.CAPACITY.toFloat()) }) { onOpen(Panel.PIGGY) }
+        FeatureButton(itemWidth, stringResource(R.string.feature_shop), state.starterPackOffer, { ShopIcon() }) { onOpen(Panel.SHOP) }
+        FeatureButton(itemWidth, stringResource(R.string.feature_settings), false, { GearIcon() }) { onOpen(Panel.SETTINGS) }
     }
 }
 
 @Composable
-private fun FeatureButton(label: String, badge: Boolean, icon: @Composable () -> Unit, onClick: () -> Unit) {
+private fun FeatureButton(width: androidx.compose.ui.unit.Dp, label: String, badge: Boolean, icon: @Composable () -> Unit, onClick: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .width(76.dp)
+            .width(width)
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClickLabel = label, onClick = onClick)
             .semantics(mergeDescendants = true) { role = Role.Button },
     ) {
         Box {
-            Surface(shape = CircleShape, color = Color.White, shadowElevation = 2.dp, modifier = Modifier.size(52.dp)) {
+            Surface(shape = CircleShape, color = Color.White, shadowElevation = 2.dp, modifier = Modifier.size(minOf(52.dp, width - 4.dp))) {
                 Box(contentAlignment = Alignment.Center) { icon() }
             }
             if (badge) Box(Modifier.size(14.dp).align(Alignment.TopEnd).clip(CircleShape).background(Strawberry).border(2.dp, Color.White, CircleShape))
@@ -152,7 +159,7 @@ fun RewardText(reward: Reward) {
 // ---------------------------------------------------------------- daily gift
 
 @Composable
-fun GiftPanel(state: TownUiState, onClaim: () -> Unit, onClose: () -> Unit) {
+fun GiftPanel(state: TownUiState, onClaim: () -> Unit, onDouble: () -> Unit, onClose: () -> Unit) {
     PanelFrame(stringResource(R.string.feature_daily_gift), onClose) {
         Text(stringResource(R.string.gift_subtitle), color = Cocoa)
         Spacer(Modifier.height(12.dp))
@@ -191,7 +198,27 @@ fun GiftPanel(state: TownUiState, onClaim: () -> Unit, onClose: () -> Unit) {
             colors = ButtonDefaults.buttonColors(containerColor = Strawberry),
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         ) { Text(stringResource(if (state.giftClaimable) R.string.gift_claim else R.string.gift_come_back)) }
-        // "Double it with a video" (rewarded ad) arrives in M8.
+        if (state.giftDoublable && state.adReady) {
+            Spacer(Modifier.height(8.dp))
+            AdButton(stringResource(R.string.gift_double), onClick = onDouble)
+        }
+    }
+}
+
+/** A button that plays a rewarded ad (green, with a play triangle). */
+@Composable
+fun AdButton(text: String, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3FAE60)),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+    ) {
+        Canvas(Modifier.size(16.dp)) {
+            val s = size.minDimension
+            drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(s * 0.15f, 0f); lineTo(s, s / 2); lineTo(s * 0.15f, s); close() }, Color.White)
+        }
+        Spacer(Modifier.size(8.dp))
+        Text(text, textAlign = TextAlign.Center)
     }
 }
 
@@ -412,7 +439,7 @@ private fun DrawScope.drawHeart(color: Color, s: Float) {
 // ---------------------------------------------------------------- piggy bank
 
 @Composable
-fun PiggyPanel(state: TownUiState, onClose: () -> Unit) {
+fun PiggyPanel(state: TownUiState, onBreak: () -> Unit, onClose: () -> Unit) {
     PanelFrame(stringResource(R.string.feature_piggy), onClose) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { PiggyIcon(state.piggyCoins / Piggy.CAPACITY.toFloat(), 96.dp) }
         Spacer(Modifier.height(8.dp))
@@ -424,8 +451,24 @@ fun PiggyPanel(state: TownUiState, onClose: () -> Unit) {
         )
         Text(stringResource(R.string.piggy_how), color = Cocoa, textAlign = TextAlign.Center)
         Spacer(Modifier.height(12.dp))
-        // Breaking the piggy bank is an in-app purchase; the shop arrives in M8.
-        Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.piggy_break_soon)) }
+        // Breaking the piggy bank is an in-app purchase (product "piggy_bank").
+        val price = state.piggyPrice
+        val canBreak = state.piggyCoins >= Purchases.PIGGY_MIN_BREAK && price != null
+        Button(
+            onClick = onBreak,
+            enabled = canBreak,
+            colors = ButtonDefaults.buttonColors(containerColor = Strawberry),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        ) {
+            Text(
+                when {
+                    state.piggyCoins < Purchases.PIGGY_MIN_BREAK -> stringResource(R.string.piggy_need_more, Purchases.PIGGY_MIN_BREAK)
+                    price == null -> stringResource(R.string.shop_unavailable)
+                    else -> stringResource(R.string.piggy_break, price)
+                },
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 
@@ -447,6 +490,21 @@ fun NotificationPrompt(onAllow: () -> Unit, onLater: () -> Unit) {
 }
 
 // ---------------------------------------------------------------- icons
+
+/** A shopping bag. */
+@Composable
+fun ShopIcon(size: androidx.compose.ui.unit.Dp = 32.dp) {
+    Canvas(Modifier.size(size)) {
+        val s = this.size.minDimension
+        drawRoundRect(Strawberry, topLeft = Offset(s * 0.14f, s * 0.32f), size = Size(s * 0.72f, s * 0.6f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(s * 0.08f))
+        drawArc(
+            Cocoa, startAngle = 180f, sweepAngle = 180f, useCenter = false,
+            topLeft = Offset(s * 0.32f, s * 0.12f), size = Size(s * 0.36f, s * 0.4f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(s * 0.07f),
+        )
+        drawCircle(Gold, radius = s * 0.1f, center = Offset(s * 0.5f, s * 0.6f))
+    }
+}
 
 @Composable
 private fun GiftIcon(size: androidx.compose.ui.unit.Dp = 32.dp) {

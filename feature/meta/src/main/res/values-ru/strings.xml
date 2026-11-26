@@ -94,7 +94,6 @@
 
     <string name="piggy_amount">Монеты: %1$d из %2$d</string>
     <string name="piggy_how">Каждая победа бросает монеты в копилку. Разбейте её, чтобы забрать всё!</string>
-    <string name="piggy_break_soon">Разбить (магазин скоро)</string>
 
     <string name="settings_notifications">Уведомления</string>
     <string name="settings_notifications_hint">Жизни восполнены, подарок дня, конец события. Не чаще раза в день.</string>
@@ -167,4 +166,27 @@
     <string name="story_harbor_mid_2">Может, она даст мне на ней покататься!</string>
     <string name="story_harbor_outro_1">Смотри! Огонь виден до самого Мороженого причала!</string>
     <string name="story_harbor_outro_2">Мороженый причал? Бабушкин город больше, чем я думала!</string>
+
+    <string name="gift_double">Удвоить подарок дня (смотреть рекламу)</string>
+    <string name="feature_shop">Магазин</string>
+    <string name="piggy_break">Разбить за %1$s</string>
+    <string name="piggy_need_more">Можно разбить от %1$d монет</string>
+    <string name="shop_unavailable">Магазин сейчас недоступен</string>
+    <string name="shop_unavailable_long">Для магазина нужны Google Play и интернет. Всё остальное работает без сети.</string>
+    <string name="shop_pending">Покупка ждёт оплаты. Вы получите её сразу после оплаты.</string>
+    <string name="shop_pending_short">Ожидание</string>
+    <string name="shop_failed">Покупка не прошла. Деньги не списаны.</string>
+    <string name="shop_starter_title">Стартовый набор</string>
+    <string name="shop_starter_desc">1000 монет, 2 ракеты, 2 бомбы, 2 радужных вихря, 2 молотка и 60 мин бесконечных жизней. Один раз на игрока.</string>
+    <string name="shop_remove_ads_title">Убрать рекламу</string>
+    <string name="shop_remove_ads_desc">Больше никакой рекламы между уровнями. Видео за награду остаются по желанию.</string>
+    <string name="shop_coins_title">Монеты</string>
+    <string name="shop_lives_title">Бесконечные жизни</string>
+    <string name="shop_boosters_title">Наборы бустеров</string>
+    <string name="shop_coin_boosters_title">Бустеры за монеты</string>
+    <string name="shop_owned">У вас: %1$d</string>
+    <string name="shop_boosters_small">По 2 каждого бустера</string>
+    <string name="shop_boosters_large">По 5 каждого бустера + 500 монет</string>
+    <string name="shop_note">Каждый товар точно показывает, что вы получите. Покупки обрабатывает Google Play.</string>
+    <string name="shop_thanks">Спасибо!</string>
 </resources>

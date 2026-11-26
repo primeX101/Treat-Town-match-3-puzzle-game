@@ -112,4 +112,9 @@
     <string name="tutorial_rainbow_body">Yapmak için 5’i bir sırada eşleştir. Herhangi bir tatlıyla yer değiştir, o türden bütün tatlılar temizlensin.</string>
     <string name="tutorial_boosters_title">Güçlendiriciler</string>
     <string name="tutorial_boosters_body">Takıldın mı? Çekiç bir kareyi kırar, Serbest Takas istediğin iki kareyi değiştirir, Karıştır da tahtayı karıştırır. Hiçbiri hamle harcamaz.</string>
+
+    <string name="ad_extra_life">+1 can (reklam izle)</string>
+    <string name="ad_extra_moves">+%1$d hamle (reklam izle)</string>
+    <string name="ad_double_coins">Altınlarını ikiye katla (reklam izle)</string>
+    <string name="win_coins_doubled">Altınlar ikiye katlandı!</string>
 </resources>

@@ -23,6 +23,9 @@ object RemoteKeys {
     const val ASSISTANCE_ENABLED = "assistance_enabled"
     const val ASSISTANCE_FAIL_THRESHOLD = "assistance_fail_threshold"
     const val ASSISTANCE_WEIGHT = "assistance_weight"
+    const val INTERSTITIALS_ENABLED = "interstitials_enabled"
+    const val INTERSTITIAL_MIN_LEVEL = "interstitial_min_level"
+    const val INTERSTITIAL_INTERVAL_S = "interstitial_interval_s"
 }
 
 /** Reads the defaults file once. Objects and arrays are returned as JSON text. */
@@ -36,6 +39,9 @@ class BundledRemoteConfig @Inject constructor(@param:ApplicationContext private 
     }
 
     override fun string(key: String): String? = values[key]
+
+    /** All defaults, for Firebase Remote Config's in-app defaults. */
+    fun all(): Map<String, Any> = values
 
     companion object {
         const val DEFAULTS_FILE = "remote_config_defaults.json"

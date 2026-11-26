@@ -112,4 +112,9 @@
     <string name="tutorial_rainbow_body">Соберите 5 в линию, чтобы его создать. Поменяйте его с любой сладостью, и все такие сладости исчезнут.</string>
     <string name="tutorial_boosters_title">Бустеры</string>
     <string name="tutorial_boosters_body">Застряли? Молоток разбивает одну клетку, свободный обмен меняет любые две клетки, а «Перемешать» тасует поле. Ни один из них не тратит ход.</string>
+
+    <string name="ad_extra_life">+1 жизнь (смотреть рекламу)</string>
+    <string name="ad_extra_moves">Ходы +%1$d (смотреть рекламу)</string>
+    <string name="ad_double_coins">Удвоить монеты (смотреть рекламу)</string>
+    <string name="win_coins_doubled">Монеты удвоены!</string>
 </resources>

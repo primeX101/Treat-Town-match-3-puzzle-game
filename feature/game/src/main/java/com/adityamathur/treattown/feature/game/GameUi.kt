@@ -1,8 +1,14 @@
 package com.adityamathur.treattown.feature.game
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -28,6 +34,24 @@ internal val StarGold = Color(0xFFFFC83D)
 internal val StarEmpty = Color(0xFFE0D2C8)
 internal val HardPurple = Color(0xFF8E3FD1)
 internal val SuperHardRed = Color(0xFFD7263D)
+
+/** A button that plays a rewarded ad: green, with a small play triangle so it reads as "watch". */
+@Composable
+fun AdButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3FAE60)),
+        modifier = modifier.fillMaxWidth().heightIn(min = 52.dp),
+    ) {
+        Canvas(Modifier.size(16.dp)) {
+            val s = size.minDimension
+            drawPath(Path().apply { moveTo(s * 0.15f, 0f); lineTo(s, s / 2); lineTo(s * 0.15f, s); close() }, Color.White)
+        }
+        Spacer(Modifier.size(8.dp))
+        Text(text, textAlign = TextAlign.Center)
+    }
+}
 
 /** Icon for a goal: the dessert, the obstacle, or a gift box. */
 @Composable

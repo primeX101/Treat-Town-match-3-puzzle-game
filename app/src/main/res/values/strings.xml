@@ -10,4 +10,8 @@
     <string name="notif_gift_text">Open today\'s gift before it\'s gone.</string>
     <string name="notif_event_title">The event ends in 3 hours</string>
     <string name="notif_event_text">Collect your last rewards before it\'s over!</string>
+
+    <!-- M8: ads, shop, updates -->
+    <string name="update_ready">A new version of Treat Town is ready</string>
+    <string name="update_restart">Restart</string>
 </resources>

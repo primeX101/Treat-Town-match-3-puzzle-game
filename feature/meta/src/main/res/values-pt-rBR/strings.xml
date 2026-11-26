@@ -94,7 +94,6 @@
 
     <string name="piggy_amount">%1$d de %2$d moedas</string>
     <string name="piggy_how">Cada vitória coloca moedas no cofrinho. Quebre-o para ficar com todas!</string>
-    <string name="piggy_break_soon">Quebrar (loja em breve)</string>
 
     <string name="settings_notifications">Notificações</string>
     <string name="settings_notifications_hint">Vidas cheias, presente diário, eventos acabando. No máximo uma por dia.</string>
@@ -167,4 +166,27 @@
     <string name="story_harbor_mid_2">Quem sabe ela me empresta para um passeio!</string>
     <string name="story_harbor_outro_1">Olhe! O sinalizador alcança até o Píer do Sorvete!</string>
     <string name="story_harbor_outro_2">Píer do Sorvete? A cidade da vovó é maior do que eu pensava!</string>
+
+    <string name="gift_double">Dobre o presente de hoje (assistir a um anúncio)</string>
+    <string name="feature_shop">Loja</string>
+    <string name="piggy_break">Quebrar por %1$s</string>
+    <string name="piggy_need_more">Pode ser quebrado a partir de %1$d moedas</string>
+    <string name="shop_unavailable">Loja indisponível agora</string>
+    <string name="shop_unavailable_long">A loja precisa do Google Play e de internet. Todo o resto funciona offline.</string>
+    <string name="shop_pending">Uma compra está aguardando pagamento. Você recebe assim que o pagamento for concluído.</string>
+    <string name="shop_pending_short">Pendente</string>
+    <string name="shop_failed">A compra não foi concluída. Nada foi cobrado.</string>
+    <string name="shop_starter_title">Pacote inicial</string>
+    <string name="shop_starter_desc">1000 moedas, 2 foguetes, 2 bombas, 2 redemoinhos arco-íris, 2 martelos e 60 min de vidas ilimitadas. Uma vez por jogador.</string>
+    <string name="shop_remove_ads_title">Remover anúncios</string>
+    <string name="shop_remove_ads_desc">Sem anúncios entre os níveis, para sempre. Os vídeos com recompensa continuam disponíveis se você quiser.</string>
+    <string name="shop_coins_title">Moedas</string>
+    <string name="shop_lives_title">Vidas ilimitadas</string>
+    <string name="shop_boosters_title">Pacotes de reforços</string>
+    <string name="shop_coin_boosters_title">Reforços por moedas</string>
+    <string name="shop_owned">Você tem %1$d</string>
+    <string name="shop_boosters_small">2 de cada reforço</string>
+    <string name="shop_boosters_large">5 de cada reforço + 500 moedas</string>
+    <string name="shop_note">Cada item mostra exatamente o que você recebe. As compras são processadas pelo Google Play.</string>
+    <string name="shop_thanks">Obrigado!</string>
 </resources>

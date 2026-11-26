@@ -8,4 +8,7 @@
     <string name="notif_gift_text">Abra o presente de hoje antes que acabe.</string>
     <string name="notif_event_title">O evento termina em 3 horas</string>
     <string name="notif_event_text">Pegue suas últimas recompensas antes que acabe!</string>
+
+    <string name="update_ready">Uma nova versão do Treat Town está pronta</string>
+    <string name="update_restart">Reiniciar</string>
 </resources>

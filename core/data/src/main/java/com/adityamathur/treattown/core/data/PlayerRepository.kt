@@ -40,6 +40,7 @@ class PlayerRepository @Inject constructor(
     private val store: DataStore<PlayerProgress>,
     private val clock: GameClock,
     private val events: EventProvider,
+    private val analytics: Analytics,
 ) {
     val progress: Flow<PlayerProgress> = store.data
 
@@ -57,6 +58,7 @@ class PlayerRepository @Inject constructor(
      */
     suspend fun startLevel(levelId: Int, preBoosters: Set<BoosterType>): List<com.adityamathur.treattown.core.match3.SpecialType>? {
         var specials: List<com.adityamathur.treattown.core.match3.SpecialType>? = null
+        var started: PlayerProgress? = null
         store.updateData { p ->
             val lives = Lives.consume(p.lives, clock)
             if (lives == null || levelId > p.highestUnlocked) return@updateData p
@@ -66,17 +68,24 @@ class PlayerRepository @Inject constructor(
             }
             specials = ProgressRules.streakSpecials(next.winStreak) + preBoosters.mapNotNull { it.special }
             next = Quests.record(next, QuestStats(levelsPlayed = 1, boostersUsed = preBoosters.count { it.preLevel }), clock.today())
-            next.copy(lives = lives, attempts = next.attempts + (levelId to (next.attempts[levelId] ?: 0) + 1))
+            next.copy(lives = lives, attempts = next.attempts + (levelId to (next.attempts[levelId] ?: 0) + 1)).also { started = it }
+        }
+        started?.let { p ->
+            val used = preBoosters.filter { it.preLevel }
+            Track.levelStart(analytics, levelId, p.attempts[levelId] ?: 1, used.size, p.winStreak)
+            used.forEach { Track.boosterUsed(analytics, it, levelId) }
+            if (Lives.status(p.lives, clock).lives == 0) Track.lifeEmpty(analytics)
         }
         return specials
     }
 
     /** Uses one booster; false if none is left. */
-    suspend fun useBooster(type: BoosterType): Boolean {
+    suspend fun useBooster(type: BoosterType, levelId: Int = 0): Boolean {
         var ok = false
         store.updateData { p ->
             ProgressRules.useBooster(p, type)?.let { Quests.record(it, QuestStats(boostersUsed = 1), clock.today()) }?.also { ok = true } ?: p
         }
+        if (ok) Track.boosterUsed(analytics, type, levelId)
         return ok
     }
 
@@ -84,6 +93,7 @@ class PlayerRepository @Inject constructor(
     suspend fun restoreTask(taskId: String): Boolean {
         var ok = false
         store.updateData { p -> ProgressRules.restore(p, taskId)?.also { ok = true } ?: p }
+        if (ok) Track.townTaskComplete(analytics, taskId.substringBefore('_'), taskId)
         return ok
     }
 
@@ -121,7 +131,9 @@ class PlayerRepository @Inject constructor(
 
     suspend fun claimQuest(index: Int): Boolean {
         var ok = false
-        store.updateData { p -> Quests.claim(p, index, clock.today())?.also { ok = true } ?: p }
+        var type: QuestType? = null
+        store.updateData { p -> Quests.claim(p, index, clock.today())?.also { ok = true; type = p.quests.getOrNull(index)?.type } ?: p }
+        type?.let { Track.questComplete(analytics, it.name.lowercase()) }
         return ok
     }
 
@@ -136,6 +148,7 @@ class PlayerRepository @Inject constructor(
         store.updateData { p ->
             Events.claimTier(p, events.active(p), index, clock)?.also { reward = Events.tiers[index].reward } ?: p
         }
+        if (reward != null) current().let { p -> Track.eventProgress(analytics, events.active(p)?.config?.id ?: "event", index + 1) }
         return reward
     }
 
@@ -222,6 +235,54 @@ class PlayerRepository @Inject constructor(
                 ok = true
                 p.copy(coins = p.coins - Economy.REFILL_LIVES_COST, lives = Lives.add(p.lives, Lives.MAX, clock))
             }
+        }
+        return ok
+    }
+
+    // ------------------------------------------------------------ purchases and ad rewards
+
+    /**
+     * Grants a completed Play purchase. True if it was granted now; false if this token was
+     * already granted (the caller still consumes or acknowledges it).
+     */
+    suspend fun grantPurchase(productId: String, token: String): Boolean {
+        val product = Catalog.byId(productId) ?: return false
+        var granted = false
+        store.updateData { p -> Purchases.grant(p, product, token, clock)?.also { granted = true } ?: p }
+        return granted
+    }
+
+    /** Every app start: mirror what Google Play says is owned. */
+    suspend fun syncOwnedPurchases(ownedIds: Set<String>) {
+        store.updateData { p -> Purchases.syncOwned(p, ownedIds).let { if (it == p) p else it } }
+    }
+
+    /** Rewarded ad on the out-of-lives screen. */
+    suspend fun addLifeFromAd() {
+        store.updateData { p -> p.copy(lives = Lives.add(p.lives, 1, clock)) }
+    }
+
+    /** Rewarded ad on the gift panel: the same gift again. */
+    suspend fun doubleDailyGift(): Reward? {
+        var reward: Reward? = null
+        store.updateData { p -> DailyGift.double(p, clock.today(), clock)?.also { reward = it.second }?.first ?: p }
+        return reward
+    }
+
+    suspend fun buyBoosterWithCoins(type: BoosterType): Boolean {
+        val price = Catalog.boosterCoinPrices[type] ?: return false
+        var ok = false
+        store.updateData { p ->
+            if (p.coins < price) p else p.copy(coins = p.coins - price, boosters = ProgressRules.addBoosters(p.boosters, mapOf(type to 1))).also { ok = true }
+        }
+        return ok
+    }
+
+    /** True (and remembered) if an In-App Review may be asked now. */
+    suspend fun claimReviewSlot(stars: Int): Boolean {
+        var ok = false
+        store.updateData { p ->
+            if (ReviewRules.shouldAsk(stars, clock.wallMs(), p.lastReviewAskMs)) p.copy(lastReviewAskMs = clock.wallMs()).also { ok = true } else p
         }
         return ok
     }

@@ -94,7 +94,6 @@
 
     <string name="piggy_amount">%1$d de %2$d monedas</string>
     <string name="piggy_how">Cada victoria echa monedas en la alcancía. ¡Rómpela para quedártelas todas!</string>
-    <string name="piggy_break_soon">Romperla (tienda próximamente)</string>
 
     <string name="settings_notifications">Notificaciones</string>
     <string name="settings_notifications_hint">Vidas llenas, regalo diario, eventos que terminan. Como máximo una al día.</string>
@@ -167,4 +166,27 @@
     <string name="story_harbor_mid_2">¡Quizá me lo preste para dar un paseo!</string>
     <string name="story_harbor_outro_1">¡Mira! ¡La baliza llega hasta el Muelle Helado!</string>
     <string name="story_harbor_outro_2">¿Muelle Helado? ¡El pueblo de la abuela es más grande de lo que pensaba!</string>
+
+    <string name="gift_double">Duplica el regalo de hoy (ver un anuncio)</string>
+    <string name="feature_shop">Tienda</string>
+    <string name="piggy_break">Romperla por %1$s</string>
+    <string name="piggy_need_more">Se puede romper desde %1$d monedas</string>
+    <string name="shop_unavailable">Tienda no disponible ahora</string>
+    <string name="shop_unavailable_long">La tienda necesita Google Play y conexión a internet. Todo lo demás funciona sin conexión.</string>
+    <string name="shop_pending">Una compra espera el pago. La recibirás en cuanto se complete.</string>
+    <string name="shop_pending_short">Pendiente</string>
+    <string name="shop_failed">La compra no se completó. No se te cobró nada.</string>
+    <string name="shop_starter_title">Pack de inicio</string>
+    <string name="shop_starter_desc">1000 monedas, 2 cohetes, 2 bombas, 2 remolinos arcoíris, 2 martillos y 60 min de vidas ilimitadas. Una vez por jugador.</string>
+    <string name="shop_remove_ads_title">Quitar anuncios</string>
+    <string name="shop_remove_ads_desc">Sin anuncios entre niveles, para siempre. Los videos con recompensa siguen disponibles si los quieres.</string>
+    <string name="shop_coins_title">Monedas</string>
+    <string name="shop_lives_title">Vidas ilimitadas</string>
+    <string name="shop_boosters_title">Packs de potenciadores</string>
+    <string name="shop_coin_boosters_title">Potenciadores por monedas</string>
+    <string name="shop_owned">Tienes %1$d</string>
+    <string name="shop_boosters_small">2 de cada potenciador</string>
+    <string name="shop_boosters_large">5 de cada potenciador + 500 monedas</string>
+    <string name="shop_note">Cada artículo muestra exactamente lo que recibes. Google Play procesa las compras.</string>
+    <string name="shop_thanks">¡Gracias!</string>
 </resources>

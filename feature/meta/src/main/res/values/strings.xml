@@ -96,7 +96,6 @@
 
     <string name="piggy_amount">%1$d of %2$d coins</string>
     <string name="piggy_how">Every win drops coins into the piggy bank. Break it to keep them all!</string>
-    <string name="piggy_break_soon">Break it open (shop coming soon)</string>
 
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notifications_hint">Lives full, daily gift, events ending. At most one a day.</string>
@@ -183,4 +182,28 @@
     <string name="story_harbor_mid_2">Maybe she\'ll lend it to me for a ride!</string>
     <string name="story_harbor_outro_1">Look! The beacon reaches all the way to Ice Cream Pier!</string>
     <string name="story_harbor_outro_2">Ice Cream Pier? Grandma\'s town is bigger than I thought!</string>
+
+    <!-- M8: ads, shop, updates -->
+    <string name="gift_double">Double today\'s gift (watch an ad)</string>
+    <string name="feature_shop">Shop</string>
+    <string name="piggy_break">Break it open for %1$s</string>
+    <string name="piggy_need_more">Can be broken from %1$d coins</string>
+    <string name="shop_unavailable">Shop unavailable right now</string>
+    <string name="shop_unavailable_long">The shop needs Google Play and an internet connection. Everything else works offline.</string>
+    <string name="shop_pending">A purchase is waiting for payment. You will get it as soon as the payment goes through.</string>
+    <string name="shop_pending_short">Pending</string>
+    <string name="shop_failed">That purchase did not go through. You were not charged.</string>
+    <string name="shop_starter_title">Starter pack</string>
+    <string name="shop_starter_desc">1000 coins, 2 Rockets, 2 Bombs, 2 Rainbow Swirls, 2 Hammers and 60 min of unlimited lives. Once per player.</string>
+    <string name="shop_remove_ads_title">Remove ads</string>
+    <string name="shop_remove_ads_desc">No more ads between levels, forever. Rewarded videos stay available if you want them.</string>
+    <string name="shop_coins_title">Coins</string>
+    <string name="shop_lives_title">Unlimited lives</string>
+    <string name="shop_boosters_title">Booster bundles</string>
+    <string name="shop_coin_boosters_title">Boosters for coins</string>
+    <string name="shop_owned">You have %1$d</string>
+    <string name="shop_boosters_small">2 of every booster</string>
+    <string name="shop_boosters_large">5 of every booster + 500 coins</string>
+    <string name="shop_note">Every item shows exactly what you get. Purchases are processed by Google Play.</string>
+    <string name="shop_thanks">Thank you!</string>
 </resources>

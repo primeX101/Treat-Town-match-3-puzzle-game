@@ -237,13 +237,27 @@ fun GameScreen(
             modifier = Modifier.align(Alignment.Center),
         ) {
             if (state.status == SessionStatus.WON) {
-                WinCard(state, onNext = { onNextLevel(state.levelId) }, onExit = onExit, onStar = { viewModel.sound.play(Sfx.STAR, 1f + 0.1f * it) })
+                WinCard(
+                    state,
+                    onNext = {
+                        viewModel.onLeaveWin()
+                        onNextLevel(state.levelId)
+                    },
+                    onExit = {
+                        viewModel.onLeaveWin()
+                        onExit()
+                    },
+                    onStar = { viewModel.sound.play(Sfx.STAR, 1f + 0.1f * it) },
+                    onDoubleCoins = viewModel::doubleCoinsFromAd,
+                )
             } else {
                 FailCard(
                     state = state,
                     onBuyMoves = viewModel::buyExtraMoves,
+                    onMovesFromAd = viewModel::movesFromAd,
                     onRetry = viewModel::retry,
                     onRefill = viewModel::refillLives,
+                    onLifeFromAd = viewModel::lifeFromAd,
                     onExit = onExit,
                 )
             }
@@ -289,6 +303,8 @@ private fun GameContent(
                     fontWeight = FontWeight.Bold,
                 )
                 DifficultyTag(state.difficulty)
+                // Debug builds only: how often this level is failed on this device.
+                state.debugStats?.let { Text(it, color = Strawberry, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
             }
             MovesBadge(state.movesLeft)
         }
@@ -469,7 +485,7 @@ private fun ResultSurface(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun WinCard(state: GameUiState, onNext: () -> Unit, onExit: () -> Unit, onStar: (index: Int) -> Unit) {
+private fun WinCard(state: GameUiState, onNext: () -> Unit, onExit: () -> Unit, onStar: (index: Int) -> Unit, onDoubleCoins: () -> Unit) {
     // Stars pop in one by one with a ding.
     val pops = remember { List(3) { Animatable(0f) } }
     LaunchedEffect(state.stars, state.settings.reducedMotion) {
@@ -508,7 +524,12 @@ private fun WinCard(state: GameUiState, onNext: () -> Unit, onExit: () -> Unit, 
             Spacer(Modifier.height(6.dp))
             Text(stringResource(R.string.win_coins, state.rewardCoins), color = Color(0xFFB8860B), fontWeight = FontWeight.Bold, fontSize = 18.sp)
         }
-        // Double Coins (rewarded ad) arrives in M8.
+        if (state.coinsDoubled) {
+            Text(stringResource(R.string.win_coins_doubled), color = Color(0xFF3FAE60), fontWeight = FontWeight.Bold)
+        } else if (state.adReady && state.rewardCoins > 0 && !state.testMode) {
+            Spacer(Modifier.height(10.dp))
+            AdButton(stringResource(R.string.ad_double_coins), onClick = onDoubleCoins)
+        }
         Spacer(Modifier.height(20.dp))
         if (state.hasNextLevel) {
             Button(
@@ -526,8 +547,10 @@ private fun WinCard(state: GameUiState, onNext: () -> Unit, onExit: () -> Unit, 
 private fun FailCard(
     state: GameUiState,
     onBuyMoves: () -> Unit,
+    onMovesFromAd: () -> Unit,
     onRetry: () -> Unit,
     onRefill: () -> Unit,
+    onLifeFromAd: () -> Unit,
     onExit: () -> Unit,
 ) {
     ResultSurface {
@@ -570,7 +593,10 @@ private fun FailCard(
             )
         }
         Text(stringResource(R.string.coins_balance, state.coins), color = Cocoa.copy(alpha = 0.7f), fontSize = 13.sp)
-        // "+5 moves by watching an ad" arrives in M8.
+        if (state.adReady && !state.adMovesUsed && !state.testMode) {
+            Spacer(Modifier.height(8.dp))
+            AdButton(stringResource(R.string.ad_extra_moves, Economy.EXTRA_MOVES), onClick = onMovesFromAd)
+        }
         if (state.streakToWinBack > 0) {
             Spacer(Modifier.height(10.dp))
             Surface(shape = RoundedCornerShape(14.dp), color = Color(0xFFFFF0C2)) {
@@ -591,6 +617,10 @@ private fun FailCard(
                 enabled = state.coins >= Economy.REFILL_LIVES_COST,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             ) { Text(stringResource(R.string.lives_refill, Economy.REFILL_LIVES_COST)) }
+            if (state.adReady) {
+                Spacer(Modifier.height(8.dp))
+                AdButton(stringResource(R.string.ad_extra_life), onClick = onLifeFromAd)
+            }
         } else {
             OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 Text(stringResource(R.string.fail_retry))

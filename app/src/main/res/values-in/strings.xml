@@ -8,4 +8,7 @@
     <string name="notif_gift_text">Buka hadiah hari ini sebelum hilang.</string>
     <string name="notif_event_title">Event berakhir dalam 3 jam</string>
     <string name="notif_event_text">Ambil hadiah terakhirmu sebelum selesai!</string>
+
+    <string name="update_ready">Versi baru Treat Town sudah siap</string>
+    <string name="update_restart">Mulai ulang</string>
 </resources>

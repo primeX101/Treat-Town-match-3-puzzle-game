@@ -94,7 +94,6 @@
 
     <string name="piggy_amount">%1$d von %2$d Münzen</string>
     <string name="piggy_how">Jeder Sieg wirft Münzen ins Sparschwein. Zerbrich es, um alle zu behalten!</string>
-    <string name="piggy_break_soon">Aufbrechen (Shop folgt bald)</string>
 
     <string name="settings_notifications">Benachrichtigungen</string>
     <string name="settings_notifications_hint">Volle Leben, Tagesgeschenk, endende Events. Höchstens eine pro Tag.</string>
@@ -167,4 +166,27 @@
     <string name="story_harbor_mid_2">Vielleicht leiht sie es mir mal für eine Runde!</string>
     <string name="story_harbor_outro_1">Schau! Das Leuchtfeuer reicht bis zum Eiscreme-Pier!</string>
     <string name="story_harbor_outro_2">Eiscreme-Pier? Omas Stadt ist größer, als ich dachte!</string>
+
+    <string name="gift_double">Heutiges Geschenk verdoppeln (Werbung ansehen)</string>
+    <string name="feature_shop">Shop</string>
+    <string name="piggy_break">Für %1$s aufbrechen</string>
+    <string name="piggy_need_more">Ab %1$d Münzen aufbrechbar</string>
+    <string name="shop_unavailable">Shop gerade nicht verfügbar</string>
+    <string name="shop_unavailable_long">Der Shop braucht Google Play und Internet. Alles andere funktioniert offline.</string>
+    <string name="shop_pending">Ein Kauf wartet auf die Zahlung. Du bekommst ihn, sobald die Zahlung durch ist.</string>
+    <string name="shop_pending_short">Ausstehend</string>
+    <string name="shop_failed">Der Kauf hat nicht geklappt. Dir wurde nichts berechnet.</string>
+    <string name="shop_starter_title">Starterpaket</string>
+    <string name="shop_starter_desc">1000 Münzen, 2 Raketen, 2 Bomben, 2 Regenbogenwirbel, 2 Hammer und 60 Min. unbegrenzte Leben. Einmal pro Spieler.</string>
+    <string name="shop_remove_ads_title">Werbung entfernen</string>
+    <string name="shop_remove_ads_desc">Nie wieder Werbung zwischen Levels. Belohnungsvideos bleiben verfügbar, wenn du willst.</string>
+    <string name="shop_coins_title">Münzen</string>
+    <string name="shop_lives_title">Unbegrenzte Leben</string>
+    <string name="shop_boosters_title">Booster-Pakete</string>
+    <string name="shop_coin_boosters_title">Booster für Münzen</string>
+    <string name="shop_owned">Du hast %1$d</string>
+    <string name="shop_boosters_small">Je 2 von jedem Booster</string>
+    <string name="shop_boosters_large">Je 5 von jedem Booster + 500 Münzen</string>
+    <string name="shop_note">Jeder Artikel zeigt genau, was du bekommst. Käufe werden von Google Play abgewickelt.</string>
+    <string name="shop_thanks">Danke!</string>
 </resources>

@@ -2,6 +2,9 @@
   "assistance_enabled": true,
   "assistance_fail_threshold": 3,
   "assistance_weight": 2,
+  "interstitials_enabled": true,
+  "interstitial_min_level": 15,
+  "interstitial_interval_s": 180,
   "events_json": [
     { "id": "christmas_2026", "theme": "CHRISTMAS", "startMs": 1797206400000, "endMs": 1798761600000, "featuredLevels": [25, 50, 75] },
     { "id": "lunar_new_year_2027", "theme": "LUNAR_NEW_YEAR", "startMs": 1801267200000, "endMs": 1802217600000, "featuredLevels": [30, 60, 90] },

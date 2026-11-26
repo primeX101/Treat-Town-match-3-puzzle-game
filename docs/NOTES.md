@@ -308,3 +308,71 @@ device's local calendar (`Calendar.epochDay`); weeks start on Monday.
   `treattown.supportEmail` in `gradle.properties` (public values, they are fine in git)
   to your real privacy policy page and support address. The placeholders point to
   example.com.
+
+## Monetization, Firebase and Play services (M8)
+
+The features only see interfaces in `core:data/Monetization.kt` (`Store`, `Ads`,
+`Analytics`, `ReviewPrompter`); `:app` provides them (`app/platform`). Everything works
+without Firebase, without Google Play and offline: it just does less.
+
+- **Billing** (`BillingManager`, Play Billing 8.3.0). Products are in `Catalog`, and every
+  one shows exactly what it contains (no random rewards). Each purchase is granted once
+  (its token is remembered in the progress file), then consumed, or acknowledged for
+  `remove_ads` and `starter_pack`. Pending purchases (cash, bank transfer) are granted
+  when they complete. On every app start the app re-checks all purchases: it grants
+  anything missed and mirrors `remove_ads` (a refund turns ads back on, a new phone gets
+  it back). Settings > Restore purchases runs the same check. Signatures are checked when
+  `play.licenseKey` is set. The piggy bank can be broken from 500 coins; the starter pack
+  is offered once level 10 is beaten. The Shop also sells single boosters for coins.
+  Debug builds show "DEV grant" next to products when Google Play has no price, to test
+  the grant path.
+- **Ads** (`AdsManager`, Google Mobile Ads 24.9.0 + UMP 3.2.0). UMP's consent check runs on
+  every start, and nothing is requested before it allows ads. Rewarded ads: +5 moves on
+  the fail card (once per attempt), +1 life (fail card and level start when out of lives),
+  double today's gift, and double the win coins. Interstitials appear only when leaving a
+  won level's card, from level 15, at least 180 s apart, never after a fail, never for
+  remove_ads buyers. All three limits are Remote Config keys (`interstitials_enabled`,
+  `interstitial_min_level`, `interstitial_interval_s`). No banners. Ads are capped at
+  teen (T) content for the 13+ audience. Settings shows "Privacy options" when UMP says the
+  player must be able to change consent. Debug builds pretend to be in the EEA
+  (`AdsManager.DEBUG_EEA`) so the consent form shows on the emulator.
+- **Firebase** (BoM 34.19.0: Analytics, Crashlytics, Remote Config). The Google Services and
+  Crashlytics Gradle plugins are applied only when `app/google-services.json` exists.
+  Analytics events (all from the spec): tutorial_step, level_start, level_complete,
+  level_fail, extra_moves, booster_used, life_empty, town_task_complete, quest_complete,
+  event_progress, ad_reward, ad_interstitial_shown, iap_purchase, notification_open.
+  Debug builds also print each one to Logcat (tag `Analytics`). Crashlytics collects from
+  release builds only. Remote Config fetches in the background and applies on the next
+  launch; the bundled `remote_config_defaults.json` stays the default.
+- **In-App Review** after a 3-star win, at most once every 30 days (Google adds its own
+  limits). **In-App Updates** are flexible: the update downloads in the background, then a
+  banner offers "Restart". Both only work in builds installed from Google Play.
+- **DEBUG fail-rate overlay**: debug builds show "DEV fail rate x% (fails/attempts)" under
+  the level title, from this device's stats.
+
+### You need to do these yourself (once)
+
+1. **Firebase:** create a project at console.firebase.google.com, add an Android app with
+   package `com.adityamathur.treattown`, download `google-services.json` into `app/`
+   (it's git-ignored). Optionally add `com.adityamathur.treattown.debug` too. Rebuild:
+   Analytics, Crashlytics and Remote Config switch on by themselves. To change values
+   remotely, create Remote Config parameters with the same keys as
+   `app/src/main/assets/remote_config_defaults.json`.
+2. **AdMob:** create the app and two ad units (Rewarded, Interstitial) at admob.google.com.
+   In Privacy & messaging, create a GDPR message (and a US states message if you want);
+   that's the form UMP shows. Then put the IDs in `local.properties` (never committed):
+   ```
+   admob.appId=ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY
+   admob.rewardedId=ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ
+   admob.interstitialId=ca-app-pub-XXXXXXXXXXXXXXXX/WWWWWWWWWW
+   ```
+   Debug builds always use Google's test IDs. A release build without these warns and
+   falls back to test ads, so don't publish without setting them.
+3. **Play Console products** (Monetize > Products > In-app products), with these IDs,
+   all "managed product": `coins_500`, `coins_1200`, `coins_2800`, `coins_6500`,
+   `starter_pack`, `lives_1h`, `lives_3h`, `boosters_small`, `boosters_large`,
+   `piggy_bank`, `remove_ads`. Prices are yours to choose; the app shows Google Play's
+   localised prices. Products appear only for builds uploaded to a testing track and
+   installed by a tester account.
+4. **Licence key:** Play Console > Monetize > Monetization setup > Licensing. Copy the
+   base64 key into `local.properties` as `play.licenseKey=...` to switch on signature checks.

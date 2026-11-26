@@ -23,7 +23,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true // BuildConfig.DEBUG gates the DEV fail-rate overlay
+    }
 
     testOptions {
         unitTests.all { it.useJUnitPlatform() }

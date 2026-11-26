@@ -3,6 +3,11 @@ package com.adityamathur.treattown.feature.meta.town
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adityamathur.treattown.core.data.Chapter
+import com.adityamathur.treattown.core.data.AdPlacement
+import com.adityamathur.treattown.core.data.Ads
+import com.adityamathur.treattown.core.data.Catalog
+import com.adityamathur.treattown.core.data.Purchases
+import com.adityamathur.treattown.core.data.Store
 import com.adityamathur.treattown.core.data.ActiveEvent
 import com.adityamathur.treattown.core.data.DailyGift
 import com.adityamathur.treattown.core.data.EventTheme
@@ -62,6 +67,14 @@ data class TownUiState(
     val notificationsEnabled: Boolean = true,
     val askNotifications: Boolean = false,
     val debugEvent: EventTheme? = null,
+    // Ads and the shop.
+    val adReady: Boolean = false,
+    /** Today's gift was claimed and can still be doubled by an ad. */
+    val giftDoublable: Boolean = false,
+    /** Price of breaking the piggy bank, from Google Play (null if the store is unavailable). */
+    val piggyPrice: String? = null,
+    /** The starter pack is on offer (dot on the Shop button). */
+    val starterPackOffer: Boolean = false,
 ) {
     val questsClaimable: Int get() = quests.count { it.done && !it.claimed } + if (weeklyDone >= Quests.WEEKLY_GOAL && !weeklyClaimed) 1 else 0
     val eventClaimable: Boolean get() = event != null && Events.tiers.withIndex().any { (i, t) -> eventTokens >= t.tokens && i !in eventClaimed }
@@ -71,6 +84,8 @@ data class TownUiState(
 class TownViewModel @Inject constructor(
     levels: LevelRepository,
     private val player: PlayerRepository,
+    private val ads: Ads,
+    private val store: Store,
 ) : ViewModel() {
 
     private val tick = MutableStateFlow(0L)
@@ -83,8 +98,25 @@ class TownViewModel @Inject constructor(
         flow { emit(levels.levelCount()) },
         player.progress,
         tick,
-    ) { count, p, _ -> build(p, count) }
+        ads.rewardedReady,
+        store.state,
+    ) { count, p, _, adReady, shop ->
+        build(p, count).copy(
+            adReady = adReady,
+            piggyPrice = shop.prices[Catalog.PIGGY_BANK.id],
+        )
+    }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TownUiState())
+
+    /** Rewarded ad: today's gift once more. */
+    fun doubleGift() {
+        ads.showRewarded(AdPlacement.DOUBLE_GIFT) {
+            viewModelScope.launch { player.doubleDailyGift()?.let { openedChest.value = it } }
+        }
+    }
+
+    /** The piggy bank is broken with a purchase; the coins arrive when Google Play confirms it. */
+    fun breakPiggy() = store.buy(Catalog.PIGGY_BANK.id)
 
     init {
         viewModelScope.launch {
@@ -193,6 +225,8 @@ class TownViewModel @Inject constructor(
             // Asked at a natural moment: after the player has enjoyed a few levels.
             askNotifications = !p.notificationPromptShown && p.highestUnlocked >= 6,
             debugEvent = p.debugEvent,
+            giftDoublable = DailyGift.canDouble(p, today),
+            starterPackOffer = Purchases.canBuy(p, Catalog.STARTER_PACK),
         )
     }
 }

@@ -11,6 +11,12 @@ import com.adityamathur.treattown.core.data.RemoteConfig
 import com.adityamathur.treattown.core.data.RemoteKeys
 import com.adityamathur.treattown.core.data.Economy
 import com.adityamathur.treattown.core.data.GameSettings
+import com.adityamathur.treattown.core.data.AdPlacement
+import com.adityamathur.treattown.core.data.Ads
+import com.adityamathur.treattown.core.data.Analytics
+import com.adityamathur.treattown.core.data.ReviewPrompter
+import com.adityamathur.treattown.core.data.Track
+import kotlinx.coroutines.delay
 import com.adityamathur.treattown.feature.game.feel.SoundEffects
 import com.adityamathur.treattown.feature.game.tutorial.TutorialStep
 import com.adityamathur.treattown.feature.game.tutorial.Tutorials
@@ -85,6 +91,14 @@ data class GameUiState(
     val tutorial: TutorialStep? = null,
     /** The swap the SWAP step asks for. */
     val tutorialMove: Move? = null,
+    /** A rewarded ad is loaded (and consent allows it). */
+    val adReady: Boolean = false,
+    /** "+5 moves" by ad is offered once per attempt. */
+    val adMovesUsed: Boolean = false,
+    /** Win coins were doubled by an ad. */
+    val coinsDoubled: Boolean = false,
+    /** Debug builds: this level's fail rate from local stats. */
+    val debugStats: String? = null,
 )
 
 /** The board the UI should show for [version] (on first draw or to resync). */
@@ -100,6 +114,9 @@ class GameViewModel @Inject constructor(
     private val player: PlayerRepository,
     private val remote: RemoteConfig,
     val sound: SoundEffects,
+    private val ads: Ads,
+    private val analytics: Analytics,
+    private val review: ReviewPrompter,
 ) : ViewModel() {
 
     /** Tutorial ids already shown (kept in step with the saved progress). */
@@ -134,6 +151,13 @@ class GameViewModel @Inject constructor(
 
     init {
         sound.load()
+        _ui.update {
+            it.copy(
+                adMovesUsed = savedState.get<Boolean>(KEY_AD_MOVES) == true,
+                coinsDoubled = savedState.get<Boolean>(KEY_COINS_DOUBLED) == true,
+            )
+        }
+        viewModelScope.launch { ads.rewardedReady.collect { r -> _ui.update { it.copy(adReady = r) } } }
         viewModelScope.launch { load(restart = false) }
         viewModelScope.launch {
             player.progress.collect { p ->
@@ -146,6 +170,7 @@ class GameViewModel @Inject constructor(
                         boosters = p.boosters,
                         streakToWinBack = if (p.streakAtRiskLevel == levelId) p.streakAtRisk else 0,
                         settings = p.settings,
+                        debugStats = if (BuildConfig.DEBUG && !testMode) debugStats(p.attempts[levelId] ?: 0, p.wins[levelId] ?: 0) else null,
                     )
                 }
             }
@@ -201,7 +226,52 @@ class GameViewModel @Inject constructor(
 
     /** Runs the booster; the booster is only spent if it actually did something. */
     private fun spendBoosterThen(type: BoosterType, action: GameSession.() -> TurnResult) {
-        runTurn(onValid = { if (!testMode) player.useBooster(type) }, block = action)
+        runTurn(onValid = { if (!testMode) player.useBooster(type, levelId) }, block = action)
+    }
+
+    // ------------------------------------------------------------ rewarded ads
+
+    /** Fail card: +5 moves for watching an ad, once per attempt. */
+    fun movesFromAd() {
+        val s = session ?: return
+        if (s.status != SessionStatus.FAILED || _ui.value.adMovesUsed || testMode) return
+        ads.showRewarded(AdPlacement.EXTRA_MOVES) {
+            savedState[KEY_AD_MOVES] = true
+            _ui.update { it.copy(adMovesUsed = true) }
+            continueWithExtraMoves(s, source = "ad")
+        }
+    }
+
+    /** Out of lives on the fail card: one life for an ad. */
+    fun lifeFromAd() {
+        ads.showRewarded(AdPlacement.EXTRA_LIFE) {
+            viewModelScope.launch {
+                player.addLifeFromAd()
+                _ui.update { it.copy(noLivesForRetry = false) }
+            }
+        }
+    }
+
+    /** Win card: the level's coins again for an ad. */
+    fun doubleCoinsFromAd() {
+        val coins = _ui.value.rewardCoins
+        if (coins <= 0 || _ui.value.coinsDoubled || testMode) return
+        ads.showRewarded(AdPlacement.DOUBLE_COINS) {
+            savedState[KEY_COINS_DOUBLED] = true
+            _ui.update { it.copy(coinsDoubled = true) }
+            viewModelScope.launch { player.addCoins(coins) }
+        }
+    }
+
+    /** Leaving the win card (Next or Map): the only place an interstitial may show. */
+    fun onLeaveWin() {
+        if (!testMode && session?.status == SessionStatus.WON) ads.maybeShowInterstitial(levelId)
+    }
+
+    private fun debugStats(attempts: Int, wins: Int): String {
+        val fails = (attempts - wins).coerceAtLeast(0)
+        val rate = if (attempts == 0) 0 else fails * 100 / attempts
+        return "DEV fail rate $rate% ($fails/$attempts)"
     }
 
     /** Quitting a level in progress counts as a fail (life already used, streak broken). */
@@ -299,6 +369,7 @@ class GameViewModel @Inject constructor(
             val next = pendingTutorials.removeFirst()
             if (next.id !in seenTutorials) {
                 _ui.update { it.copy(tutorial = next) }
+                Track.tutorialStep(analytics, next.number)
                 return
             }
         }
@@ -314,6 +385,7 @@ class GameViewModel @Inject constructor(
         val move = if (step == TutorialStep.SWAP) withContext(Dispatchers.Default) { s.hint() } else null
         if (step == TutorialStep.SWAP && move == null) return
         _ui.update { it.copy(tutorial = step, tutorialMove = move) }
+        Track.tutorialStep(analytics, step.number)
     }
 
     fun setPaused(paused: Boolean) {
@@ -331,11 +403,16 @@ class GameViewModel @Inject constructor(
         if (s.status != SessionStatus.FAILED) return
         viewModelScope.launch {
             if (!player.spendCoins(Economy.EXTRA_MOVES_COST)) return@launch
-            s.addMoves(Economy.EXTRA_MOVES)
-            savedState[KEY_OUTCOME_RECORDED] = false
-            persist(s)
-            publish()
+            continueWithExtraMoves(s, source = "coins")
         }
+    }
+
+    private fun continueWithExtraMoves(s: GameSession, source: String) {
+        s.addMoves(Economy.EXTRA_MOVES)
+        savedState[KEY_OUTCOME_RECORDED] = false
+        persist(s)
+        publish()
+        Track.extraMoves(analytics, source)
     }
 
     /** A new attempt costs a life (the failed one already used its life). */
@@ -349,9 +426,17 @@ class GameViewModel @Inject constructor(
             }
             retrySpecials = specials
             savedState.remove<String>(KEY_SESSION)
+            savedState.remove<Long>(KEY_STARTED_MS)
             savedState[KEY_OUTCOME_RECORDED] = false
+            savedState[KEY_AD_MOVES] = false
+            savedState[KEY_COINS_DOUBLED] = false
             pendingTutorials.clear()
-            _ui.update { it.copy(showResult = false, inputLocked = true, noLivesForRetry = false, rewardCoins = 0, tutorial = null, tutorialMove = null) }
+            _ui.update {
+                it.copy(
+                    showResult = false, inputLocked = true, noLivesForRetry = false, rewardCoins = 0,
+                    tutorial = null, tutorialMove = null, adMovesUsed = false, coinsDoubled = false,
+                )
+            }
             load(restart = true)
         }
     }
@@ -376,12 +461,23 @@ class GameViewModel @Inject constructor(
         // Once per attempt, even across process death. Editor test-plays are never recorded.
         if (testMode || savedState.get<Boolean>(KEY_OUTCOME_RECORDED) == true) return
         savedState[KEY_OUTCOME_RECORDED] = true
+        val attempt = player.current().attempts[levelId] ?: 1
         if (won) {
             val reward = player.recordWin(levelId, s.stars, s.movesLeftAtWin)
             savedState[KEY_REWARD] = reward.coins
             _ui.update { it.copy(rewardCoins = reward.coins) }
+            val durationS = (System.currentTimeMillis() - (savedState.get<Long>(KEY_STARTED_MS) ?: System.currentTimeMillis())) / 1000
+            Track.levelComplete(analytics, levelId, attempt, s.movesLeftAtWin, s.stars, durationS)
+            // In-App Review after a 3-star win, at most once per 30 days, once the win card is up.
+            if (player.claimReviewSlot(s.stars)) {
+                viewModelScope.launch {
+                    delay(REVIEW_DELAY_MS)
+                    review.maybeAsk()
+                }
+            }
         } else {
             player.recordFail(levelId)
+            Track.levelFail(analytics, levelId, attempt, s.goalsRemainingPct)
         }
     }
 
@@ -398,6 +494,7 @@ class GameViewModel @Inject constructor(
                 ?: GameSession.start(spec, seed = System.nanoTime(), startSpecials = if (restart) retrySpecials else routeSpecials)
         }
         session = s
+        if (savedState.get<Long>(KEY_STARTED_MS) == null) savedState[KEY_STARTED_MS] = System.currentTimeMillis()
         version++
         board = s.board()
         lastTreatBonus = 0
@@ -459,5 +556,9 @@ class GameViewModel @Inject constructor(
         const val KEY_SESSION = "session"
         const val KEY_OUTCOME_RECORDED = "outcomeRecorded"
         const val KEY_REWARD = "rewardCoins"
+        const val KEY_STARTED_MS = "attemptStartedMs"
+        const val KEY_AD_MOVES = "adMovesUsed"
+        const val KEY_COINS_DOUBLED = "coinsDoubled"
+        const val REVIEW_DELAY_MS = 1_500L
     }
 }

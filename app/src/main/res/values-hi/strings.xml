@@ -8,4 +8,7 @@
     <string name="notif_gift_text">आज का गिफ़्ट खत्म होने से पहले खोलें।</string>
     <string name="notif_event_title">इवेंट 3 घंटे में खत्म होगा</string>
     <string name="notif_event_text">खत्म होने से पहले अपने आखिरी इनाम ले लें!</string>
+
+    <string name="update_ready">Treat Town का नया वर्शन तैयार है</string>
+    <string name="update_restart">रीस्टार्ट करें</string>
 </resources>

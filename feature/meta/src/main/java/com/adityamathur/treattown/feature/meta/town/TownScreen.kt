@@ -68,8 +68,8 @@ import kotlinx.serialization.Serializable
 data object TownRoute
 
 /** @param debugTools debug builds only: DEV options in Settings. */
-fun NavGraphBuilder.townScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, onSettings: () -> Unit, debugTools: Boolean = false) {
-    composable<TownRoute> { TownScreen(onPlay, onMap, onSettings, debugTools) }
+fun NavGraphBuilder.townScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, onSettings: () -> Unit, onShop: () -> Unit, debugTools: Boolean = false) {
+    composable<TownRoute> { TownScreen(onPlay, onMap, onSettings, onShop, debugTools) }
 }
 
 private val Cocoa = Color(0xFF4A2E22)
@@ -77,7 +77,7 @@ private val Strawberry = Color(0xFFE85D8F)
 private val Gold = Color(0xFFFFC83D)
 
 @Composable
-fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, onSettings: () -> Unit, debugTools: Boolean = false, viewModel: TownViewModel = hiltViewModel()) {
+fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, onSettings: () -> Unit, onShop: () -> Unit, debugTools: Boolean = false, viewModel: TownViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var panel by remember { mutableStateOf(Panel.NONE) }
     BackHandler(enabled = panel != Panel.NONE) { panel = Panel.NONE }
@@ -110,6 +110,7 @@ fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, onSettings: () -> Unit,
             FeatureRow(state) { p ->
                 when (p) {
                     Panel.SETTINGS -> onSettings()
+                    Panel.SHOP -> onShop()
                     Panel.QUESTS -> {
                         viewModel.openQuests()
                         panel = p
@@ -163,7 +164,7 @@ fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, onSettings: () -> Unit,
 
         when (panel) {
             Panel.NONE -> Unit
-            Panel.GIFT -> GiftPanel(state, onClaim = viewModel::claimGift, onClose = { panel = Panel.NONE })
+            Panel.GIFT -> GiftPanel(state, onClaim = viewModel::claimGift, onDouble = viewModel::doubleGift, onClose = { panel = Panel.NONE })
             Panel.QUESTS -> QuestsPanel(state, onClaim = viewModel::claimQuest, onClaimWeekly = viewModel::claimWeekly, onClose = { panel = Panel.NONE })
             Panel.EVENT -> if (state.event != null) {
                 EventPanel(state, System.currentTimeMillis(), onClaim = viewModel::claimEventTier, onPlay = {
@@ -173,8 +174,8 @@ fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, onSettings: () -> Unit,
             } else {
                 panel = Panel.NONE
             }
-            Panel.PIGGY -> PiggyPanel(state, onClose = { panel = Panel.NONE })
-            Panel.SETTINGS -> Unit // its own screen
+            Panel.PIGGY -> PiggyPanel(state, onBreak = viewModel::breakPiggy, onClose = { panel = Panel.NONE })
+            Panel.SETTINGS, Panel.SHOP -> Unit // their own screens
         }
 
         // Ask for notifications at a natural moment (after a few levels), not on first launch.

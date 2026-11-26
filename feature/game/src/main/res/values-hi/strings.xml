@@ -112,4 +112,9 @@
     <string name="tutorial_rainbow_body">एक लाइन में 5 का मैच बनाकर इसे बनाएँ। किसी भी मिठाई से इसकी अदला-बदली करें और उस तरह की सारी मिठाइयाँ हट जाएँगी।</string>
     <string name="tutorial_boosters_title">बूस्टर</string>
     <string name="tutorial_boosters_body">अटक गए? हथौड़ा एक टाइल तोड़ता है, हैंड स्वैप कोई भी दो टाइलें बदलता है और शफ़ल बोर्ड मिलाता है। इनमें से कोई भी चाल खर्च नहीं करता।</string>
+
+    <string name="ad_extra_life">+1 लाइफ़ (विज्ञापन देखें)</string>
+    <string name="ad_extra_moves">+%1$d चालें (विज्ञापन देखें)</string>
+    <string name="ad_double_coins">सिक्के दोगुने करें (विज्ञापन देखें)</string>
+    <string name="win_coins_doubled">सिक्के दोगुने हो गए!</string>
 </resources>

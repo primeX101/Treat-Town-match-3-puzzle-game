@@ -64,14 +64,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.adityamathur.treattown.core.data.Ads
 import com.adityamathur.treattown.core.data.EventTheme
+import com.adityamathur.treattown.core.data.Store
 import com.adityamathur.treattown.core.data.GameSettings
 import com.adityamathur.treattown.core.data.PlayerRepository
 import com.adityamathur.treattown.feature.meta.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -80,16 +82,11 @@ import javax.inject.Inject
 @Serializable
 data object SettingsRoute
 
-/**
- * Links and actions the app provides. A null action hides its row (privacy options and
- * restore purchases arrive with ads and billing in M8).
- */
+/** Public links the app provides (from gradle.properties). */
 data class SettingsLinks(
     val privacyPolicyUrl: String,
     val supportEmail: String,
     val versionName: String,
-    val onPrivacyOptions: (() -> Unit)? = null,
-    val onRestorePurchases: (() -> Unit)? = null,
 )
 
 fun NavGraphBuilder.settingsScreen(onBack: () -> Unit, links: SettingsLinks, debugTools: Boolean = false) {
@@ -120,12 +117,19 @@ data class SettingsUiState(
     val settings: GameSettings = GameSettings(),
     val notifications: Boolean = true,
     val debugEvent: EventTheme? = null,
+    /** UMP says this player must be able to change their ad consent. */
+    val privacyOptions: Boolean = false,
 )
 
 @HiltViewModel
-class SettingsViewModel @Inject constructor(private val player: PlayerRepository) : ViewModel() {
-    val state: StateFlow<SettingsUiState> = player.progress
-        .map { SettingsUiState(it.settings, it.notificationsEnabled, it.debugEvent) }
+class SettingsViewModel @Inject constructor(
+    private val player: PlayerRepository,
+    private val ads: Ads,
+    private val store: Store,
+) : ViewModel() {
+    val state: StateFlow<SettingsUiState> = combine(player.progress, ads.privacyOptionsRequired) { p, privacy ->
+        SettingsUiState(p.settings, p.notificationsEnabled, p.debugEvent, privacy)
+    }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     fun update(change: (GameSettings) -> GameSettings) {
@@ -138,6 +142,10 @@ class SettingsViewModel @Inject constructor(private val player: PlayerRepository
             if (on) player.markNotificationPromptShown()
         }
     }
+
+    fun privacyOptions() = ads.showPrivacyOptions()
+
+    fun restorePurchases() = store.restore()
 
     fun setDebugEvent(theme: EventTheme?) {
         viewModelScope.launch { player.setDebugEvent(theme) }
@@ -205,8 +213,8 @@ fun SettingsScreen(onBack: () -> Unit, links: SettingsLinks, debugTools: Boolean
         }
 
         Section(stringResource(R.string.settings_section_privacy)) {
-            links.onPrivacyOptions?.let { LinkRow(stringResource(R.string.settings_privacy_options), null, it) }
-            links.onRestorePurchases?.let { LinkRow(stringResource(R.string.settings_restore_purchases), null, it) }
+            if (state.privacyOptions) LinkRow(stringResource(R.string.settings_privacy_options), null, viewModel::privacyOptions)
+            LinkRow(stringResource(R.string.settings_restore_purchases), null, viewModel::restorePurchases)
             LinkRow(stringResource(R.string.settings_privacy_policy), null) { open(context, Intent(Intent.ACTION_VIEW, Uri.parse(links.privacyPolicyUrl))) }
             val subject = stringResource(R.string.settings_support_subject, links.versionName)
             LinkRow(stringResource(R.string.settings_support), links.supportEmail) {

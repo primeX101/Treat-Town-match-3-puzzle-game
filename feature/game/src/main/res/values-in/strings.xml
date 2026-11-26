@@ -112,4 +112,9 @@
     <string name="tutorial_rainbow_body">Padankan 5 dalam satu baris untuk membuatnya. Tukar dengan kue apa saja untuk menghapus semua kue jenis itu.</string>
     <string name="tutorial_boosters_title">Penguat</string>
     <string name="tutorial_boosters_body">Buntu? Palu menghancurkan satu ubin, Tukar Bebas menukar dua ubin mana saja, dan Kocok mengacak papan. Semuanya tidak memakai langkah.</string>
+
+    <string name="ad_extra_life">+1 nyawa (tonton iklan)</string>
+    <string name="ad_extra_moves">+%1$d langkah (tonton iklan)</string>
+    <string name="ad_double_coins">Gandakan koinmu (tonton iklan)</string>
+    <string name="win_coins_doubled">Koin digandakan!</string>
 </resources>

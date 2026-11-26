@@ -112,4 +112,9 @@
     <string name="tutorial_rainbow_body">Alignez 5 douceurs pour en créer un. Échangez-le avec n’importe quelle douceur pour enlever toutes celles de ce type.</string>
     <string name="tutorial_boosters_title">Bonus</string>
     <string name="tutorial_boosters_body">Bloqué ? Le marteau écrase une case, l’échange libre échange deux cases au choix et le mélange remue le plateau. Aucun ne coûte de coup.</string>
+
+    <string name="ad_extra_life">+1 vie (regarder une pub)</string>
+    <string name="ad_extra_moves">+%1$d coups (regarder une pub)</string>
+    <string name="ad_double_coins">Doublez vos pièces (regarder une pub)</string>
+    <string name="win_coins_doubled">Pièces doublées !</string>
 </resources>

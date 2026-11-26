@@ -51,6 +51,8 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.draw.alpha
 import com.adityamathur.treattown.core.data.LevelRepository
 import com.adityamathur.treattown.core.data.LivesStatus
+import com.adityamathur.treattown.core.data.AdPlacement
+import com.adityamathur.treattown.core.data.Ads
 import com.adityamathur.treattown.core.data.PlayerRepository
 import com.adityamathur.treattown.core.match3.Difficulty
 import com.adityamathur.treattown.core.match3.GoalSpec
@@ -73,6 +75,8 @@ data class LevelStartState(
     val spec: LevelSpec? = null,
     val bestStars: Int = 0,
     val lives: LivesStatus? = null,
+    /** A rewarded ad can give a life right now. */
+    val adReady: Boolean = false,
     val coins: Int = 0,
     val starting: Boolean = false,
     val winStreak: Int = 0,
@@ -85,12 +89,14 @@ class LevelStartViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val levels: LevelRepository,
     private val player: PlayerRepository,
+    private val ads: Ads,
 ) : ViewModel() {
     private val levelId = savedState.toRoute<LevelStartRoute>().levelId
     private val _state = MutableStateFlow(LevelStartState(levelId))
     val state: StateFlow<LevelStartState> = _state.asStateFlow()
 
     init {
+        viewModelScope.launch { ads.rewardedReady.collect { r -> _state.update { it.copy(adReady = r) } } }
         viewModelScope.launch {
             val spec = runCatching { levels.level(levelId) }.getOrNull()
             _state.update { it.copy(spec = spec) }
@@ -137,6 +143,11 @@ class LevelStartViewModel @Inject constructor(
 
     fun refill() {
         viewModelScope.launch { player.refillLivesWithCoins() }
+    }
+
+    /** Watch a rewarded ad for one life. */
+    fun lifeFromAd() {
+        ads.showRewarded(AdPlacement.EXTRA_LIFE) { viewModelScope.launch { player.addLifeFromAd() } }
     }
 }
 
@@ -254,6 +265,10 @@ fun LevelStartDialog(
                     enabled = state.coins >= Economy.REFILL_LIVES_COST,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 ) { Text(stringResource(R.string.lives_refill, Economy.REFILL_LIVES_COST), textAlign = TextAlign.Center) }
+                if (state.adReady) {
+                    Spacer(Modifier.height(8.dp))
+                    AdButton(stringResource(R.string.ad_extra_life), onClick = viewModel::lifeFromAd)
+                }
             }
         }
     }

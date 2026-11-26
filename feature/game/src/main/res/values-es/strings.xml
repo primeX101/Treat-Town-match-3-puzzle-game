@@ -112,4 +112,9 @@
     <string name="tutorial_rainbow_body">Combina 5 en línea para crearlo. Cámbialo por cualquier dulce para eliminar todos los de ese tipo.</string>
     <string name="tutorial_boosters_title">Potenciadores</string>
     <string name="tutorial_boosters_body">¿Atascado? El martillo aplasta una casilla, el cambio libre intercambia dos casillas cualesquiera y mezclar revuelve el tablero. Ninguno gasta movimientos.</string>
+
+    <string name="ad_extra_life">+1 vida (ver un anuncio)</string>
+    <string name="ad_extra_moves">+%1$d movimientos (ver un anuncio)</string>
+    <string name="ad_double_coins">Duplica tus monedas (ver un anuncio)</string>
+    <string name="win_coins_doubled">¡Monedas duplicadas!</string>
 </resources>

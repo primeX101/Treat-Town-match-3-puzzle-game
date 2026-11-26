@@ -63,6 +63,15 @@ object DailyGift {
         val reward = rewards[nextIndex(p)]
         return p.grant(reward, clock).copy(giftsClaimed = p.giftsClaimed + 1, giftLastDay = today) to reward
     }
+
+    /** A rewarded ad doubles today's gift, once, on the day it was claimed. */
+    fun canDouble(p: PlayerProgress, today: Long): Boolean = p.giftsClaimed > 0 && p.giftLastDay == today && p.giftDoubledDay != today
+
+    fun double(p: PlayerProgress, today: Long, clock: GameClock): Pair<PlayerProgress, Reward>? {
+        if (!canDouble(p, today)) return null
+        val reward = rewards[(p.giftsClaimed - 1) % 7]
+        return p.grant(reward, clock).copy(giftDoubledDay = today) to reward
+    }
 }
 
 // ------------------------------------------------------------------ quests

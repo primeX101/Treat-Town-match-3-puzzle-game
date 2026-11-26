@@ -57,6 +57,15 @@ data class PlayerProgress(
     val settings: GameSettings = GameSettings(),
     /** Guided tutorial steps already shown (see `Tutorials` in feature:game). */
     val seenTutorials: Set<String> = emptySet(),
+    // Purchases (Google Play is the source of truth; these mirror it, see `Purchases`).
+    val removeAds: Boolean = false,
+    val starterPackOwned: Boolean = false,
+    /** Purchase tokens already granted, so a purchase is never granted twice. */
+    val grantedPurchases: List<String> = emptyList(),
+    /** Last In-App Review prompt (at most once per 30 days). */
+    val lastReviewAskMs: Long = 0,
+    /** Day the daily gift was doubled by a rewarded ad. */
+    val giftDoubledDay: Long = -1,
 ) {
     val totalStars: Int get() = stars.values.sum()
 }

@@ -112,4 +112,9 @@
     <string name="tutorial_rainbow_body">Bilde eine Fünferreihe, um einen zu bauen. Tausche ihn mit einer Leckerei, um alle dieser Sorte zu entfernen.</string>
     <string name="tutorial_boosters_title">Booster</string>
     <string name="tutorial_boosters_body">Festgefahren? Der Hammer zerschlägt ein Feld, der freie Tausch tauscht zwei beliebige Felder und Mischen wirbelt das Brett durch. Keiner kostet einen Zug.</string>
+
+    <string name="ad_extra_life">+1 Leben (Werbung ansehen)</string>
+    <string name="ad_extra_moves">+%1$d Züge (Werbung ansehen)</string>
+    <string name="ad_double_coins">Münzen verdoppeln (Werbung ansehen)</string>
+    <string name="win_coins_doubled">Münzen verdoppelt!</string>
 </resources>

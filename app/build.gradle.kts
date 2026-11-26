@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -8,6 +9,25 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
+
+// Firebase (Analytics, Crashlytics, Remote Config) switches on when you add
+// app/google-services.json (never committed). Without it the app runs on local defaults.
+val hasFirebaseConfig = file("google-services.json").exists()
+if (hasFirebaseConfig) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+}
+
+// Secrets and production IDs: local.properties (or ~/.gradle/gradle.properties), never git.
+val localProps = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+fun secret(key: String): String? = localProps.getProperty(key) ?: providers.gradleProperty(key).orNull
+
+// Google's public TEST ad IDs: always used in debug, and in release until real ones are set.
+val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+val testRewardedId = "ca-app-pub-3940256099942544/5224354917"
+val testInterstitialId = "ca-app-pub-3940256099942544/1033173712"
 
 android {
     namespace = "com.adityamathur.treattown"
@@ -27,14 +47,25 @@ android {
         val supportEmail = providers.gradleProperty("treattown.supportEmail").getOrElse("support@example.com")
         buildConfigField("String", "PRIVACY_POLICY_URL", "\"$privacyUrl\"")
         buildConfigField("String", "SUPPORT_EMAIL", "\"$supportEmail\"")
+        // Play Console > Monetize > Monetization setup > Licensing: verifies purchase signatures.
+        buildConfigField("String", "PLAY_LICENSE_KEY", "\"${secret("play.licenseKey") ?: ""}\"")
+        buildConfigField("boolean", "FIREBASE_CONFIGURED", hasFirebaseConfig.toString())
     }
 
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            manifestPlaceholders["admobAppId"] = testAdmobAppId
+            buildConfigField("String", "AD_REWARDED_ID", "\"$testRewardedId\"")
+            buildConfigField("String", "AD_INTERSTITIAL_ID", "\"$testInterstitialId\"")
         }
         release {
+            val appId = secret("admob.appId")
+            if (appId == null) logger.warn("admob.appId is not set: this release build uses Google TEST ads (see docs/NOTES.md).")
+            manifestPlaceholders["admobAppId"] = appId ?: testAdmobAppId
+            buildConfigField("String", "AD_REWARDED_ID", "\"${secret("admob.rewardedId") ?: testRewardedId}\"")
+            buildConfigField("String", "AD_INTERSTITIAL_ID", "\"${secret("admob.interstitialId") ?: testInterstitialId}\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -84,6 +115,18 @@ dependencies {
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.work.runtime)
+
+    // M8: Firebase, ads with consent, billing, Play review and updates.
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.config)
+    implementation(libs.play.services.ads)
+    implementation(libs.ump)
+    implementation(libs.play.billing)
+    implementation(libs.play.review)
+    implementation(libs.play.app.update)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

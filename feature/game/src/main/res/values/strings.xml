@@ -113,4 +113,10 @@
     <string name="tutorial_rainbow_body">Match 5 in a line to make one. Swap it with any treat to clear every treat of that kind.</string>
     <string name="tutorial_boosters_title">Boosters</string>
     <string name="tutorial_boosters_body">Stuck? The Hammer smashes one tile, Hand Swap swaps any two tiles and Shuffle mixes the board. None of them uses a move.</string>
+
+    <!-- M8: ads, shop, updates -->
+    <string name="ad_extra_life">+1 life (watch an ad)</string>
+    <string name="ad_extra_moves">+%1$d moves (watch an ad)</string>
+    <string name="ad_double_coins">Double your coins (watch an ad)</string>
+    <string name="win_coins_doubled">Coins doubled!</string>
 </resources>

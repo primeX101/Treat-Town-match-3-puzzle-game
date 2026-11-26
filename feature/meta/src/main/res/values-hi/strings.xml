@@ -94,7 +94,6 @@
 
     <string name="piggy_amount">%2$d में से %1$d सिक्के</string>
     <string name="piggy_how">हर जीत पर गुल्लक में सिक्के गिरते हैं। सारे सिक्के पाने के लिए इसे तोड़ें!</string>
-    <string name="piggy_break_soon">तोड़ें (दुकान जल्द आ रही है)</string>
 
     <string name="settings_notifications">सूचनाएँ</string>
     <string name="settings_notifications_hint">लाइफ़ भरी, रोज़ का गिफ़्ट, खत्म होते इवेंट। दिन में ज़्यादा से ज़्यादा एक।</string>
@@ -167,4 +166,27 @@
     <string name="story_harbor_mid_2">शायद वह मुझे भी इसकी सैर करने दें!</string>
     <string name="story_harbor_outro_1">देखो! रोशनी आइसक्रीम पियर तक पहुँच रही है!</string>
     <string name="story_harbor_outro_2">आइसक्रीम पियर? दादी का शहर तो मेरी सोच से भी बड़ा है!</string>
+
+    <string name="gift_double">आज का गिफ़्ट दोगुना करें (विज्ञापन देखें)</string>
+    <string name="feature_shop">दुकान</string>
+    <string name="piggy_break">%1$s में तोड़ें</string>
+    <string name="piggy_need_more">%1$d सिक्कों से तोड़ा जा सकता है</string>
+    <string name="shop_unavailable">दुकान अभी उपलब्ध नहीं है</string>
+    <string name="shop_unavailable_long">दुकान के लिए Google Play और इंटरनेट चाहिए। बाकी सब ऑफ़लाइन चलता है।</string>
+    <string name="shop_pending">एक खरीदारी भुगतान का इंतज़ार कर रही है। भुगतान होते ही आपको मिल जाएगी।</string>
+    <string name="shop_pending_short">बाकी</string>
+    <string name="shop_failed">खरीदारी पूरी नहीं हुई। आपसे पैसे नहीं लिए गए।</string>
+    <string name="shop_starter_title">स्टार्टर पैक</string>
+    <string name="shop_starter_desc">1000 सिक्के, 2 रॉकेट, 2 बम, 2 रेनबो स्वर्ल, 2 हथौड़े और 60 मिनट अनलिमिटेड लाइफ़। हर खिलाड़ी के लिए एक बार।</string>
+    <string name="shop_remove_ads_title">विज्ञापन हटाएँ</string>
+    <string name="shop_remove_ads_desc">लेवल के बीच अब कभी विज्ञापन नहीं। इनाम वाले वीडियो चाहें तो उपलब्ध रहेंगे।</string>
+    <string name="shop_coins_title">सिक्के</string>
+    <string name="shop_lives_title">अनलिमिटेड लाइफ़</string>
+    <string name="shop_boosters_title">बूस्टर बंडल</string>
+    <string name="shop_coin_boosters_title">सिक्कों से बूस्टर</string>
+    <string name="shop_owned">आपके पास %1$d</string>
+    <string name="shop_boosters_small">हर बूस्टर के 2</string>
+    <string name="shop_boosters_large">हर बूस्टर के 5 + 500 सिक्के</string>
+    <string name="shop_note">हर चीज़ में साफ़ लिखा है कि आपको क्या मिलेगा। खरीदारी Google Play से होती है।</string>
+    <string name="shop_thanks">धन्यवाद!</string>
 </resources>

@@ -94,7 +94,6 @@
 
     <string name="piggy_amount">%1$d dari %2$d koin</string>
     <string name="piggy_how">Setiap kemenangan memasukkan koin ke celengan. Pecahkan untuk mengambil semuanya!</string>
-    <string name="piggy_break_soon">Pecahkan (toko segera hadir)</string>
 
     <string name="settings_notifications">Notifikasi</string>
     <string name="settings_notifications_hint">Nyawa penuh, hadiah harian, event berakhir. Paling banyak sekali sehari.</string>
@@ -167,4 +166,27 @@
     <string name="story_harbor_mid_2">Mungkin dia mau meminjamkannya untuk jalan-jalan!</string>
     <string name="story_harbor_outro_1">Lihat! Cahaya suar sampai ke Dermaga Es Krim!</string>
     <string name="story_harbor_outro_2">Dermaga Es Krim? Kota Nenek lebih besar dari yang kukira!</string>
+
+    <string name="gift_double">Gandakan hadiah hari ini (tonton iklan)</string>
+    <string name="feature_shop">Toko</string>
+    <string name="piggy_break">Pecahkan seharga %1$s</string>
+    <string name="piggy_need_more">Bisa dipecahkan mulai %1$d koin</string>
+    <string name="shop_unavailable">Toko sedang tidak tersedia</string>
+    <string name="shop_unavailable_long">Toko butuh Google Play dan koneksi internet. Semua yang lain bisa dimainkan offline.</string>
+    <string name="shop_pending">Ada pembelian yang menunggu pembayaran. Kamu akan menerimanya begitu pembayaran selesai.</string>
+    <string name="shop_pending_short">Tertunda</string>
+    <string name="shop_failed">Pembelian tidak berhasil. Kamu tidak ditagih.</string>
+    <string name="shop_starter_title">Paket pemula</string>
+    <string name="shop_starter_desc">1000 koin, 2 Roket, 2 Bom, 2 Pusaran Pelangi, 2 Palu, dan 60 menit nyawa tanpa batas. Sekali per pemain.</string>
+    <string name="shop_remove_ads_title">Hapus iklan</string>
+    <string name="shop_remove_ads_desc">Tidak ada lagi iklan di antara level, selamanya. Video berhadiah tetap ada kalau kamu mau.</string>
+    <string name="shop_coins_title">Koin</string>
+    <string name="shop_lives_title">Nyawa tanpa batas</string>
+    <string name="shop_boosters_title">Paket penguat</string>
+    <string name="shop_coin_boosters_title">Penguat dengan koin</string>
+    <string name="shop_owned">Kamu punya %1$d</string>
+    <string name="shop_boosters_small">2 dari setiap penguat</string>
+    <string name="shop_boosters_large">5 dari setiap penguat + 500 koin</string>
+    <string name="shop_note">Setiap item menunjukkan persis apa yang kamu dapat. Pembelian diproses oleh Google Play.</string>
+    <string name="shop_thanks">Terima kasih!</string>
 </resources>

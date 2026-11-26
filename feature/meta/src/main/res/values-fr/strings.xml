@@ -94,7 +94,6 @@
 
     <string name="piggy_amount">%1$d pièces sur %2$d</string>
     <string name="piggy_how">Chaque victoire glisse des pièces dans la tirelire. Cassez-la pour tout garder !</string>
-    <string name="piggy_break_soon">La casser (boutique bientôt)</string>
 
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notifications_hint">Vies pleines, cadeau du jour, fin d’événement. Une par jour au maximum.</string>
@@ -167,4 +166,27 @@
     <string name="story_harbor_mid_2">Elle me le prêtera peut-être pour une balade !</string>
     <string name="story_harbor_outro_1">Regarde ! Le feu éclaire jusqu’à la Jetée Glacée !</string>
     <string name="story_harbor_outro_2">La Jetée Glacée ? La ville de Mamie est plus grande que je ne le pensais !</string>
+
+    <string name="gift_double">Doublez le cadeau du jour (regarder une pub)</string>
+    <string name="feature_shop">Boutique</string>
+    <string name="piggy_break">La casser pour %1$s</string>
+    <string name="piggy_need_more">Peut être cassée dès %1$d pièces</string>
+    <string name="shop_unavailable">Boutique indisponible pour le moment</string>
+    <string name="shop_unavailable_long">La boutique a besoin de Google Play et d’Internet. Tout le reste fonctionne hors ligne.</string>
+    <string name="shop_pending">Un achat attend le paiement. Vous le recevrez dès que le paiement sera validé.</string>
+    <string name="shop_pending_short">En attente</string>
+    <string name="shop_failed">L’achat n’a pas abouti. Vous n’avez pas été débité.</string>
+    <string name="shop_starter_title">Pack de départ</string>
+    <string name="shop_starter_desc">1000 pièces, 2 fusées, 2 bombes, 2 tourbillons arc-en-ciel, 2 marteaux et 60 min de vies illimitées. Une fois par joueur.</string>
+    <string name="shop_remove_ads_title">Supprimer les pubs</string>
+    <string name="shop_remove_ads_desc">Plus jamais de pubs entre les niveaux. Les vidéos récompensées restent disponibles si vous le souhaitez.</string>
+    <string name="shop_coins_title">Pièces</string>
+    <string name="shop_lives_title">Vies illimitées</string>
+    <string name="shop_boosters_title">Packs de bonus</string>
+    <string name="shop_coin_boosters_title">Bonus contre des pièces</string>
+    <string name="shop_owned">Vous en avez %1$d</string>
+    <string name="shop_boosters_small">2 de chaque bonus</string>
+    <string name="shop_boosters_large">5 de chaque bonus + 500 pièces</string>
+    <string name="shop_note">Chaque article indique exactement ce que vous obtenez. Les achats sont traités par Google Play.</string>
+    <string name="shop_thanks">Merci !</string>
 </resources>

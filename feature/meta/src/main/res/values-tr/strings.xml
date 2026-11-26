@@ -94,7 +94,6 @@
 
     <string name="piggy_amount">%2$d altından %1$d</string>
     <string name="piggy_how">Her galibiyet kumbaraya altın atar. Hepsini almak için kır!</string>
-    <string name="piggy_break_soon">Kır (mağaza yakında)</string>
 
     <string name="settings_notifications">Bildirimler</string>
     <string name="settings_notifications_hint">Canlar dolu, günlük hediye, biten etkinlikler. Günde en fazla bir tane.</string>
@@ -167,4 +166,27 @@
     <string name="story_harbor_mid_2">Belki bir gezinti için bana da ödünç verir!</string>
     <string name="story_harbor_outro_1">Bak! Fener ışığı Dondurma İskelesi’ne kadar ulaşıyor!</string>
     <string name="story_harbor_outro_2">Dondurma İskelesi mi? Büyükannemin kasabası sandığımdan da büyükmüş!</string>
+
+    <string name="gift_double">Bugünün hediyesini ikiye katla (reklam izle)</string>
+    <string name="feature_shop">Mağaza</string>
+    <string name="piggy_break">%1$s karşılığında kır</string>
+    <string name="piggy_need_more">%1$d altından itibaren kırılabilir</string>
+    <string name="shop_unavailable">Mağaza şu an kullanılamıyor</string>
+    <string name="shop_unavailable_long">Mağaza için Google Play ve internet gerekir. Geri kalan her şey çevrimdışı çalışır.</string>
+    <string name="shop_pending">Bir satın alma ödeme bekliyor. Ödeme tamamlanır tamamlanmaz alacaksın.</string>
+    <string name="shop_pending_short">Bekliyor</string>
+    <string name="shop_failed">Satın alma tamamlanmadı. Ücret alınmadı.</string>
+    <string name="shop_starter_title">Başlangıç paketi</string>
+    <string name="shop_starter_desc">1000 altın, 2 Roket, 2 Bomba, 2 Gökkuşağı Girdabı, 2 Çekiç ve 60 dk sınırsız can. Oyuncu başına bir kez.</string>
+    <string name="shop_remove_ads_title">Reklamları kaldır</string>
+    <string name="shop_remove_ads_desc">Bölümler arasında artık hiç reklam yok. Ödüllü videolar istersen yine kullanılabilir.</string>
+    <string name="shop_coins_title">Altın</string>
+    <string name="shop_lives_title">Sınırsız can</string>
+    <string name="shop_boosters_title">Güçlendirici paketleri</string>
+    <string name="shop_coin_boosters_title">Altınla güçlendirici</string>
+    <string name="shop_owned">Sende %1$d var</string>
+    <string name="shop_boosters_small">Her güçlendiriciden 2</string>
+    <string name="shop_boosters_large">Her güçlendiriciden 5 + 500 altın</string>
+    <string name="shop_note">Her ürün tam olarak ne alacağını gösterir. Satın alımlar Google Play üzerinden yapılır.</string>
+    <string name="shop_thanks">Teşekkürler!</string>
 </resources>

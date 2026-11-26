@@ -112,4 +112,9 @@
     <string name="tutorial_rainbow_body">Combine 5 em linha para criar um. Troque-o com qualquer doce para eliminar todos daquele tipo.</string>
     <string name="tutorial_boosters_title">Reforços</string>
     <string name="tutorial_boosters_body">Travou? O martelo esmaga uma casa, a troca livre troca quaisquer duas casas e embaralhar mistura o tabuleiro. Nenhum gasta jogadas.</string>
+
+    <string name="ad_extra_life">+1 vida (assistir a um anúncio)</string>
+    <string name="ad_extra_moves">+%1$d jogadas (assistir a um anúncio)</string>
+    <string name="ad_double_coins">Dobre suas moedas (assistir a um anúncio)</string>
+    <string name="win_coins_doubled">Moedas dobradas!</string>
 </resources>
