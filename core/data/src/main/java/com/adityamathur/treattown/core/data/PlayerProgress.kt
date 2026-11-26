@@ -33,6 +33,27 @@ data class PlayerProgress(
     val streakAtRisk: Int = 0,
     val streakAtRiskLevel: Int = 0,
     val boosters: Map<BoosterType, Int> = Economy.STARTING_BOOSTERS,
+    // Daily gift calendar.
+    val giftsClaimed: Int = 0,
+    val giftLastDay: Long = -1,
+    // Daily quests and the weekly chest.
+    val questDay: Long = -1,
+    val quests: List<QuestState> = emptyList(),
+    val questWeek: Long = -1,
+    val weeklyDone: Int = 0,
+    val weeklyClaimed: Boolean = false,
+    // Piggy bank (broken by an in-app purchase in M8).
+    val piggyCoins: Int = 0,
+    // Live event progress for one event instance.
+    val eventInstance: String = "",
+    val eventTokens: Int = 0,
+    val eventClaimed: Set<Int> = emptySet(),
+    // Notifications.
+    val notificationsEnabled: Boolean = true,
+    val notificationPromptShown: Boolean = false,
+    val lastNotificationDay: Long = -1,
+    /** DEV menu only: force a live event to test it. */
+    val debugEvent: EventTheme? = null,
 ) {
     val totalStars: Int get() = stars.values.sum()
 }

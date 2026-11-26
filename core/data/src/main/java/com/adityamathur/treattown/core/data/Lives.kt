@@ -12,6 +12,11 @@ interface GameClock {
 
     /** Changes on every reboot (Settings.Global.BOOT_COUNT). */
     fun bootCount(): Int
+
+    /** Offset of local time from UTC right now (daily gift and quest days are local). */
+    fun tzOffsetMs(): Long = java.util.TimeZone.getDefault().getOffset(wallMs()).toLong()
+
+    fun today(): Long = Calendar.epochDay(wallMs(), tzOffsetMs())
 }
 
 /**

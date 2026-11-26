@@ -4,7 +4,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.adityamathur.treattown.core.data.Assistance
 import com.adityamathur.treattown.core.data.BoosterType
+import com.adityamathur.treattown.core.data.QuestStats
+import com.adityamathur.treattown.core.data.RemoteConfig
+import com.adityamathur.treattown.core.data.RemoteKeys
 import com.adityamathur.treattown.core.data.Economy
 import com.adityamathur.treattown.core.match3.SpecialType
 import com.adityamathur.treattown.core.data.LevelRepository
@@ -85,6 +89,7 @@ class GameViewModel @Inject constructor(
     private val savedState: SavedStateHandle,
     private val levels: LevelRepository,
     private val player: PlayerRepository,
+    private val remote: RemoteConfig,
 ) : ViewModel() {
 
     private val route = savedState.toRoute<GameRoute>()
@@ -203,6 +208,7 @@ class GameViewModel @Inject constructor(
             version++
             board = newBoard
             if (result.valid) {
+                if (!testMode) result.move?.let { player.recordQuestStats(questStats(it)) }
                 lastTreatBonus = result.treatBonusMoves
                 when (result.status) {
                     SessionStatus.WON -> recordOutcome(won = true, s)
@@ -288,6 +294,16 @@ class GameViewModel @Inject constructor(
         }
     }
 
+    /** What a move did, for the daily quests. */
+    private fun questStats(move: com.adityamathur.treattown.core.match3.MoveResult) = QuestStats(
+        rocketsUsed = (move.specialsActivated[SpecialType.ROCKET_H] ?: 0) + (move.specialsActivated[SpecialType.ROCKET_V] ?: 0),
+        bombsUsed = move.specialsActivated[SpecialType.BOMB] ?: 0,
+        rainbowsMade = move.specialsCreated[SpecialType.RAINBOW] ?: 0,
+        dessertsCleared = move.clearedByColor.values.sum(),
+        obstaclesBroken = move.events.count { it is BoardEvent.ObstacleHit },
+        combos = if (move.events.any { it is BoardEvent.SpecialActivated && it.comboWith != null && it.tileId != null }) 1 else 0,
+    )
+
     private suspend fun recordOutcome(won: Boolean, s: GameSession) {
         // Once per attempt, even across process death. Editor test-plays are never recorded.
         if (testMode || savedState.get<Boolean>(KEY_OUTCOME_RECORDED) == true) return
@@ -303,7 +319,7 @@ class GameViewModel @Inject constructor(
 
     private suspend fun load(restart: Boolean) {
         val spec = try {
-            route.testLevelJson?.let { LevelSpec.parse(it) } ?: levels.level(levelId)
+            route.testLevelJson?.let { LevelSpec.parse(it) } ?: assisted(levels.level(levelId))
         } catch (e: Exception) {
             _ui.update { it.copy(loading = false, loadError = true) }
             return
@@ -336,6 +352,15 @@ class GameViewModel @Inject constructor(
         _resets.value++
         publish()
     }
+
+    /** After repeated fails, spawns lean a little towards the goal colours (Remote Config). */
+    private suspend fun assisted(spec: LevelSpec): LevelSpec = Assistance.apply(
+        spec,
+        consecutiveFails = player.current().consecutiveFails[levelId] ?: 0,
+        enabled = remote.bool(RemoteKeys.ASSISTANCE_ENABLED, true),
+        threshold = remote.long(RemoteKeys.ASSISTANCE_FAIL_THRESHOLD, 3).toInt(),
+        weight = remote.long(RemoteKeys.ASSISTANCE_WEIGHT, 2).toInt(),
+    )
 
     private fun publish() {
         val s = session ?: return

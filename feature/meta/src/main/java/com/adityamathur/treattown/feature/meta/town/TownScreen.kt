@@ -52,7 +52,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.adityamathur.treattown.core.data.BoosterType
-import com.adityamathur.treattown.core.data.ChapterReward
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.mutableStateOf
+import com.adityamathur.treattown.core.data.Reward
 import com.adityamathur.treattown.feature.meta.R
 import com.adityamathur.treattown.feature.meta.map.TopBar
 import kotlinx.serialization.Serializable
@@ -61,8 +67,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object TownRoute
 
-fun NavGraphBuilder.townScreen(onPlay: (Int) -> Unit, onMap: () -> Unit) {
-    composable<TownRoute> { TownScreen(onPlay, onMap) }
+/** @param debugTools debug builds only: DEV options in Settings. */
+fun NavGraphBuilder.townScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, debugTools: Boolean = false) {
+    composable<TownRoute> { TownScreen(onPlay, onMap, debugTools) }
 }
 
 private val Cocoa = Color(0xFF4A2E22)
@@ -70,8 +77,13 @@ private val Strawberry = Color(0xFFE85D8F)
 private val Gold = Color(0xFFFFC83D)
 
 @Composable
-fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, viewModel: TownViewModel = hiltViewModel()) {
+fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, debugTools: Boolean = false, viewModel: TownViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var panel by remember { mutableStateOf(Panel.NONE) }
+    BackHandler(enabled = panel != Panel.NONE) { panel = Panel.NONE }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        viewModel.notificationPromptDone(granted)
+    }
     val justRestored by viewModel.justRestored.collectAsStateWithLifecycle()
     val chest by viewModel.openedChest.collectAsStateWithLifecycle()
     val pop = remember { Animatable(1f) }
@@ -95,6 +107,10 @@ fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, viewModel: TownViewMode
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             TopBar(lives = state.lives, coins = state.coins, stars = state.stars)
+            FeatureRow(state) { p ->
+                if (p == Panel.QUESTS) viewModel.openQuests()
+                panel = p
+            }
             val chapterName = stringResource(TownContent.chapterName(state.chapter))
             Text(chapterName, color = Cocoa, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp)
             Text(stringResource(R.string.town_progress, state.chapterDone, state.chapterTasks), color = Cocoa.copy(alpha = 0.75f))
@@ -136,7 +152,37 @@ fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, viewModel: TownViewMode
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.padding(16.dp).fillMaxWidth().height(52.dp),
             ) { Text(stringResource(R.string.town_map), color = Cocoa) }
-            // Daily gift, events, piggy bank, shop and settings join this screen in M6-M8.
+            // The shop joins this screen in M8.
+        }
+
+        when (panel) {
+            Panel.NONE -> Unit
+            Panel.GIFT -> GiftPanel(state, onClaim = viewModel::claimGift, onClose = { panel = Panel.NONE })
+            Panel.QUESTS -> QuestsPanel(state, onClaim = viewModel::claimQuest, onClaimWeekly = viewModel::claimWeekly, onClose = { panel = Panel.NONE })
+            Panel.EVENT -> if (state.event != null) {
+                EventPanel(state, System.currentTimeMillis(), onClaim = viewModel::claimEventTier, onPlay = {
+                    panel = Panel.NONE
+                    onPlay(state.currentLevel)
+                }, onClose = { panel = Panel.NONE })
+            } else {
+                panel = Panel.NONE
+            }
+            Panel.PIGGY -> PiggyPanel(state, onClose = { panel = Panel.NONE })
+            Panel.SETTINGS -> SettingsPanel(state, debugTools, viewModel::setNotifications, viewModel::setDebugEvent, onClose = { panel = Panel.NONE })
+        }
+
+        // Ask for notifications at a natural moment (after a few levels), not on first launch.
+        if (state.askNotifications && state.story == null && panel == Panel.NONE && chest == null) {
+            NotificationPrompt(
+                onAllow = {
+                    if (Build.VERSION.SDK_INT >= 33) {
+                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        viewModel.notificationPromptDone(true)
+                    }
+                },
+                onLater = { viewModel.notificationPromptDone(false) },
+            )
         }
 
         state.story?.let { beat -> StoryDialog(beat, onDone = { viewModel.storySeen(beat.id) }) }
@@ -225,16 +271,16 @@ private fun StoryDialog(beat: StoryBeat, onDone: () -> Unit) {
 }
 
 @Composable
-private fun ChestDialog(reward: ChapterReward, onDone: () -> Unit) {
+private fun ChestDialog(reward: Reward, onDone: () -> Unit) {
     Box(
         Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
         contentAlignment = Alignment.Center,
     ) {
         Surface(shape = RoundedCornerShape(28.dp), color = Color(0xFFFFFBF6), modifier = Modifier.padding(24.dp).widthIn(max = 400.dp)) {
             Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(stringResource(R.string.town_chest_title), color = Cocoa, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
+                Text(stringResource(R.string.reward_title), color = Cocoa, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
                 Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.town_chest_coins, reward.coins), color = Color(0xFFB8860B), fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                if (reward.coins > 0) Text(stringResource(R.string.town_chest_coins, reward.coins), color = Color(0xFFB8860B), fontWeight = FontWeight.Bold, fontSize = 20.sp)
                 reward.boosters.forEach { (type, n) ->
                     Text(stringResource(R.string.town_chest_booster, n, boosterLabel(type)), color = Cocoa, fontSize = 17.sp)
                 }

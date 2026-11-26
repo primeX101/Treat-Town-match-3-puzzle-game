@@ -3,7 +3,13 @@ package com.adityamathur.treattown.feature.meta.town
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adityamathur.treattown.core.data.Chapter
-import com.adityamathur.treattown.core.data.ChapterReward
+import com.adityamathur.treattown.core.data.ActiveEvent
+import com.adityamathur.treattown.core.data.DailyGift
+import com.adityamathur.treattown.core.data.EventTheme
+import com.adityamathur.treattown.core.data.Events
+import com.adityamathur.treattown.core.data.QuestState
+import com.adityamathur.treattown.core.data.Quests
+import com.adityamathur.treattown.core.data.Reward
 import com.adityamathur.treattown.core.data.LevelRepository
 import com.adityamathur.treattown.core.data.LivesStatus
 import com.adityamathur.treattown.core.data.PlayerProgress
@@ -39,7 +45,27 @@ data class TownUiState(
     val chestReady: Boolean = false,
     /** Everything currently in the game is restored. */
     val allRestored: Boolean = false,
-)
+    // Daily gift.
+    val giftClaimable: Boolean = false,
+    val giftIndex: Int = 0,
+    // Quests.
+    val quests: List<QuestState> = emptyList(),
+    val weeklyDone: Int = 0,
+    val weeklyClaimed: Boolean = false,
+    // Piggy bank.
+    val piggyCoins: Int = 0,
+    // Live event.
+    val event: ActiveEvent? = null,
+    val eventTokens: Int = 0,
+    val eventClaimed: Set<Int> = emptySet(),
+    // Settings and the notification prompt.
+    val notificationsEnabled: Boolean = true,
+    val askNotifications: Boolean = false,
+    val debugEvent: EventTheme? = null,
+) {
+    val questsClaimable: Int get() = quests.count { it.done && !it.claimed } + if (weeklyDone >= Quests.WEEKLY_GOAL && !weeklyClaimed) 1 else 0
+    val eventClaimable: Boolean get() = event != null && Events.tiers.withIndex().any { (i, t) -> eventTokens >= t.tokens && i !in eventClaimed }
+}
 
 @HiltViewModel
 class TownViewModel @Inject constructor(
@@ -51,7 +77,7 @@ class TownViewModel @Inject constructor(
 
     /** Task just restored (animates in) and the chest just opened (dialog). */
     val justRestored = MutableStateFlow<String?>(null)
-    val openedChest = MutableStateFlow<ChapterReward?>(null)
+    val openedChest = MutableStateFlow<Reward?>(null)
 
     val state: StateFlow<TownUiState> = combine(
         flow { emit(levels.levelCount()) },
@@ -81,8 +107,43 @@ class TownViewModel @Inject constructor(
 
     fun openChest() {
         viewModelScope.launch {
-            openedChest.value = player.claimChapter(state.value.chapter)
+            openedChest.value = player.claimChapter(state.value.chapter)?.let { Reward(it.coins, it.boosters, it.unlimitedLivesMinutes) }
         }
+    }
+
+    fun claimGift() {
+        viewModelScope.launch { player.claimDailyGift()?.let { openedChest.value = it } }
+    }
+
+    fun openQuests() {
+        viewModelScope.launch { player.refreshQuests() }
+    }
+
+    fun claimQuest(index: Int) {
+        viewModelScope.launch { player.claimQuest(index) }
+    }
+
+    fun claimWeekly() {
+        viewModelScope.launch { player.claimWeeklyChest()?.let { openedChest.value = it } }
+    }
+
+    fun claimEventTier(index: Int) {
+        viewModelScope.launch { player.claimEventTier(index)?.let { openedChest.value = it } }
+    }
+
+    fun setNotifications(enabled: Boolean) {
+        viewModelScope.launch { player.setNotificationsEnabled(enabled) }
+    }
+
+    fun notificationPromptDone(enabled: Boolean) {
+        viewModelScope.launch {
+            player.markNotificationPromptShown()
+            player.setNotificationsEnabled(enabled)
+        }
+    }
+
+    fun setDebugEvent(theme: EventTheme?) {
+        viewModelScope.launch { player.setDebugEvent(theme) }
     }
 
     fun dismissChest() = openedChest.update { null }
@@ -101,6 +162,10 @@ class TownViewModel @Inject constructor(
             else -> null
         }
         val next = TownCatalog.nextTask(p.completedTasks)?.takeIf { it.chapter == chapter }
+        val today = player.today()
+        val quests = Quests.rollover(p, today)
+        val event = player.activeEvent(p)
+        val synced = Events.sync(p, event)
         return TownUiState(
             loading = false,
             chapter = chapter,
@@ -115,6 +180,19 @@ class TownViewModel @Inject constructor(
             story = story,
             chestReady = complete && !claimed,
             allRestored = complete && claimed && TownCatalog.nextTask(p.completedTasks) == null,
+            giftClaimable = DailyGift.canClaim(p, today),
+            giftIndex = DailyGift.nextIndex(p),
+            quests = quests.quests,
+            weeklyDone = quests.weeklyDone,
+            weeklyClaimed = quests.weeklyClaimed,
+            piggyCoins = p.piggyCoins,
+            event = event,
+            eventTokens = synced.eventTokens,
+            eventClaimed = synced.eventClaimed,
+            notificationsEnabled = p.notificationsEnabled,
+            // Asked at a natural moment: after the player has enjoyed a few levels.
+            askNotifications = !p.notificationPromptShown && p.highestUnlocked >= 6,
+            debugEvent = p.debugEvent,
         )
     }
 }

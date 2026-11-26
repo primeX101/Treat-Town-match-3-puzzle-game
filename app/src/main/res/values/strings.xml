@@ -2,4 +2,12 @@
 <resources>
     <!-- Launcher label. The store title "Treat Town: Match 3 Puzzle" lives in docs/PLAY_STORE_CHECKLIST.md. -->
     <string name="app_name">Treat Town</string>
+    <string name="notif_channel">Reminders</string>
+    <string name="notif_channel_description">Lives full, daily gift and event reminders (at most one a day)</string>
+    <string name="notif_lives_title">Your lives are full!</string>
+    <string name="notif_lives_text">Treat Town misses you. Come and play a level.</string>
+    <string name="notif_gift_title">A daily gift is waiting</string>
+    <string name="notif_gift_text">Open today\'s gift before it\'s gone.</string>
+    <string name="notif_event_title">The event ends in 3 hours</string>
+    <string name="notif_event_text">Collect your last rewards before it\'s over!</string>
 </resources>

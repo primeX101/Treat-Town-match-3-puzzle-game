@@ -1,0 +1,16 @@
+{
+  "assistance_enabled": true,
+  "assistance_fail_threshold": 3,
+  "assistance_weight": 2,
+  "events_json": [
+    { "id": "christmas_2026", "theme": "CHRISTMAS", "startMs": 1797206400000, "endMs": 1798761600000, "featuredLevels": [25, 50, 75] },
+    { "id": "lunar_new_year_2027", "theme": "LUNAR_NEW_YEAR", "startMs": 1801267200000, "endMs": 1802217600000, "featuredLevels": [30, 60, 90] },
+    { "id": "valentines_2027", "theme": "VALENTINES", "startMs": 1802217600000, "endMs": 1802822400000, "featuredLevels": [14, 44, 74] },
+    { "id": "easter_2027", "theme": "EASTER", "startMs": 1805500800000, "endMs": 1806710400000, "featuredLevels": [33, 63, 93] },
+    { "id": "summer_fair_2027", "theme": "SUMMER_FAIR", "startMs": 1814400000000, "endMs": 1816214400000, "featuredLevels": [21, 51, 81] },
+    { "id": "halloween_2027", "theme": "HALLOWEEN", "startMs": 1823558400000, "endMs": 1824508800000, "featuredLevels": [13, 31, 66] },
+    { "id": "diwali_2027", "theme": "DIWALI", "startMs": 1824508800000, "endMs": 1825459200000, "featuredLevels": [27, 57, 87] },
+    { "id": "christmas_2027", "theme": "CHRISTMAS", "startMs": 1828742400000, "endMs": 1830297600000, "featuredLevels": [25, 50, 75] },
+    { "id": "weekend_rush", "theme": "WEEKEND_RUSH", "recurring": "WEEKEND" }
+  ]
+}

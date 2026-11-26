@@ -37,6 +37,7 @@ data class WinReward(val coins: Int, val firstWin: Boolean, val newStars: Int)
 class PlayerRepository @Inject constructor(
     private val store: DataStore<PlayerProgress>,
     private val clock: GameClock,
+    private val events: EventProvider,
 ) {
     val progress: Flow<PlayerProgress> = store.data
 
@@ -62,6 +63,7 @@ class PlayerRepository @Inject constructor(
                 next = ProgressRules.useBooster(next, b) ?: return@updateData p
             }
             specials = ProgressRules.streakSpecials(next.winStreak) + preBoosters.mapNotNull { it.special }
+            next = Quests.record(next, QuestStats(levelsPlayed = 1, boostersUsed = preBoosters.count { it.preLevel }), clock.today())
             next.copy(lives = lives, attempts = next.attempts + (levelId to (next.attempts[levelId] ?: 0) + 1))
         }
         return specials
@@ -70,7 +72,9 @@ class PlayerRepository @Inject constructor(
     /** Uses one booster; false if none is left. */
     suspend fun useBooster(type: BoosterType): Boolean {
         var ok = false
-        store.updateData { p -> ProgressRules.useBooster(p, type)?.also { ok = true } ?: p }
+        store.updateData { p ->
+            ProgressRules.useBooster(p, type)?.let { Quests.record(it, QuestStats(boostersUsed = 1), clock.today()) }?.also { ok = true } ?: p
+        }
         return ok
     }
 
@@ -90,6 +94,71 @@ class PlayerRepository @Inject constructor(
         return reward
     }
 
+    // ------------------------------------------------------------ daily gift, quests, events
+
+    fun today(): Long = clock.today()
+
+    fun activeEvent(p: PlayerProgress): ActiveEvent? = events.active(p)
+
+    suspend fun claimDailyGift(): Reward? {
+        var reward: Reward? = null
+        store.updateData { p -> DailyGift.claim(p, clock.today(), clock)?.also { reward = it.second }?.first ?: p }
+        return reward
+    }
+
+    /** Adds what happened in a turn (specials used, desserts cleared, …) to the daily quests. */
+    suspend fun recordQuestStats(stats: QuestStats) {
+        if (stats == QuestStats()) return
+        store.updateData { p -> Quests.record(p, stats, clock.today()) }
+    }
+
+    /** Makes sure today's quests exist (called when the quests panel opens). */
+    suspend fun refreshQuests() {
+        store.updateData { p -> Quests.rollover(p, clock.today()).let { if (it == p) p else it } }
+    }
+
+    suspend fun claimQuest(index: Int): Boolean {
+        var ok = false
+        store.updateData { p -> Quests.claim(p, index, clock.today())?.also { ok = true } ?: p }
+        return ok
+    }
+
+    suspend fun claimWeeklyChest(): Reward? {
+        var reward: Reward? = null
+        store.updateData { p -> Quests.claimWeekly(p, clock.today(), clock)?.also { reward = Quests.weeklyChest } ?: p }
+        return reward
+    }
+
+    suspend fun claimEventTier(index: Int): Reward? {
+        var reward: Reward? = null
+        store.updateData { p ->
+            Events.claimTier(p, events.active(p), index, clock)?.also { reward = Events.tiers[index].reward } ?: p
+        }
+        return reward
+    }
+
+    suspend fun setNotificationsEnabled(enabled: Boolean) {
+        store.updateData { p -> p.copy(notificationsEnabled = enabled) }
+    }
+
+    suspend fun markNotificationPromptShown() {
+        store.updateData { p -> p.copy(notificationPromptShown = true) }
+    }
+
+    suspend fun markNotified() {
+        store.updateData { p -> p.copy(lastNotificationDay = clock.today()) }
+    }
+
+    /** DEV menu: force a live event on (or off with null). */
+    suspend fun setDebugEvent(theme: EventTheme?) {
+        store.updateData { p -> p.copy(debugEvent = theme) }
+    }
+
+    fun nextReminder(p: PlayerProgress): Reminder? =
+        Reminders.next(p, clock.wallMs(), clock.tzOffsetMs(), livesStatus(p), events.active(p))
+
+    fun mayNotifyNow(p: PlayerProgress): Boolean = Reminders.mayPost(p, clock.wallMs(), clock.tzOffsetMs())
+
     suspend fun markStorySeen(id: String) {
         store.updateData { p -> p.copy(seenStory = p.seenStory + id) }
     }
@@ -100,7 +169,12 @@ class PlayerRepository @Inject constructor(
             val coins = Economy.winCoins(stars, treatBonusMoves)
             val best = p.stars[levelId] ?: 0
             reward = WinReward(coins, firstWin = (p.wins[levelId] ?: 0) == 0, newStars = (stars - best).coerceAtLeast(0))
-            ProgressRules.onWin(p, levelId).copy(
+            val extras = Quests.record(
+                Events.onWin(Piggy.onWin(ProgressRules.onWin(p, levelId), stars), events.active(p), levelId, stars),
+                QuestStats(levelsWon = 1, threeStarWins = if (stars >= 3) 1 else 0),
+                clock.today(),
+            )
+            extras.copy(
                 coins = p.coins + coins,
                 stars = p.stars + (levelId to maxOf(best, stars)),
                 highestUnlocked = maxOf(p.highestUnlocked, levelId + 1),

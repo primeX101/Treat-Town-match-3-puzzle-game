@@ -42,6 +42,70 @@
     <string name="booster_name_hand_swap">Hand Swap</string>
     <string name="booster_name_shuffle">Shuffle</string>
 
+    <!-- Home shortcuts and panels -->
+    <string name="feature_daily_gift">Daily gift</string>
+    <string name="feature_quests">Quests</string>
+    <string name="feature_piggy">Piggy bank</string>
+    <string name="feature_settings">Settings</string>
+    <string name="panel_close">Close</string>
+    <string name="reward_title">Your reward</string>
+    <string name="reward_lives_short">%1$d min unlimited lives</string>
+
+    <string name="gift_subtitle">Come back every day for a treat. Day 7 is the big one!</string>
+    <string name="gift_day">Day %1$d</string>
+    <string name="gift_claim">Collect today\'s gift</string>
+    <string name="gift_come_back">Come back tomorrow</string>
+
+    <string name="quests_daily">Today\'s quests</string>
+    <string name="quests_weekly">Weekly chest: %1$d of %2$d quests</string>
+    <string name="quests_weekly_open">Open the weekly chest</string>
+    <string name="quests_weekly_done">Weekly chest collected</string>
+    <string name="quests_coins">+%1$d coins</string>
+    <string name="quest_win_levels">Win %1$d levels</string>
+    <string name="quest_play_levels">Play %1$d levels</string>
+    <string name="quest_use_rockets">Set off %1$d rockets</string>
+    <string name="quest_use_bombs">Set off %1$d bombs</string>
+    <string name="quest_make_rainbows">Make %1$d Rainbow Swirls</string>
+    <string name="quest_clear_desserts">Clear %1$d desserts</string>
+    <string name="quest_break_obstacles">Break %1$d obstacle layers</string>
+    <string name="quest_use_boosters">Use %1$d boosters</string>
+    <string name="quest_three_stars">Win %1$d levels with 3 stars</string>
+    <string name="quest_make_combos">Swap two specials together %1$d times</string>
+
+    <string name="event_halloween">Halloween</string>
+    <string name="event_christmas">Christmas</string>
+    <string name="event_valentines">Valentine\'s Day</string>
+    <string name="event_easter">Easter</string>
+    <string name="event_summer_fair">Summer Fair</string>
+    <string name="event_diwali">Diwali</string>
+    <string name="event_lunar_new_year">Lunar New Year</string>
+    <string name="event_weekend_rush">Weekend Rush</string>
+    <string name="token_pumpkins">pumpkins</string>
+    <string name="token_gingerbread">gingerbread</string>
+    <string name="token_hearts">hearts</string>
+    <string name="token_eggs">eggs</string>
+    <string name="token_tickets">tickets</string>
+    <string name="token_lamps">lamps</string>
+    <string name="token_lanterns">lanterns</string>
+    <string name="token_bolts">bolts</string>
+    <string name="event_ends_in">Ends in %1$s</string>
+    <string name="event_how">Win levels to collect %1$s. More stars, more %1$s!</string>
+    <string name="event_tokens">%1$d %2$s</string>
+    <string name="event_featured">Double rewards on levels %1$s</string>
+    <string name="event_play">Play</string>
+
+    <string name="piggy_amount">%1$d of %2$d coins</string>
+    <string name="piggy_how">Every win drops coins into the piggy bank. Break it to keep them all!</string>
+    <string name="piggy_break_soon">Break it open (shop coming soon)</string>
+
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_hint">Lives full, daily gift, events ending. At most one a day.</string>
+
+    <string name="notif_prompt_title">Stay in the loop?</string>
+    <string name="notif_prompt_body">We can let you know when your lives are full or a gift is waiting. Never more than once a day.</string>
+    <string name="notif_prompt_yes">Yes, remind me</string>
+    <string name="notif_prompt_no">Not now</string>
+
     <!-- Story cast -->
     <string name="speaker_lily">Lily</string>
     <string name="speaker_grandma">Grandma\'s letter</string>

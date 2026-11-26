@@ -25,6 +25,7 @@ fun TreatTownNavHost() {
         townScreen(
             onPlay = { level -> nav.navigate(LevelStartRoute(level)) },
             onMap = { nav.navigate(MapRoute) },
+            debugTools = DebugTools.ENABLED,
         )
         mapScreen(
             onLevelSelected = { level -> nav.navigate(LevelStartRoute(level)) },

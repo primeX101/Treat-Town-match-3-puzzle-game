@@ -225,3 +225,38 @@ To be listed here in M8.
 - **Quitting** a level after making a move counts as a fail (streak on hold, fail counter).
 - Debug tip: the progress file now also takes `townStars`, `completedTasks`,
   `seenStory`, `winStreak` and `boosters` (see `PlayerProgress`).
+
+## Daily gifts, quests, piggy bank, events and reminders (M6)
+
+All rules live in `core:data/Meta.kt` and are unit tested (`MetaTest`). Days follow the
+device's local calendar (`Calendar.epochDay`); weeks start on Monday.
+
+- **Daily gift:** a 7-day ladder, one claim per local day. Missing a day does not reset
+  it; it just waits. Day 7 is the big chest (300 coins, a Rainbow Swirl, 60 min of
+  unlimited lives), then the ladder starts again.
+- **Quests:** 3 daily quests are picked from 10 types, seeded by day and scaled a little
+  by player level (so everyone gets the same set on the same day and level). Each pays
+  50 coins. Progress comes from game events (levels played or won, 3-star wins, boosters
+  used, specials made or set off, desserts cleared, blockers hit, combos). Test-mode play
+  from the editor doesn't count. 15 quests done in a week opens the weekly chest.
+- **Piggy bank:** every win drops 10 + 5 x stars coins in, up to 2,500. You can only
+  break it with a purchase, which arrives in M8 (the button says "shop coming soon").
+- **Live events:** configured by the Remote Config key `events_json` (bundled defaults in
+  `app/src/main/assets/remote_config_defaults.json`; M8 swaps in Firebase Remote Config
+  behind the same `RemoteConfig` interface). 8 themes, each with its own token
+  (pumpkins, snowflakes and so on). Fixed-date events come first, otherwise a recurring
+  Weekend Rush runs Fri 18:00 to Mon 00:00 local. Wins give 10 + 5 x stars tokens, doubled
+  on featured levels; the 5-tier reward track (50 / 150 / 300 / 500 / 800) can be
+  claimed while the event runs. A new event instance resets tokens and claims.
+- **Assistance:** after N fails in a row on a level (`assistance_fail_threshold`, default 3,
+  switch `assistance_enabled`), the next attempt gives the spawn a gentle tilt toward
+  goal colours (`assistance_weight`, collect goals only). It's invisible and gives no extra moves.
+- **Reminders:** `app/notifications/Reminders.kt`. When the app goes to the background,
+  WorkManager plans one reminder: lives full, daily gift ready, or event ending in 3 h,
+  whichever comes first. Nothing posts between 22:00 and 09:00, at most one goes out per
+  local day, and the worker re-checks before posting. The POST_NOTIFICATIONS permission
+  (Android 13+) is asked only after level 5 is beaten, behind a soft prompt. There's an
+  on/off switch in Settings (the full Settings screen comes in M7).
+- **Back** closes an open panel on Home before it exits the app.
+- Debug tip: Settings > "DEV: force a live event" (debug builds only) runs any theme now
+  (`debugEvent` in the progress file).
