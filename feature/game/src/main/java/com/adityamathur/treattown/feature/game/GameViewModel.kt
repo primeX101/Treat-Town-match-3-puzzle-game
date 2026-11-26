@@ -4,7 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.adityamathur.treattown.core.data.BoosterType
 import com.adityamathur.treattown.core.data.Economy
+import com.adityamathur.treattown.core.match3.SpecialType
 import com.adityamathur.treattown.core.data.LevelRepository
 import com.adityamathur.treattown.core.data.LivesStatus
 import com.adityamathur.treattown.core.data.PlayerRepository
@@ -18,6 +20,7 @@ import com.adityamathur.treattown.core.match3.Move
 import com.adityamathur.treattown.core.match3.Pos
 import com.adityamathur.treattown.core.match3.SessionSnapshot
 import com.adityamathur.treattown.core.match3.SessionStatus
+import com.adityamathur.treattown.core.match3.TurnResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -33,6 +36,8 @@ import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
 data class GoalUi(val goal: GoalSpec, val remaining: Int, val done: Boolean)
+
+enum class BoosterMode { NONE, HAMMER, HAND_SWAP }
 
 data class GameUiState(
     val levelId: Int,
@@ -56,6 +61,11 @@ data class GameUiState(
     /** Tutorial card for a newly introduced obstacle (shown once). */
     val intro: com.adityamathur.treattown.core.match3.ObstacleType? = null,
     val testMode: Boolean = false,
+    val boosters: Map<BoosterType, Int> = emptyMap(),
+    val boosterMode: BoosterMode = BoosterMode.NONE,
+    val handSwapFirst: Pos? = null,
+    /** A win streak lost on this level that winning the next attempt restores. */
+    val streakToWinBack: Int = 0,
     val lives: LivesStatus? = null,
     val paused: Boolean = false,
     /** Retry was tapped with no life left. */
@@ -82,6 +92,10 @@ class GameViewModel @Inject constructor(
 
     /** Debug test-play from the level editor: never touches lives, coins or progress. */
     private val testMode = route.testLevelJson != null
+
+    private val routeSpecials: List<SpecialType> =
+        route.startSpecials.split(',').filter { it.isNotBlank() }.mapNotNull { runCatching { SpecialType.valueOf(it) }.getOrNull() }
+    private var retrySpecials: List<SpecialType> = emptyList()
     private var session: GameSession? = null
     private var version = 0
     private var board: Board? = null
@@ -100,18 +114,86 @@ class GameViewModel @Inject constructor(
     init {
         viewModelScope.launch { load(restart = false) }
         viewModelScope.launch {
-            player.progress.collect { p -> _ui.update { it.copy(coins = p.coins, lives = player.livesStatus(p)) } }
+            player.progress.collect { p ->
+                _ui.update {
+                    it.copy(
+                        coins = p.coins,
+                        lives = player.livesStatus(p),
+                        boosters = p.boosters,
+                        streakToWinBack = if (p.streakAtRiskLevel == levelId) p.streakAtRisk else 0,
+                    )
+                }
+            }
         }
     }
 
     fun currentFrame(): BoardFrame? = board?.let { BoardFrame(version, it) }
 
     fun onSwap(a: Pos, b: Pos) {
+        if (_ui.value.boosterMode != BoosterMode.NONE) return
+        runTurn { swap(a, b) }
+    }
+
+    /** Booster bar: Hammer and Hand Swap wait for taps on the board; Shuffle fires at once. */
+    fun selectBooster(type: BoosterType) {
+        val state = _ui.value
+        if (state.inputLocked || state.paused || session?.status != SessionStatus.PLAYING) return
+        if (!testMode && (state.boosters[type] ?: 0) <= 0) return
+        when (type) {
+            BoosterType.HAMMER -> toggleMode(BoosterMode.HAMMER)
+            BoosterType.HAND_SWAP -> toggleMode(BoosterMode.HAND_SWAP)
+            BoosterType.SHUFFLE -> spendBoosterThen(type) { shuffleBooster() }
+            else -> Unit
+        }
+    }
+
+    private fun toggleMode(mode: BoosterMode) = _ui.update {
+        it.copy(boosterMode = if (it.boosterMode == mode) BoosterMode.NONE else mode, handSwapFirst = null, hint = null)
+    }
+
+    /** A board tap while a booster is armed. */
+    fun onCellTap(p: Pos) {
+        val state = _ui.value
+        when (state.boosterMode) {
+            BoosterMode.NONE -> Unit
+            BoosterMode.HAMMER -> {
+                _ui.update { it.copy(boosterMode = BoosterMode.NONE) }
+                spendBoosterThen(BoosterType.HAMMER) { useHammer(p) }
+            }
+            BoosterMode.HAND_SWAP -> {
+                val first = state.handSwapFirst
+                when {
+                    first == null -> _ui.update { it.copy(handSwapFirst = p) }
+                    first == p -> _ui.update { it.copy(handSwapFirst = null) }
+                    else -> {
+                        _ui.update { it.copy(boosterMode = BoosterMode.NONE, handSwapFirst = null) }
+                        spendBoosterThen(BoosterType.HAND_SWAP) { handSwap(first, p) }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Runs the booster; the booster is only spent if it actually did something. */
+    private fun spendBoosterThen(type: BoosterType, action: GameSession.() -> TurnResult) {
+        runTurn(onValid = { if (!testMode) player.useBooster(type) }, block = action)
+    }
+
+    /** Quitting a level in progress counts as a fail (life already used, streak broken). */
+    fun quit() {
+        val s = session ?: return
+        if (s.status == SessionStatus.PLAYING && s.movesUsed > 0) {
+            viewModelScope.launch { recordOutcome(won = false, s) }
+        }
+    }
+
+    private fun runTurn(onValid: suspend () -> Unit = {}, block: GameSession.() -> TurnResult) {
         val s = session ?: return
         if (_ui.value.inputLocked || _ui.value.paused || s.status != SessionStatus.PLAYING) return
         _ui.update { it.copy(inputLocked = true, hint = null) }
         viewModelScope.launch {
-            val (result, newBoard) = withContext(Dispatchers.Default) { s.swap(a, b) to s.board() }
+            val (result, newBoard) = withContext(Dispatchers.Default) { s.block() to s.board() }
+            if (result.valid) onValid()
             if (result.events.isEmpty()) {
                 // Not a swap at all (e.g. onto a blocker or a chained tile): nothing to animate.
                 _ui.update { it.copy(inputLocked = false) }
@@ -186,10 +268,13 @@ class GameViewModel @Inject constructor(
     /** A new attempt costs a life (the failed one already used its life). */
     fun retry() {
         viewModelScope.launch {
-            if (!testMode && !player.startLevel(levelId)) {
+            // Any win streak left over (none after a fail) is placed on the new board.
+            val specials = if (testMode) emptyList() else player.startLevel(levelId, emptySet())
+            if (specials == null) {
                 _ui.update { it.copy(noLivesForRetry = true) }
                 return@launch
             }
+            retrySpecials = specials
             savedState.remove<String>(KEY_SESSION)
             savedState[KEY_OUTCOME_RECORDED] = false
             _ui.update { it.copy(showResult = false, inputLocked = true, noLivesForRetry = false, rewardCoins = 0) }
@@ -226,7 +311,7 @@ class GameViewModel @Inject constructor(
         val saved = if (restart) null else savedState.get<String>(KEY_SESSION)
         val s = withContext(Dispatchers.Default) {
             saved?.let { json -> runCatching { GameSession.restore(spec, Json.decodeFromString(SessionSnapshot.serializer(), json)) }.getOrNull() }
-                ?: GameSession.start(spec, seed = System.nanoTime())
+                ?: GameSession.start(spec, seed = System.nanoTime(), startSpecials = if (restart) retrySpecials else routeSpecials)
         }
         session = s
         version++

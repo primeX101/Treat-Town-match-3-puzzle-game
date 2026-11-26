@@ -110,6 +110,22 @@ class GameSession private constructor(
         return finishTurn(move, before)
     }
 
+    /** Hand Swap booster: swap any two movable tiles without using a move. */
+    fun handSwap(a: Pos, b: Pos): TurnResult {
+        if (status != SessionStatus.PLAYING) return TurnResult(false, emptyList(), status, null, 0)
+        val before = remainingByGoal()
+        val move = engine.handSwap(a, b)
+        if (!move.valid) return TurnResult(false, move.events, status, move, 0)
+        return finishTurn(move, before)
+    }
+
+    /** Shuffle booster: rearrange the board without using a move. */
+    fun shuffleBooster(): TurnResult {
+        if (status != SessionStatus.PLAYING) return TurnResult(false, emptyList(), status, null, 0)
+        val move = engine.shuffleBooster()
+        return TurnResult(move.valid, move.events, status, move, 0)
+    }
+
     /** +5 moves offer after running out. Brings a failed attempt back to life. */
     fun addMoves(count: Int) {
         require(count > 0)
@@ -206,8 +222,13 @@ class GameSession private constructor(
     }
 
     companion object {
-        fun start(level: LevelSpec, seed: Long): GameSession {
+        /**
+         * @param startSpecials specials placed on random plain tiles before the first move
+         *   (win-streak rewards and pre-level boosters).
+         */
+        fun start(level: LevelSpec, seed: Long, startSpecials: List<SpecialType> = emptyList()): GameSession {
             val engine = level.buildEngine(level.seed ?: seed)
+            startSpecials.forEach { engine.placeRandomSpecial(it) }
             val initial = IntArray(level.goals.size) { i ->
                 (level.goals[i] as? GoalSpec.ClearAll)?.let { engine.obstacleLayers(it.obstacle) } ?: 0
             }

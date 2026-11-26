@@ -196,3 +196,32 @@ To be listed here in M8.
 - **Caveat:** the bot is a strong greedy player. Real players will win less often than the
   bot numbers; the M8 analytics (`level_fail`, fail-rate overlay) give the real numbers to
   re-tune against.
+
+## Town meta, story, streaks and boosters (M5)
+
+- **Home screen = the town** (`feature/meta/town`): district scene, chapter progress, next
+  restoration task with its star cost, Play (current level) and Map. Back on Home exits.
+- **Stars:** every level win gives +1 spendable town star (`townStars`), replays included.
+  Best stars per level (1–3) are separate and only decorate the map.
+- **Chapters:** Bakery Street (12 tasks, 22 stars) then Chocolate Harbor (12 tasks, 30
+  stars), defined in `core:data/Town.kt` (`TownCatalog`). Tasks are restored in order.
+  Each task flips one part of the scene from broken to restored, with a pop-in and
+  sparkle. Ice Cream Pier and Festival Square are names on the map for now; their
+  chapters come in a later update.
+- **Story:** intro, midpoint (after 6 tasks) and outro per chapter, shown once
+  (`seenStory`). Cast: Lily, Grandma's letter, Baker Bun, Captain Cocoa.
+- **Chapter chest:** fixed contents (no randomness): Bakery Street gives 300 coins, a Rocket,
+  Bomb, Rainbow Swirl and Hammer, and 30 min of unlimited lives. Chocolate Harbor gives 500
+  coins, 2 Hammers, Hand Swap, Shuffle, Rainbow Swirl and 60 min.
+- **Win streak** (`ProgressRules`, tested): 1 / 2 / 3+ wins in a row place a Rocket /
+  + Bomb / + Kite at level start. A fail or a quit breaks it, but the streak is held
+  "on hold" for that level: winning it on a later attempt (before playing another
+  level) restores the streak +1. The fail card says so.
+- **Boosters:** pre-level Rocket, Bomb and Rainbow Swirl (toggled in the level-start popup,
+  spent on Play, placed on random plain tiles). In-game Hammer (break a tile or a blocker
+  layer, frees chains), Hand Swap (any two movable tiles, no match needed) and Shuffle.
+  None of them uses a move, and a booster is spent only if it did something. New players
+  get 2 of each. The shop to buy more arrives in M8.
+- **Quitting** a level after making a move counts as a fail (streak on hold, fail counter).
+- Debug tip: the progress file now also takes `townStars`, `completedTasks`,
+  `seenStory`, `winStreak` and `boosters` (see `PlayerProgress`).

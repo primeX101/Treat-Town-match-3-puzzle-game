@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.adityamathur.treattown.core.data.BoosterType
 import com.adityamathur.treattown.core.data.Economy
 import com.adityamathur.treattown.core.match3.BoardEvent
 import com.adityamathur.treattown.core.match3.GoalSpec
@@ -105,8 +106,8 @@ fun GameScreen(
     }
 
     // Idle hint: after 5 s without input, pulse the best move.
-    LaunchedEffect(state.inputLocked, state.paused, state.status, state.intro, interaction.intValue) {
-        if (state.inputLocked || state.paused || state.intro != null || state.status != SessionStatus.PLAYING) return@LaunchedEffect
+    LaunchedEffect(state.inputLocked, state.paused, state.status, state.intro, state.boosterMode, interaction.intValue) {
+        if (state.inputLocked || state.paused || state.intro != null || state.boosterMode != BoosterMode.NONE || state.status != SessionStatus.PLAYING) return@LaunchedEffect
         delay(HINT_DELAY_MS)
         viewModel.requestHint()
     }
@@ -142,6 +143,8 @@ fun GameScreen(
                         interaction.intValue++
                     },
                     onPause = { viewModel.setPaused(true) },
+                    onBooster = viewModel::selectBooster,
+                    onCellTap = viewModel::onCellTap,
                 )
             }
         }
@@ -156,7 +159,10 @@ fun GameScreen(
             Scrim()
             PauseCard(
                 onResume = { viewModel.setPaused(false) },
-                onQuit = onExit,
+                onQuit = {
+                    viewModel.quit()
+                    onExit()
+                },
                 modifier = Modifier.align(Alignment.Center),
             )
         }
@@ -201,6 +207,8 @@ private fun GameContent(
     onSwap: (com.adityamathur.treattown.core.match3.Pos, com.adityamathur.treattown.core.match3.Pos) -> Unit,
     onTouch: () -> Unit,
     onPause: () -> Unit,
+    onBooster: (BoosterType) -> Unit,
+    onCellTap: (com.adityamathur.treattown.core.match3.Pos) -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
@@ -236,11 +244,51 @@ private fun GameContent(
                 description = stringResource(R.string.game_board_description, animator.rows, animator.cols),
                 modifier = Modifier.fillMaxWidth(),
                 onTouch = onTouch,
+                selectionMode = state.boosterMode != BoosterMode.NONE,
+                onCellTap = onCellTap,
+                marked = state.handSwapFirst,
             )
             CalloutText(animator, tick)
         }
-        // Booster bar arrives in M5.
-        Spacer(Modifier.height(56.dp))
+        BoosterBar(state, onBooster)
+    }
+}
+
+/** In-game boosters. Hammer and Hand Swap arm a mode (tap again to cancel); Shuffle fires at once. */
+@Composable
+private fun BoosterBar(state: GameUiState, onBooster: (BoosterType) -> Unit) {
+    val hint = when (state.boosterMode) {
+        BoosterMode.HAMMER -> stringResource(R.string.booster_hammer_hint)
+        BoosterMode.HAND_SWAP -> stringResource(R.string.booster_hand_swap_hint)
+        BoosterMode.NONE -> null
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+        Text(hint ?: "", color = Strawberry, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.height(20.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+            for (type in listOf(BoosterType.HAMMER, BoosterType.HAND_SWAP, BoosterType.SHUFFLE)) {
+                val count = state.boosters[type] ?: 0
+                val active = (type == BoosterType.HAMMER && state.boosterMode == BoosterMode.HAMMER) ||
+                    (type == BoosterType.HAND_SWAP && state.boosterMode == BoosterMode.HAND_SWAP)
+                val usable = (count > 0 || state.testMode) && !state.inputLocked
+                val label = "${boosterName(type)}, $count"
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = if (active) Color(0xFFFFE08A) else Color.White.copy(alpha = if (usable) 0.95f else 0.5f),
+                    shadowElevation = if (active) 6.dp else 1.dp,
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clickable(enabled = usable || active, onClickLabel = boosterName(type)) { onBooster(type) }
+                        .semantics { contentDescription = label },
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        BoosterIcon(type, 40.dp)
+                        Surface(shape = RoundedCornerShape(10.dp), color = Strawberry, modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp)) {
+                            Text(if (state.testMode) "∞" else "$count", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 5.dp))
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -441,7 +489,18 @@ private fun FailCard(
             )
         }
         Text(stringResource(R.string.coins_balance, state.coins), color = Cocoa.copy(alpha = 0.7f), fontSize = 13.sp)
-        // "+5 moves by watching an ad" arrives in M8. Win-streak warning arrives in M5.
+        // "+5 moves by watching an ad" arrives in M8.
+        if (state.streakToWinBack > 0) {
+            Spacer(Modifier.height(10.dp))
+            Surface(shape = RoundedCornerShape(14.dp), color = Color(0xFFFFF0C2)) {
+                Text(
+                    stringResource(R.string.streak_win_back, state.streakToWinBack),
+                    color = Cocoa,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(10.dp),
+                )
+            }
+        }
         Spacer(Modifier.height(12.dp))
         if (state.noLivesForRetry && state.lives?.canPlay != true) {
             Text(stringResource(R.string.lives_none_title), color = Cocoa, fontWeight = FontWeight.Bold)

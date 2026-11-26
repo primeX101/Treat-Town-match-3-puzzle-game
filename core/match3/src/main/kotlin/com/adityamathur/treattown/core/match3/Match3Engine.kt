@@ -149,6 +149,36 @@ class Match3Engine private constructor(
     }
 
     /**
+     * Hand Swap booster: swaps any two movable tiles (no match needed, not a move).
+     * If the swap makes matches they resolve as usual; otherwise only the swap plays.
+     */
+    fun handSwap(a: Pos, b: Pos): MoveResult {
+        val ctx = MoveContext()
+        fun movable(p: Pos) = board.isPlayable(p) && !board.isChained(p) && board[p]?.armed == false
+        if (a == b || !movable(a) || !movable(b)) return ctx.result(valid = false)
+        swapTiles(a, b)
+        ctx.events += BoardEvent.Swap(a, b)
+        val groups = MatchFinder.findGroups(board, preferredAnchors = listOf(b, a))
+        if (groups.isNotEmpty()) {
+            Step(ctx, depth = 1).apply {
+                applyGroups(groups)
+                finish()
+            }
+            cascade(ctx, startDepth = 1)
+        } else {
+            shuffleIfNeeded(ctx.events)
+        }
+        return ctx.result(valid = true)
+    }
+
+    /** Shuffle booster: rearranges the movable tiles now (no ready-made matches, a move left). */
+    fun shuffleBooster(): MoveResult {
+        val ctx = MoveContext()
+        shuffle(ctx.events)
+        return ctx.result(valid = ctx.events.isNotEmpty())
+    }
+
+    /**
      * Turns a random plain tile into a special of [type] (rockets get a random direction).
      * Used by the Treat Bonus, boosters and win-streak rewards. Returns null if no plain
      * tile is left.

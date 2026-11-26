@@ -91,8 +91,15 @@ fun BoardView(
     description: String,
     modifier: Modifier = Modifier,
     onTouch: () -> Unit = {},
+    /** A booster is armed: taps pick cells instead of swapping. */
+    selectionMode: Boolean = false,
+    onCellTap: (Pos) -> Unit = {},
+    /** Cell to outline (the first pick of a Hand Swap). */
+    marked: Pos? = null,
 ) {
     val touched by rememberUpdatedState(onTouch)
+    val selecting by rememberUpdatedState(selectionMode)
+    val cellTap by rememberUpdatedState(onCellTap)
     val density = LocalDensity.current
     val assets = LocalContext.current.assets
     var selected by remember { mutableStateOf<Pos?>(null) }
@@ -122,6 +129,15 @@ fun BoardView(
                         return if (animator.isPlayable(p.row, p.col)) p else null
                     }
                     val start = cellAt(down.position) ?: return@awaitEachGesture
+                    if (selecting) {
+                        selected = null
+                        while (true) {
+                            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                            if (change.changedToUp()) break
+                        }
+                        if (enabled) cellTap(start)
+                        return@awaitEachGesture
+                    }
                     var dragged = false
                     while (true) {
                         val event = awaitPointerEvent()
@@ -187,6 +203,12 @@ fun BoardView(
             for ((p, b) in animator.blockers) blit(tiles.obstacle(b.type, b.layers), p)
             for (p in animator.chains) blit(tiles.obstacle(ObstacleType.CHAIN, 1), p)
             animator.effects.forEach { drawEffect(it, cell) }
+        }
+        marked?.let { p ->
+            drawRoundRect(
+                Color(0xFFFFC83D), topLeft = Offset(p.col * cell + cell * 0.02f, p.row * cell + cell * 0.02f),
+                size = Size(cell * 0.96f, cell * 0.96f), cornerRadius = CornerRadius(cell * 0.2f), style = Stroke(cell * 0.09f),
+            )
         }
         selected?.let { p ->
             drawRoundRect(

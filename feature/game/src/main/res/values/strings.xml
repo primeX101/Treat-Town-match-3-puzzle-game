@@ -75,6 +75,22 @@
     <string name="intro_syrup_title">Syrup</string>
     <string name="intro_syrup_body">Syrup spreads after every move that doesn\'t touch it. Match next to it to wipe it away.</string>
 
+    <string name="booster_rocket">Rocket</string>
+    <string name="booster_bomb">Bomb</string>
+    <string name="booster_rainbow">Rainbow Swirl</string>
+    <string name="booster_hammer">Hammer</string>
+    <string name="booster_hand_swap">Hand Swap</string>
+    <string name="booster_shuffle">Shuffle</string>
+    <string name="booster_hammer_hint">Tap a tile to smash it</string>
+    <string name="booster_hand_swap_hint">Tap two tiles to swap them</string>
+    <string name="level_start_boosters">Boosters</string>
+    <string name="booster_selected">%1$s, selected</string>
+    <string name="booster_count">%1$s, %2$d left</string>
+    <string name="streak_title">Win streak: %1$d</string>
+    <string name="streak_reward">Your streak starts this level with:</string>
+    <string name="streak_win_back">Your win streak of %1$d is on hold. Win this level on your next try to keep it!</string>
+    <string name="streak_hint">Win levels in a row to start with free specials!</string>
+
     <string name="pause_title">Paused</string>
     <string name="pause_resume">Resume</string>
     <string name="pause_quit">Quit level</string>

@@ -20,6 +20,19 @@ data class PlayerProgress(
     val wins: Map<Int, Int> = emptyMap(),
     /** Obstacle tutorial cards already shown. */
     val seenIntros: Set<ObstacleType> = emptySet(),
+    /** Spendable stars for town restoration: +1 per level win. */
+    val townStars: Int = 0,
+    /** Restored town tasks, in the order they were done. */
+    val completedTasks: List<String> = emptyList(),
+    /** Chapters whose reward chest was opened. */
+    val claimedChapters: Set<String> = emptySet(),
+    /** Story dialogues already shown. */
+    val seenStory: Set<String> = emptySet(),
+    val winStreak: Int = 0,
+    /** A streak lost on [streakAtRiskLevel]; winning that level next time restores it. */
+    val streakAtRisk: Int = 0,
+    val streakAtRiskLevel: Int = 0,
+    val boosters: Map<BoosterType, Int> = Economy.STARTING_BOOSTERS,
 ) {
     val totalStars: Int get() = stars.values.sum()
 }
@@ -29,6 +42,9 @@ object Economy {
     const val EXTRA_MOVES = 5
     const val EXTRA_MOVES_COST = 100
     const val REFILL_LIVES_COST = 120
+
+    /** A few of each booster so new players get to try them. */
+    val STARTING_BOOSTERS: Map<BoosterType, Int> = BoosterType.entries.associateWith { 2 }
 
     /** Coins for a win: base + per star + per Treat Bonus rocket. */
     fun winCoins(stars: Int, treatBonusMoves: Int): Int = 20 + 10 * (stars - 1) + 2 * treatBonusMoves

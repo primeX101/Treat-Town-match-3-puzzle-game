@@ -42,7 +42,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.dialog
 import androidx.navigation.toRoute
+import com.adityamathur.treattown.core.data.BoosterType
 import com.adityamathur.treattown.core.data.Economy
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.draw.alpha
 import com.adityamathur.treattown.core.data.LevelRepository
 import com.adityamathur.treattown.core.data.LivesStatus
 import com.adityamathur.treattown.core.data.PlayerRepository
@@ -69,6 +74,9 @@ data class LevelStartState(
     val lives: LivesStatus? = null,
     val coins: Int = 0,
     val starting: Boolean = false,
+    val winStreak: Int = 0,
+    val boosters: Map<BoosterType, Int> = emptyMap(),
+    val selected: Set<BoosterType> = emptySet(),
 )
 
 @HiltViewModel
@@ -88,7 +96,17 @@ class LevelStartViewModel @Inject constructor(
         }
         viewModelScope.launch {
             player.progress.collect { p ->
-                _state.update { it.copy(bestStars = p.stars[levelId] ?: 0, lives = player.livesStatus(p), coins = p.coins) }
+                _state.update {
+                    it.copy(
+                        bestStars = p.stars[levelId] ?: 0,
+                        lives = player.livesStatus(p),
+                        coins = p.coins,
+                        // A streak on hold for this level counts: winning it back is the point.
+                        winStreak = if (p.streakAtRiskLevel == levelId) maxOf(p.winStreak, 0) else p.winStreak,
+                        boosters = p.boosters,
+                        selected = it.selected.filter { b -> (p.boosters[b] ?: 0) > 0 }.toSet(),
+                    )
+                }
             }
         }
     }
@@ -101,13 +119,18 @@ class LevelStartViewModel @Inject constructor(
         }
     }
 
-    fun play(onStarted: (Int) -> Unit) {
+    fun toggleBooster(type: BoosterType) = _state.update { s ->
+        if ((s.boosters[type] ?: 0) <= 0) s else s.copy(selected = if (type in s.selected) s.selected - type else s.selected + type)
+    }
+
+    /** Uses a life and the selected boosters, then starts with streak + booster specials. */
+    fun play(onStarted: (levelId: Int, specials: String) -> Unit) {
         if (_state.value.starting) return
         _state.update { it.copy(starting = true) }
         viewModelScope.launch {
-            val ok = player.startLevel(levelId)
-            _state.update { it.copy(starting = false) }
-            if (ok) onStarted(levelId)
+            val specials = player.startLevel(levelId, _state.value.selected)
+            _state.update { it.copy(starting = false, selected = emptySet()) }
+            if (specials != null) onStarted(levelId, specials.joinToString(",") { it.name })
         }
     }
 
@@ -116,7 +139,7 @@ class LevelStartViewModel @Inject constructor(
     }
 }
 
-fun NavGraphBuilder.levelStartDialog(onPlay: (levelId: Int) -> Unit, onDismiss: () -> Unit) {
+fun NavGraphBuilder.levelStartDialog(onPlay: (levelId: Int, specials: String) -> Unit, onDismiss: () -> Unit) {
     dialog<LevelStartRoute> {
         LevelStartDialog(onPlay = onPlay, onDismiss = onDismiss)
     }
@@ -124,7 +147,7 @@ fun NavGraphBuilder.levelStartDialog(onPlay: (levelId: Int) -> Unit, onDismiss: 
 
 @Composable
 fun LevelStartDialog(
-    onPlay: (Int) -> Unit,
+    onPlay: (Int, String) -> Unit,
     onDismiss: () -> Unit,
     viewModel: LevelStartViewModel = hiltViewModel(),
 ) {
@@ -178,7 +201,39 @@ fun LevelStartDialog(
                 Spacer(Modifier.height(4.dp))
                 Text(stringResource(R.string.level_start_moves, it.moves), color = Cocoa.copy(alpha = 0.7f))
             }
-            // Boosters and the win-streak reward appear here in M5.
+            Spacer(Modifier.height(14.dp))
+            StreakBanner(state.winStreak)
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(R.string.level_start_boosters), color = Cocoa, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                for (type in listOf(BoosterType.ROCKET, BoosterType.BOMB, BoosterType.RAINBOW)) {
+                    val count = state.boosters[type] ?: 0
+                    val on = type in state.selected
+                    val name = boosterName(type)
+                    val label = if (on) stringResource(R.string.booster_selected, name) else stringResource(R.string.booster_count, name, count)
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (on) Color(0xFFFFE08A) else Color.White,
+                        border = androidx.compose.foundation.BorderStroke(2.dp, if (on) StarGold else Color(0xFFEADBD0)),
+                        modifier = Modifier
+                            .size(64.dp)
+                            .toggleable(value = on, enabled = count > 0, role = androidx.compose.ui.semantics.Role.Checkbox) { viewModel.toggleBooster(type) }
+                            .semantics { contentDescription = label },
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Box(Modifier.alpha(if (count > 0) 1f else 0.35f)) { BoosterIcon(type, 40.dp) }
+                            Text(
+                                if (on) "✓" else "$count",
+                                color = Color.White,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp).background(Strawberry, RoundedCornerShape(8.dp)).padding(horizontal = 5.dp),
+                            )
+                        }
+                    }
+                }
+            }
             Spacer(Modifier.height(20.dp))
             val lives = state.lives
             tick.longValue
@@ -198,6 +253,32 @@ fun LevelStartDialog(
                     enabled = state.coins >= Economy.REFILL_LIVES_COST,
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) { Text(stringResource(R.string.lives_refill, Economy.REFILL_LIVES_COST), textAlign = TextAlign.Center) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StreakBanner(streak: Int) {
+    Surface(shape = RoundedCornerShape(16.dp), color = Color(0xFFFFF0C2), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (streak <= 0) {
+                Text(stringResource(R.string.streak_hint), color = Cocoa, textAlign = TextAlign.Center, fontSize = 14.sp)
+            } else {
+                Text(stringResource(R.string.streak_title, streak), color = Cocoa, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.streak_reward), color = Cocoa, fontSize = 13.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val types = listOf(BoosterType.ROCKET, BoosterType.BOMB, BoosterType.HAMMER).take(streak.coerceAtMost(3))
+                    types.forEachIndexed { i, t ->
+                        // Streak gives Rocket, Bomb, then a Kite (drawn as a kite special).
+                        if (i < 2) BoosterIcon(t, 30.dp) else Canvas(Modifier.size(30.dp)) {
+                            with(com.adityamathur.treattown.feature.game.render.DessertPainter) {
+                                drawDessert(com.adityamathur.treattown.core.match3.TileColor.MUFFIN)
+                                drawSpecial(com.adityamathur.treattown.core.match3.SpecialType.KITE, com.adityamathur.treattown.core.match3.TileColor.MUFFIN)
+                            }
+                        }
+                    }
+                }
             }
         }
     }

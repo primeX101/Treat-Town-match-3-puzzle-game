@@ -14,4 +14,79 @@
     <string name="map_node_locked">Level %1$d, locked</string>
     <string name="map_hard">HARD</string>
     <string name="map_super_hard">SUPER HARD</string>
+
+    <!-- Town home -->
+    <string name="town_play_level">Play level %1$d</string>
+    <string name="town_map">Map</string>
+    <string name="town_progress">%1$d of %2$d restored</string>
+    <string name="town_next_task">Next task</string>
+    <string name="town_restore">Restore</string>
+    <string name="town_cost_description">Costs %1$d stars</string>
+    <string name="town_need_stars">Win levels to earn stars (+1 per win)</string>
+    <string name="town_chapter_done">%1$s is restored!</string>
+    <string name="town_open_chest">Open the reward chest</string>
+    <string name="town_chest_title">Chapter reward</string>
+    <string name="town_chest_coins">+%1$d coins</string>
+    <string name="town_chest_booster">+%1$d %2$s</string>
+    <string name="town_chest_lives">Unlimited lives for %1$d minutes</string>
+    <string name="town_collect">Collect</string>
+    <string name="town_coming_soon">Ice Cream Pier and Festival Square open in a future update. Keep playing to collect stars!</string>
+    <string name="town_scene_description">%1$s, %2$d of %3$d tasks restored</string>
+    <string name="town_next">Next</string>
+    <string name="town_stars_label">%1$d stars to spend</string>
+
+    <string name="booster_name_rocket">Rocket</string>
+    <string name="booster_name_bomb">Bomb</string>
+    <string name="booster_name_rainbow">Rainbow Swirl</string>
+    <string name="booster_name_hammer">Hammer</string>
+    <string name="booster_name_hand_swap">Hand Swap</string>
+    <string name="booster_name_shuffle">Shuffle</string>
+
+    <!-- Story cast -->
+    <string name="speaker_lily">Lily</string>
+    <string name="speaker_grandma">Grandma\'s letter</string>
+    <string name="speaker_baker_bun">Baker Bun</string>
+    <string name="speaker_captain_cocoa">Captain Cocoa</string>
+
+    <!-- Restoration tasks -->
+    <string name="task_bakery_rubble">Sweep away the rubble</string>
+    <string name="task_bakery_path">Lay new cobblestones</string>
+    <string name="task_bakery_bench">Fix the old bench</string>
+    <string name="task_bakery_walls">Paint the bakery walls</string>
+    <string name="task_bakery_awning">Hang a striped awning</string>
+    <string name="task_bakery_flowers">Plant flower pots</string>
+    <string name="task_bakery_fountain">Fix the fountain</string>
+    <string name="task_bakery_lamps">Light the street lamps</string>
+    <string name="task_bakery_tree">Plant a cherry tree</string>
+    <string name="task_bakery_lights">Hang party lights</string>
+    <string name="task_bakery_sign">Put up the bakery sign</string>
+    <string name="task_bakery_open">Open the bakery!</string>
+    <string name="task_harbor_pier">Repair the pier</string>
+    <string name="task_harbor_water">Clean the harbor water</string>
+    <string name="task_harbor_boat">Patch Grandma\'s boat</string>
+    <string name="task_harbor_crates">Stack the cargo crates</string>
+    <string name="task_harbor_shop">Reopen the chocolate shop</string>
+    <string name="task_harbor_sail">Sew a new sail</string>
+    <string name="task_harbor_lighthouse">Paint the lighthouse</string>
+    <string name="task_harbor_beacon">Relight the beacon</string>
+    <string name="task_harbor_flags">String up harbor flags</string>
+    <string name="task_harbor_lanterns">Hang the pier lanterns</string>
+    <string name="task_harbor_cafe">Set up the seaside café</string>
+    <string name="task_harbor_fountain">Turn on the chocolate fountain</string>
+    <string name="task_unknown">Restore</string>
+
+    <!-- Story -->
+    <string name="story_bakery_intro_1">Grandma left me her whole town? It\'s all crumbs and dust!</string>
+    <string name="story_bakery_intro_2">My dear Lily, Treat Town only needs a sweet touch. Start with Bakery Street. Every good story starts with fresh bread.</string>
+    <string name="story_bakery_intro_3">Okay, Grandma. One sprinkle at a time!</string>
+    <string name="story_bakery_mid_1">Is that the fountain working again? I haven\'t smiled like this in years!</string>
+    <string name="story_bakery_mid_2">Just wait until the lights go up, Baker Bun!</string>
+    <string name="story_bakery_outro_1">The ovens are warm again! Bakery Street is open for business!</string>
+    <string name="story_bakery_outro_2">Grandma would love this. Next stop: Chocolate Harbor!</string>
+    <string name="story_harbor_intro_1">Ahoy! The harbor has been gloomy ever since the lighthouse went dark.</string>
+    <string name="story_harbor_intro_2">Then let\'s bring the shine back, Captain!</string>
+    <string name="story_harbor_mid_1">My little boat floats again! Your Grandma sailed it every summer.</string>
+    <string name="story_harbor_mid_2">Maybe she\'ll lend it to me for a ride!</string>
+    <string name="story_harbor_outro_1">Look! The beacon reaches all the way to Ice Cream Pier!</string>
+    <string name="story_harbor_outro_2">Ice Cream Pier? Grandma\'s town is bigger than I thought!</string>
 </resources>

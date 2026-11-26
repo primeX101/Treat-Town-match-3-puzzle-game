@@ -45,18 +45,53 @@ class PlayerRepository @Inject constructor(
     fun livesStatus(p: PlayerProgress): LivesStatus = Lives.status(p.lives, clock)
 
     /** Uses a life and counts the attempt. False if no life is available. */
-    suspend fun startLevel(levelId: Int): Boolean {
-        var ok = false
+    suspend fun startLevel(levelId: Int): Boolean = startLevel(levelId, emptySet()) != null
+
+    /**
+     * Uses a life, spends the chosen pre-level boosters and counts the attempt. Returns the
+     * specials to place at the start (win-streak reward first, then boosters), or null if
+     * no life is available or a booster ran out.
+     */
+    suspend fun startLevel(levelId: Int, preBoosters: Set<BoosterType>): List<com.adityamathur.treattown.core.match3.SpecialType>? {
+        var specials: List<com.adityamathur.treattown.core.match3.SpecialType>? = null
         store.updateData { p ->
             val lives = Lives.consume(p.lives, clock)
-            if (lives == null || levelId > p.highestUnlocked) {
-                p
-            } else {
-                ok = true
-                p.copy(lives = lives, attempts = p.attempts + (levelId to (p.attempts[levelId] ?: 0) + 1))
+            if (lives == null || levelId > p.highestUnlocked) return@updateData p
+            var next = ProgressRules.onLevelStarted(p, levelId)
+            for (b in preBoosters.filter { it.preLevel }) {
+                next = ProgressRules.useBooster(next, b) ?: return@updateData p
             }
+            specials = ProgressRules.streakSpecials(next.winStreak) + preBoosters.mapNotNull { it.special }
+            next.copy(lives = lives, attempts = next.attempts + (levelId to (next.attempts[levelId] ?: 0) + 1))
         }
+        return specials
+    }
+
+    /** Uses one booster; false if none is left. */
+    suspend fun useBooster(type: BoosterType): Boolean {
+        var ok = false
+        store.updateData { p -> ProgressRules.useBooster(p, type)?.also { ok = true } ?: p }
         return ok
+    }
+
+    /** Restores the next town task with stars; false if not affordable or out of order. */
+    suspend fun restoreTask(taskId: String): Boolean {
+        var ok = false
+        store.updateData { p -> ProgressRules.restore(p, taskId)?.also { ok = true } ?: p }
+        return ok
+    }
+
+    /** Opens a finished chapter's chest; returns its contents, or null if not available. */
+    suspend fun claimChapter(chapter: Chapter): ChapterReward? {
+        var reward: ChapterReward? = null
+        store.updateData { p ->
+            ProgressRules.claimChapter(p, chapter, clock)?.also { reward = TownCatalog.rewards[chapter] } ?: p
+        }
+        return reward
+    }
+
+    suspend fun markStorySeen(id: String) {
+        store.updateData { p -> p.copy(seenStory = p.seenStory + id) }
     }
 
     suspend fun recordWin(levelId: Int, stars: Int, treatBonusMoves: Int): WinReward {
@@ -65,7 +100,7 @@ class PlayerRepository @Inject constructor(
             val coins = Economy.winCoins(stars, treatBonusMoves)
             val best = p.stars[levelId] ?: 0
             reward = WinReward(coins, firstWin = (p.wins[levelId] ?: 0) == 0, newStars = (stars - best).coerceAtLeast(0))
-            p.copy(
+            ProgressRules.onWin(p, levelId).copy(
                 coins = p.coins + coins,
                 stars = p.stars + (levelId to maxOf(best, stars)),
                 highestUnlocked = maxOf(p.highestUnlocked, levelId + 1),
@@ -79,7 +114,8 @@ class PlayerRepository @Inject constructor(
 
     suspend fun recordFail(levelId: Int) {
         store.updateData { p ->
-            p.copy(consecutiveFails = p.consecutiveFails + (levelId to (p.consecutiveFails[levelId] ?: 0) + 1))
+            ProgressRules.onFail(p, levelId)
+                .copy(consecutiveFails = p.consecutiveFails + (levelId to (p.consecutiveFails[levelId] ?: 0) + 1))
         }
     }
 

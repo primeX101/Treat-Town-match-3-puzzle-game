@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -84,6 +85,63 @@ internal fun DrawScope.drawStar(center: Offset, radius: Float, color: Color) {
     path.close()
     drawPath(path, color)
 }
+
+/** Booster artwork (placeholder shapes). Pre-level boosters show the special they place. */
+@Composable
+fun BoosterIcon(type: com.adityamathur.treattown.core.data.BoosterType, size: Dp = 40.dp) {
+    Canvas(Modifier.size(size)) {
+        val s = this.size.minDimension
+        when (type) {
+            com.adityamathur.treattown.core.data.BoosterType.ROCKET -> {
+                drawCircle(Color(0xFFFF9CC3), radius = s * 0.45f)
+                with(com.adityamathur.treattown.feature.game.render.DessertPainter) { drawSpecial(com.adityamathur.treattown.core.match3.SpecialType.ROCKET_H, TileColor.CUPCAKE) }
+            }
+            com.adityamathur.treattown.core.data.BoosterType.BOMB -> {
+                drawCircle(Color(0xFF8BE3A4), radius = s * 0.35f)
+                with(com.adityamathur.treattown.feature.game.render.DessertPainter) { drawSpecial(com.adityamathur.treattown.core.match3.SpecialType.BOMB, TileColor.MACARON) }
+            }
+            com.adityamathur.treattown.core.data.BoosterType.RAINBOW ->
+                with(com.adityamathur.treattown.feature.game.render.DessertPainter) { drawSpecial(com.adityamathur.treattown.core.match3.SpecialType.RAINBOW, null) }
+            com.adityamathur.treattown.core.data.BoosterType.HAMMER -> {
+                rotateHammer(s)
+            }
+            com.adityamathur.treattown.core.data.BoosterType.HAND_SWAP -> {
+                val c = Color(0xFF4F7FE8)
+                drawArc(c, 200f, 140f, false, topLeft = Offset(s * 0.15f, s * 0.15f), size = androidx.compose.ui.geometry.Size(s * 0.7f, s * 0.7f), style = androidx.compose.ui.graphics.drawscope.Stroke(s * 0.1f))
+                drawArc(Strawberry, 20f, 140f, false, topLeft = Offset(s * 0.15f, s * 0.15f), size = androidx.compose.ui.geometry.Size(s * 0.7f, s * 0.7f), style = androidx.compose.ui.graphics.drawscope.Stroke(s * 0.1f))
+                drawPath(Path().apply { moveTo(s * 0.82f, s * 0.2f); lineTo(s * 0.86f, s * 0.42f); lineTo(s * 0.64f, s * 0.36f); close() }, c)
+                drawPath(Path().apply { moveTo(s * 0.18f, s * 0.8f); lineTo(s * 0.14f, s * 0.58f); lineTo(s * 0.36f, s * 0.64f); close() }, Strawberry)
+            }
+            com.adityamathur.treattown.core.data.BoosterType.SHUFFLE -> {
+                val c = Color(0xFF3FAE60)
+                drawLine(c, Offset(s * 0.15f, s * 0.3f), Offset(s * 0.8f, s * 0.72f), s * 0.09f)
+                drawLine(Color(0xFFFF9A3C), Offset(s * 0.15f, s * 0.72f), Offset(s * 0.8f, s * 0.3f), s * 0.09f)
+                drawPath(Path().apply { moveTo(s * 0.92f, s * 0.8f); lineTo(s * 0.68f, s * 0.82f); lineTo(s * 0.8f, s * 0.6f); close() }, c)
+                drawPath(Path().apply { moveTo(s * 0.92f, s * 0.22f); lineTo(s * 0.8f, s * 0.42f); lineTo(s * 0.68f, s * 0.2f); close() }, Color(0xFFFF9A3C))
+            }
+        }
+    }
+}
+
+private fun DrawScope.rotateHammer(s: Float) {
+    rotate(-35f, Offset(s / 2, s / 2)) {
+        drawRoundRect(Color(0xFFB9783F), topLeft = Offset(s * 0.45f, s * 0.3f), size = androidx.compose.ui.geometry.Size(s * 0.1f, s * 0.62f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(s * 0.04f))
+        drawRoundRect(Color(0xFF8A8F9C), topLeft = Offset(s * 0.2f, s * 0.12f), size = androidx.compose.ui.geometry.Size(s * 0.6f, s * 0.24f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(s * 0.06f))
+        drawRoundRect(Color(0xFFD5D9E2), topLeft = Offset(s * 0.24f, s * 0.15f), size = androidx.compose.ui.geometry.Size(s * 0.52f, s * 0.06f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(s * 0.03f))
+    }
+}
+
+@Composable
+fun boosterName(type: com.adityamathur.treattown.core.data.BoosterType): String = stringResource(
+    when (type) {
+        com.adityamathur.treattown.core.data.BoosterType.ROCKET -> R.string.booster_rocket
+        com.adityamathur.treattown.core.data.BoosterType.BOMB -> R.string.booster_bomb
+        com.adityamathur.treattown.core.data.BoosterType.RAINBOW -> R.string.booster_rainbow
+        com.adityamathur.treattown.core.data.BoosterType.HAMMER -> R.string.booster_hammer
+        com.adityamathur.treattown.core.data.BoosterType.HAND_SWAP -> R.string.booster_hand_swap
+        com.adityamathur.treattown.core.data.BoosterType.SHUFFLE -> R.string.booster_shuffle
+    },
+)
 
 /** "12:05" style countdown. Digits are formatted without locale so they always fit. */
 fun formatCountdown(ms: Long): String {

@@ -86,7 +86,7 @@ class MapViewModel @Inject constructor(
             currentLevel = current,
             lives = player.livesStatus(p),
             coins = p.coins,
-            totalStars = p.totalStars,
+            totalStars = p.townStars, // spendable stars, the same number the town shows
         )
     }
 }

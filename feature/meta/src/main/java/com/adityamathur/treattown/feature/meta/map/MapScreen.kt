@@ -156,7 +156,7 @@ fun MapScreen(onLevelSelected: (Int) -> Unit, onDebugTools: (() -> Unit)? = null
             item { Spacer(Modifier.height(140.dp)) }
         }
 
-        TopBar(state, Modifier.align(Alignment.TopCenter))
+        TopBar(state.lives, state.coins, state.totalStars, Modifier.align(Alignment.TopCenter))
         if (onDebugTools != null) {
             Button(
                 onClick = onDebugTools,
@@ -181,8 +181,9 @@ fun MapScreen(onLevelSelected: (Int) -> Unit, onDebugTools: (() -> Unit)? = null
     }
 }
 
+/** Lives, coins and spendable stars; shared by the map and the town home. */
 @Composable
-private fun TopBar(state: MapUiState, modifier: Modifier = Modifier) {
+internal fun TopBar(lives: LivesStatus?, coins: Int, stars: Int, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -191,16 +192,16 @@ private fun TopBar(state: MapUiState, modifier: Modifier = Modifier) {
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        LivesChip(state.lives, Modifier.weight(1.3f))
-        val coinsLabel = stringResource(R.string.map_coins, state.coins)
+        LivesChip(lives, Modifier.weight(1.3f))
+        val coinsLabel = stringResource(R.string.map_coins, coins)
         Chip(Modifier.weight(1f).semantics { contentDescription = coinsLabel }) {
             CoinIcon(22.dp)
-            Text(" ${state.coins}", color = Cocoa, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(" $coins", color = Cocoa, fontWeight = FontWeight.Bold, maxLines = 1)
         }
-        val starsLabel = stringResource(R.string.map_stars, state.totalStars)
+        val starsLabel = stringResource(R.string.map_stars, stars)
         Chip(Modifier.weight(1f).semantics { contentDescription = starsLabel }) {
             Text("★", color = Gold, fontSize = 20.sp)
-            Text(" ${state.totalStars}", color = Cocoa, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(" $stars", color = Cocoa, fontWeight = FontWeight.Bold, maxLines = 1)
         }
         // Shop, settings, events and the daily gift arrive with the Home/Town view (M5–M8).
     }
