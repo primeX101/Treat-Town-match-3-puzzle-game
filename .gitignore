@@ -37,3 +37,6 @@ Thumbs.db
 tools/levelbot/output/*
 !tools/levelbot/output/difficulty.csv
 !tools/levelbot/output/.gitkeep
+
+# Upload key folder (never commit)
+keys/
