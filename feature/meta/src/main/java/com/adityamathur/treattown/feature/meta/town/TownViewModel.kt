@@ -9,7 +9,11 @@ import com.adityamathur.treattown.core.data.Catalog
 import com.adityamathur.treattown.core.data.Purchases
 import com.adityamathur.treattown.core.data.Store
 import com.adityamathur.treattown.core.data.ActiveEvent
+import com.adityamathur.treattown.core.data.DailyChallenge
 import com.adityamathur.treattown.core.data.DailyGift
+import com.adityamathur.treattown.core.data.TimeRush
+import com.adityamathur.treattown.core.data.Trophies
+import com.adityamathur.treattown.core.data.Trophy
 import com.adityamathur.treattown.core.data.EventTheme
 import com.adityamathur.treattown.core.data.Events
 import com.adityamathur.treattown.core.data.QuestState
@@ -75,14 +79,26 @@ data class TownUiState(
     val piggyPrice: String? = null,
     /** The starter pack is on offer (dot on the Shop button). */
     val starterPackOffer: Boolean = false,
+    // Extra modes.
+    val dailyUnlocked: Boolean = false,
+    val dailyDone: Boolean = false,
+    val dailyStreak: Int = 0,
+    /** Coins the next daily win pays. */
+    val dailyCoins: Int = 0,
+    val rushUnlocked: Boolean = false,
+    val rushBest: Int = 0,
+    val trophies: List<TrophyUi> = emptyList(),
 ) {
+    val trophiesClaimable: Boolean get() = trophies.any { it.reached > it.claimed }
     val questsClaimable: Int get() = quests.count { it.done && !it.claimed } + if (weeklyDone >= Quests.WEEKLY_GOAL && !weeklyClaimed) 1 else 0
     val eventClaimable: Boolean get() = event != null && Events.tiers.withIndex().any { (i, t) -> eventTokens >= t.tokens && i !in eventClaimed }
 }
 
+data class TrophyUi(val trophy: Trophy, val value: Long, val reached: Int, val claimed: Int)
+
 @HiltViewModel
 class TownViewModel @Inject constructor(
-    levels: LevelRepository,
+    private val levels: LevelRepository,
     private val player: PlayerRepository,
     private val ads: Ads,
     private val store: Store,
@@ -113,6 +129,15 @@ class TownViewModel @Inject constructor(
         ads.showRewarded(AdPlacement.DOUBLE_GIFT) {
             viewModelScope.launch { player.doubleDailyGift()?.let { openedChest.value = it } }
         }
+    }
+
+    /** Finds today's challenge level, then opens it. */
+    fun openDaily(onReady: (levelId: Int) -> Unit) {
+        viewModelScope.launch { onReady(player.dailyLevel(levels.levelCount())) }
+    }
+
+    fun claimTrophy(t: Trophy) {
+        viewModelScope.launch { player.claimTrophy(t)?.let { openedChest.value = Reward(coins = it) } }
     }
 
     /** The piggy bank is broken with a purchase; the coins arrive when Google Play confirms it. */
@@ -227,6 +252,13 @@ class TownViewModel @Inject constructor(
             debugEvent = p.debugEvent,
             giftDoublable = DailyGift.canDouble(p, today),
             starterPackOffer = Purchases.canBuy(p, Catalog.STARTER_PACK),
+            dailyUnlocked = DailyChallenge.unlocked(p),
+            dailyDone = DailyChallenge.doneToday(p, today),
+            dailyStreak = DailyChallenge.streak(p, today),
+            dailyCoins = DailyChallenge.coinsFor(DailyChallenge.streak(p, today) + 1),
+            rushUnlocked = TimeRush.unlocked(p),
+            rushBest = p.stats.bestRush,
+            trophies = Trophy.entries.map { TrophyUi(it, it.value(p), Trophies.reached(p, it), Trophies.claimed(p, it)) },
         )
     }
 }

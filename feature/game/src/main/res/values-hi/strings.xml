@@ -117,4 +117,20 @@
     <string name="ad_extra_moves">+%1$d चालें (विज्ञापन देखें)</string>
     <string name="ad_double_coins">सिक्के दोगुने करें (विज्ञापन देखें)</string>
     <string name="win_coins_doubled">सिक्के दोगुने हो गए!</string>
+
+    <!-- 1.1: modes, trophies, rotation -->
+    <string name="mode_rush_title">टाइम रश</string>
+    <string name="mode_daily_title">रोज़ की चुनौती</string>
+    <string name="game_time">सेकंड</string>
+    <string name="rush_best">सबसे अच्छा स्कोर: %1$d</string>
+    <string name="rush_time_bonus">+%1$s से.</string>
+    <string name="rush_start_hint">घड़ी आपके पहले मैच से शुरू होती है। स्पेशल और लंबी चेन समय बढ़ाते हैं!</string>
+    <string name="rush_over_title">समय खत्म!</string>
+    <string name="rush_new_best">नया सबसे अच्छा स्कोर!</string>
+    <string name="rush_no_coins">आज के टाइम रश सिक्के आप ले चुके हैं। अपने सबसे अच्छे स्कोर के लिए खेलते रहें!</string>
+    <string name="play_again">फिर से खेलें</string>
+    <string name="result_home">शहर वापस जाएँ</string>
+    <string name="daily_win_title">चुनौती पूरी!</string>
+    <string name="daily_next">नई चुनौती के लिए कल फिर आएँ।</string>
+    <string name="tip_tap_special">सुझाव: स्पेशल को चलाने के लिए उस पर दो बार टैप करें</string>
 </resources>

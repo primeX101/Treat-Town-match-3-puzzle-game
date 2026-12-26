@@ -66,6 +66,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.adityamathur.treattown.core.data.Ads
 import com.adityamathur.treattown.core.data.EventTheme
+import com.adityamathur.treattown.core.data.ScreenRotation
 import com.adityamathur.treattown.core.data.Store
 import com.adityamathur.treattown.core.data.GameSettings
 import com.adityamathur.treattown.core.data.PlayerRepository
@@ -201,6 +202,31 @@ fun SettingsScreen(onBack: () -> Unit, links: SettingsLinks, debugTools: Boolean
         Section(stringResource(R.string.settings_language)) {
             val current = AppLanguages.normalize(AppLanguages.current())
             LinkRow(stringResource(R.string.settings_language), languageName(current)) { languageDialog = true }
+        }
+
+        Section(stringResource(R.string.settings_rotation)) {
+            ScreenRotation.entries.forEach { r ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .selectable(selected = s.rotation == r, role = Role.RadioButton) { viewModel.update { it.copy(rotation = r) } },
+                ) {
+                    RadioButton(selected = s.rotation == r, onClick = null)
+                    Spacer(Modifier.size(12.dp))
+                    Text(
+                        stringResource(
+                            when (r) {
+                                ScreenRotation.AUTO -> R.string.settings_rotation_auto
+                                ScreenRotation.PORTRAIT -> R.string.settings_rotation_portrait
+                                ScreenRotation.LANDSCAPE -> R.string.settings_rotation_landscape
+                            },
+                        ),
+                        color = Cocoa,
+                    )
+                }
+            }
         }
 
         Section(stringResource(R.string.settings_section_accessibility)) {

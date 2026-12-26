@@ -189,4 +189,36 @@
     <string name="shop_boosters_large">हर बूस्टर के 5 + 500 सिक्के</string>
     <string name="shop_note">हर चीज़ में साफ़ लिखा है कि आपको क्या मिलेगा। खरीदारी Google Play से होती है।</string>
     <string name="shop_thanks">धन्यवाद!</string>
+
+    <!-- 1.1: modes, trophies, rotation -->
+    <string name="mode_daily">रोज़ की चुनौती</string>
+    <string name="mode_rush">टाइम रश</string>
+    <string name="mode_locked">लेवल %1$d पर खुलेगा</string>
+    <string name="mode_daily_reward">आज %1$d सिक्के जीतें</string>
+    <string name="mode_daily_done">पूरा! लगातार दिन: %1$d</string>
+    <string name="mode_rush_text">60 सेकंड। आप कितना स्कोर कर सकते हैं?</string>
+    <string name="mode_rush_best">सबसे अच्छा स्कोर: %1$d</string>
+    <string name="feature_trophies">ट्रॉफ़ियाँ</string>
+    <string name="trophy_explorer">खोजी</string>
+    <string name="trophy_explorer_text">%1$d लेवल पार करें</string>
+    <string name="trophy_stars">स्टार संग्राहक</string>
+    <string name="trophy_stars_text">लेवल के %1$d स्टार कमाएँ</string>
+    <string name="trophy_desserts">मीठे का शौकीन</string>
+    <string name="trophy_desserts_text">%1$d मिठाइयाँ हटाएँ</string>
+    <string name="trophy_specials">आतिशबाज़ी</string>
+    <string name="trophy_specials_text">%1$d स्पेशल इस्तेमाल करें</string>
+    <string name="trophy_combos">कॉम्बो शेफ़</string>
+    <string name="trophy_combos_text">दो स्पेशल %1$d बार मिलाएँ</string>
+    <string name="trophy_obstacles">सफ़ाई अभियान</string>
+    <string name="trophy_obstacles_text">रुकावटों की %1$d परतें तोड़ें</string>
+    <string name="trophy_town">शहर निर्माता</string>
+    <string name="trophy_town_text">%1$d जगहें ठीक करें</string>
+    <string name="trophy_daily">रोज़ का हीरो</string>
+    <string name="trophy_daily_text">रोज़ की %1$d चुनौतियाँ जीतें</string>
+    <string name="trophy_rush">तेज़ रफ़्तार</string>
+    <string name="trophy_rush_text">टाइम रश में %1$d स्कोर करें</string>
+    <string name="settings_rotation">स्क्रीन रोटेशन</string>
+    <string name="settings_rotation_auto">फ़ोन के साथ घूमे</string>
+    <string name="settings_rotation_portrait">हमेशा सीधी</string>
+    <string name="settings_rotation_landscape">हमेशा आड़ी</string>
 </resources>

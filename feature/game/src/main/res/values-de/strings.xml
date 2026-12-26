@@ -117,4 +117,20 @@
     <string name="ad_extra_moves">+%1$d Züge (Werbung ansehen)</string>
     <string name="ad_double_coins">Münzen verdoppeln (Werbung ansehen)</string>
     <string name="win_coins_doubled">Münzen verdoppelt!</string>
+
+    <!-- 1.1: modes, trophies, rotation -->
+    <string name="mode_rush_title">Zeitrausch</string>
+    <string name="mode_daily_title">Tagesaufgabe</string>
+    <string name="game_time">Sekunden</string>
+    <string name="rush_best">Bestwert: %1$d</string>
+    <string name="rush_time_bonus">+%1$s s</string>
+    <string name="rush_start_hint">Die Uhr startet mit deiner ersten Reihe. Spezialteile und lange Ketten bringen Zeit!</string>
+    <string name="rush_over_title">Zeit abgelaufen!</string>
+    <string name="rush_new_best">Neuer Bestwert!</string>
+    <string name="rush_no_coins">Die heutigen Münzen für diesen Modus hast du schon. Spiel weiter für deinen Bestwert!</string>
+    <string name="play_again">Nochmal spielen</string>
+    <string name="result_home">Zurück zur Stadt</string>
+    <string name="daily_win_title">Aufgabe geschafft!</string>
+    <string name="daily_next">Morgen wartet eine neue auf dich.</string>
+    <string name="tip_tap_special">Tipp: Tippe zweimal auf ein Spezialteil, um es zu zünden</string>
 </resources>

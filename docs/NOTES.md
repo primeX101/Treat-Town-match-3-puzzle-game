@@ -416,3 +416,35 @@ without Firebase, without Google Play and offline: it just does less.
   short descriptions checked under 80 characters, screenshot and feature graphic ideas,
   internal → closed (12 testers, 14 days) → production) and `docs/PRIVACY_POLICY.md`
   (template matching the Data safety answers).
+
+## Version 1.1: rotation, new modes, trophies and fixes
+
+- **Rotation and full screen:** the app turns with the phone (`MainActivity`, "Screen
+  rotation" in Settings: turn with the phone, always upright, always sideways). "Turn with
+  the phone" also works when the phone's own rotation lock is on. The activity handles the
+  rotation itself (`configChanges`), so a move keeps animating and the Time Rush clock keeps
+  its time. System bars are hidden; a swipe from the edge shows them. The game and the town
+  have their own landscape layouts, and the board takes the largest size that fits.
+- **Time Rush** (from level 5, `TimeRush` in `core:data/Modes.kt`): 60 seconds, no move
+  limit, no lives. The clock starts with the first move and stops while paused or in the
+  background. Each special made adds 1.5 s, a cascade of 3 or more adds 1 s, never above 60 s.
+  The first 3 runs a day pay coins (score / 200, at most 80).
+- **Daily Challenge** (from level 8, `DailyChallenge`): one tuned level a day with a fixed
+  board and 3 extra moves, picked from levels the player has reached. No lives needed. The
+  first win pays 80 coins, +20 per day in a row, up to 200.
+- **Trophies** (`Trophies`): 9 trophies with 3 tiers each (50 / 150 / 400 coins), fed by
+  lifetime counters that start at 0 with this version (levels, stars and town tasks count
+  from the beginning).
+- **Playing feel:** tap a special twice to set it off (costs a move); a swipe made while
+  treats are still falling plays when the board is still, if the two treats are still
+  neighbours and the swap is valid; score pop-ups; the score counts up; the moves badge turns
+  red at 5; the pressed treat grows.
+- **Analytics:** new event `mode_end` (mode, won, score, stars).
+- **Fixed:** quitting a level could lose the result because saving was cancelled with the
+  screen; a double tap on Try again could use two lives; a double tap on Map or Next could
+  leave a blank screen or open a popup twice; the hint search could run at the same time as a
+  move on the engine; Hand Swap putting a gift box on the bottom row did not deliver it; syrup
+  could cover every treat; tall boards and cards were cut off on short screens; the Day 7
+  gift text was cut off; boosters showed "0" while loading and flashed grey on every move.
+- **Tests:** `AllLevelsStressTest` plays all 120 levels with random swaps, taps and boosters
+  and compares the animation with the engine after every turn.

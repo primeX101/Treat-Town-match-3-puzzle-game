@@ -189,4 +189,36 @@
     <string name="shop_boosters_large">Je 5 von jedem Booster + 500 Münzen</string>
     <string name="shop_note">Jeder Artikel zeigt genau, was du bekommst. Käufe werden von Google Play abgewickelt.</string>
     <string name="shop_thanks">Danke!</string>
+
+    <!-- 1.1: modes, trophies, rotation -->
+    <string name="mode_daily">Tagesaufgabe</string>
+    <string name="mode_rush">Zeitrausch</string>
+    <string name="mode_locked">Ab Level %1$d</string>
+    <string name="mode_daily_reward">Heute %1$d Münzen gewinnen</string>
+    <string name="mode_daily_done">Geschafft! Tage in Folge: %1$d</string>
+    <string name="mode_rush_text">60 Sekunden. Wie weit kommst du?</string>
+    <string name="mode_rush_best">Bestwert: %1$d</string>
+    <string name="feature_trophies">Trophäen</string>
+    <string name="trophy_explorer">Entdecker</string>
+    <string name="trophy_explorer_text">Schaffe %1$d Level</string>
+    <string name="trophy_stars">Sternensammler</string>
+    <string name="trophy_stars_text">Verdiene %1$d Levelsterne</string>
+    <string name="trophy_desserts">Naschkatze</string>
+    <string name="trophy_desserts_text">Entferne %1$d Leckereien</string>
+    <string name="trophy_specials">Feuerwerk</string>
+    <string name="trophy_specials_text">Setze %1$d Spezialteile ein</string>
+    <string name="trophy_combos">Kombo-Koch</string>
+    <string name="trophy_combos_text">Tausche %1$d-mal zwei Spezialteile miteinander</string>
+    <string name="trophy_obstacles">Frühjahrsputz</string>
+    <string name="trophy_obstacles_text">Zerbrich %1$d Hindernisschichten</string>
+    <string name="trophy_town">Stadtbauer</string>
+    <string name="trophy_town_text">Repariere %1$d Orte</string>
+    <string name="trophy_daily">Tagesheld</string>
+    <string name="trophy_daily_text">Gewinne %1$d Tagesaufgaben</string>
+    <string name="trophy_rush">Blitzschnell</string>
+    <string name="trophy_rush_text">Erziele %1$d Punkte im Zeitrausch</string>
+    <string name="settings_rotation">Bildschirmdrehung</string>
+    <string name="settings_rotation_auto">Mit dem Telefon drehen</string>
+    <string name="settings_rotation_portrait">Immer hochkant</string>
+    <string name="settings_rotation_landscape">Immer quer</string>
 </resources>

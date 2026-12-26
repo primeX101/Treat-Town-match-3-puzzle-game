@@ -1,11 +1,15 @@
 package com.adityamathur.treattown
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -13,6 +17,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.adityamathur.treattown.audio.MusicPlayer
 import com.adityamathur.treattown.core.data.Analytics
 import com.adityamathur.treattown.core.data.PlayerRepository
+import com.adityamathur.treattown.core.data.ScreenRotation
 import com.adityamathur.treattown.core.data.Store
 import com.adityamathur.treattown.core.data.Track
 import com.adityamathur.treattown.navigation.TreatTownNavHost
@@ -63,6 +68,16 @@ class MainActivity : AppCompatActivity() {
             updates.check(updateLauncher)
             trackNotificationOpen(intent)
         }
+        // Rotation follows the Settings choice. "Auto" turns with the phone to use the whole screen.
+        lifecycleScope.launch {
+            player.settings.map { it.rotation }.distinctUntilChanged().collect { r ->
+                requestedOrientation = when (r) {
+                    ScreenRotation.AUTO -> ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+                    ScreenRotation.PORTRAIT -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                    ScreenRotation.LANDSCAPE -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                }
+            }
+        }
         // Music follows the Settings switch while the app is on screen.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -72,6 +87,16 @@ class MainActivity : AppCompatActivity() {
                     music.pause()
                 }
             }
+        }
+    }
+
+    /** Full screen: the system bars hide and slide back in with a swipe from the edge. */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) return
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars())
         }
     }
 

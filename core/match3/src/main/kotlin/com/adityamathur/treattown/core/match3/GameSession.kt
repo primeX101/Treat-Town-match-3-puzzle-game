@@ -101,6 +101,27 @@ class GameSession private constructor(
         return finishTurn(move, before)
     }
 
+    fun positionOf(tileId: Int): Pos? = engine.boardCopy().positionOf(tileId)
+
+    /** Tapping a special sets it off where it stands. Costs a move, like a swap. */
+    fun activateSpecial(p: Pos): TurnResult {
+        if (status != SessionStatus.PLAYING) return TurnResult(false, emptyList(), status, null, 0)
+        val before = remainingByGoal()
+        val move = engine.activateSpecial(p)
+        if (!move.valid) return TurnResult(false, move.events, status, move, 0)
+        movesLeft--
+        movesUsed++
+        return finishTurn(move, before)
+    }
+
+    /** Timed modes: the clock ran out. The score decides the stars. */
+    fun finishTimed() {
+        if (status == SessionStatus.PLAYING) {
+            movesLeft = 0
+            status = SessionStatus.WON
+        }
+    }
+
     /** Hammer booster: breaks one tile or obstacle layer without using a move. */
     fun useHammer(p: Pos): TurnResult {
         if (status != SessionStatus.PLAYING) return TurnResult(false, emptyList(), status, null, 0)
@@ -166,7 +187,8 @@ class GameSession private constructor(
             bonusMoves = movesLeft
             if (bonusMoves > 0) events += treatBonus(bonusMoves)
             movesLeft = 0
-        } else if (movesLeft <= 0) {
+        } else if (movesLeft <= 0 || !engine.hasAnyAction()) {
+            // Out of moves, or a dead board that even a shuffle cannot save.
             status = SessionStatus.FAILED
         }
         return TurnResult(true, events, status, move, bonusMoves)

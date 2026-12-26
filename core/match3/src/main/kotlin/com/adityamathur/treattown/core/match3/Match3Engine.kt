@@ -164,12 +164,33 @@ class Match3Engine private constructor(
                 applyGroups(groups)
                 finish()
             }
-            cascade(ctx, startDepth = 1)
-        } else {
-            shuffleIfNeeded(ctx.events)
         }
+        // Settle even without a match: a gift box swapped onto the bottom row leaves now.
+        cascade(ctx, startDepth = 1)
         return ctx.result(valid = true)
     }
+
+    /**
+     * Sets off a special where it stands (the player taps it) instead of swapping it. Counts
+     * as a normal move, so syrup may spread. Chained specials must be freed first.
+     */
+    fun activateSpecial(p: Pos): MoveResult {
+        val ctx = MoveContext()
+        if (!canActivate(p)) return ctx.result(valid = false)
+        Step(ctx, depth = 1).apply {
+            hit(p)
+            finish()
+        }
+        cascade(ctx, startDepth = 1)
+        endOfTurn(ctx)
+        return ctx.result(valid = true)
+    }
+
+    fun canActivate(p: Pos): Boolean =
+        board.isPlayable(p) && !board.isChained(p) && board[p]?.let { it.isSpecial && !it.armed } == true
+
+    /** False only on a dead board (for example, syrup covered every tile). */
+    fun hasAnyAction(): Boolean = hasValidMove() || board.playablePositions.any(::canActivate)
 
     /** Shuffle booster: rearranges the movable tiles now (no ready-made matches, a move left). */
     fun shuffleBooster(): MoveResult {
@@ -264,6 +285,8 @@ class Match3Engine private constructor(
         if (ctx.syrupDamaged) return
         val sources = board.playablePositions.filter { board.blocker(it)?.type == ObstacleType.SYRUP }
         if (sources.isEmpty()) return
+        // Never swallow the last few treats: that could leave a board nobody can play.
+        if (board.playablePositions.count { board[it]?.isPlain == true } <= MIN_PLAIN_FOR_SPREAD) return
         val options = sources.flatMap { s ->
             s.neighbours().filter { n ->
                 board.isPlayable(n) && board.blocker(n) == null && !board.isChained(n) && board[n]?.isPlain == true
@@ -783,6 +806,7 @@ class Match3Engine private constructor(
     companion object {
         private const val MAX_CASCADE_STEPS = 500
         private const val SHUFFLE_ATTEMPTS = 200
+        private const val MIN_PLAIN_FOR_SPREAD = 8
         private const val GENERATION_ATTEMPTS = 100
 
         /**

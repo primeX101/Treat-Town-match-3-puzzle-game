@@ -117,4 +117,20 @@
     <string name="ad_extra_moves">+%1$d langkah (tonton iklan)</string>
     <string name="ad_double_coins">Gandakan koinmu (tonton iklan)</string>
     <string name="win_coins_doubled">Koin digandakan!</string>
+
+    <!-- 1.1: modes, trophies, rotation -->
+    <string name="mode_rush_title">Kejar Waktu</string>
+    <string name="mode_daily_title">Tantangan Harian</string>
+    <string name="game_time">Detik</string>
+    <string name="rush_best">Skor terbaik: %1$d</string>
+    <string name="rush_time_bonus">+%1$s dtk</string>
+    <string name="rush_start_hint">Waktu mulai dari padanan pertamamu. Spesial dan rantai panjang menambah waktu!</string>
+    <string name="rush_over_title">Waktu habis!</string>
+    <string name="rush_new_best">Skor terbaik baru!</string>
+    <string name="rush_no_coins">Koin hari ini untuk mode ini sudah kamu dapatkan. Terus main demi skor terbaik!</string>
+    <string name="play_again">Main lagi</string>
+    <string name="result_home">Kembali ke kota</string>
+    <string name="daily_win_title">Tantangan selesai!</string>
+    <string name="daily_next">Kembali besok untuk tantangan baru.</string>
+    <string name="tip_tap_special">Tips: ketuk spesial dua kali untuk mengaktifkannya</string>
 </resources>

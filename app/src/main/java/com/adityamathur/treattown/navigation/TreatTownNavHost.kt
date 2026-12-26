@@ -22,6 +22,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavHostController
+import com.adityamathur.treattown.core.data.GameMode
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.adityamathur.treattown.BuildConfig
@@ -55,14 +59,15 @@ fun TreatTownNavHost(updates: InAppUpdates) {
     Box(Modifier.fillMaxSize()) {
         NavHost(navController = nav, startDestination = TownRoute) {
             townScreen(
-                onPlay = { level -> nav.navigate(LevelStartRoute(level)) },
-                onMap = { nav.navigate(MapRoute) },
-                onSettings = { nav.navigate(SettingsRoute) },
-                onShop = { nav.navigate(ShopRoute) },
-                debugTools = DebugTools.ENABLED,
+                onPlay = { level -> nav.once { navigate(LevelStartRoute(level)) } },
+                onMap = { nav.once { navigate(MapRoute) } },
+                onSettings = { nav.once { navigate(SettingsRoute) } },
+                onShop = { nav.once { navigate(ShopRoute) } },
+                onDaily = { level -> nav.once { navigate(GameRoute(level, mode = GameMode.DAILY.name)) } },
+                onRush = { nav.once { navigate(GameRoute(levelId = 0, mode = GameMode.RUSH.name)) } },
             )
             settingsScreen(
-                onBack = { nav.popBackStack() },
+                onBack = { nav.once { popBackStack() } },
                 links = SettingsLinks(
                     privacyPolicyUrl = BuildConfig.PRIVACY_POLICY_URL,
                     supportEmail = BuildConfig.SUPPORT_EMAIL,
@@ -70,24 +75,30 @@ fun TreatTownNavHost(updates: InAppUpdates) {
                 ),
                 debugTools = DebugTools.ENABLED,
             )
-            shopScreen(onBack = { nav.popBackStack() }, debugTools = DebugTools.ENABLED)
+            shopScreen(onBack = { nav.once { popBackStack() } }, debugTools = DebugTools.ENABLED)
             mapScreen(
-                onLevelSelected = { level -> nav.navigate(LevelStartRoute(level)) },
+                onLevelSelected = { level -> nav.once { navigate(LevelStartRoute(level)) } },
                 onDebugTools = if (DebugTools.ENABLED) ({ nav.navigate(DebugTools.entryRoute) }) else null,
             )
             levelStartDialog(
                 onPlay = { level, specials ->
-                    nav.navigate(GameRoute(level, startSpecials = specials)) {
-                        popUpTo<LevelStartRoute> { inclusive = true }
+                    // Not once(): the life is already spent, so this must open even if the
+                    // player switched apps meanwhile. Skipped only if the popup is gone.
+                    if (nav.currentDestination?.hasRoute<LevelStartRoute>() == true) {
+                        nav.navigate(GameRoute(level, startSpecials = specials)) {
+                            popUpTo<LevelStartRoute> { inclusive = true }
+                        }
                     }
                 },
-                onDismiss = { nav.popBackStack() },
+                onDismiss = { nav.once { popBackStack() } },
             )
             gameScreen(
-                onExit = { nav.popBackStack() },
+                onExit = { nav.once { popBackStack() } },
                 onNextLevel = { current ->
-                    nav.navigate(LevelStartRoute(current + 1)) {
-                        popUpTo<GameRoute> { inclusive = true }
+                    nav.once {
+                        navigate(LevelStartRoute(current + 1)) {
+                            popUpTo<GameRoute> { inclusive = true }
+                        }
                     }
                 },
             )
@@ -95,6 +106,14 @@ fun TreatTownNavHost(updates: InAppUpdates) {
         }
         if (updateReady) UpdateBanner(onRestart = updates::install, modifier = Modifier.align(Alignment.BottomCenter))
     }
+}
+
+/**
+ * Runs a navigation only while its screen is in front. The first tap starts the transition,
+ * so a quick second tap does nothing (it used to open screens twice or pop past the town).
+ */
+private inline fun NavHostController.once(action: NavHostController.() -> Unit) {
+    if (currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED) action()
 }
 
 /** A flexible update finished downloading: one tap restarts into the new version. */

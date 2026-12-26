@@ -6,6 +6,7 @@ import com.adityamathur.treattown.core.match3.BoardEvent
 import com.adityamathur.treattown.core.match3.Move
 import com.adityamathur.treattown.core.match3.ObstacleType
 import com.adityamathur.treattown.core.match3.Pos
+import com.adityamathur.treattown.core.match3.Scoring
 import com.adityamathur.treattown.core.match3.SpecialType
 import com.adityamathur.treattown.core.match3.Tile
 import com.adityamathur.treattown.core.match3.TileColor
@@ -58,6 +59,16 @@ class Particle(
     var ageMs = 0f
     var angle = 0f
     val progress: Float get() = (ageMs / lifeMs).coerceIn(0f, 1f)
+}
+
+/** "+120" floating up from where treats were cleared. Position in cell units. */
+class ScorePopup(val x: Float, val y: Float, val points: Int, val big: Boolean) {
+    var ageMs = 0f
+    val progress: Float get() = (ageMs / DURATION_MS).coerceIn(0f, 1f)
+
+    companion object {
+        const val DURATION_MS = 850f
+    }
 }
 
 enum class CalloutKind { YUM, AWESOME, INCREDIBLE, TREAT_TASTIC, TREAT_BONUS }
@@ -114,6 +125,7 @@ class BoardAnimator {
     var maxParticles = MAX_PARTICLES
 
     val particles = ArrayList<Particle>()
+    val popups = ArrayList<ScorePopup>()
     private val random = java.util.Random(11)
 
     /** Screen shake: strength in cells, decaying over [shakeLeftMs]. */
@@ -156,7 +168,7 @@ class BoardAnimator {
 
     val isIdle: Boolean get() = current == null && phases.isEmpty()
     val hasActiveEffects: Boolean
-        get() = effects.isNotEmpty() || callout != null || hint != null || particles.isNotEmpty() || shakeLeftMs > 0f
+        get() = effects.isNotEmpty() || callout != null || hint != null || particles.isNotEmpty() || popups.isNotEmpty() || shakeLeftMs > 0f
 
     fun isPlayable(row: Int, col: Int): Boolean =
         row in 0 until rows && col in 0 until cols && mask[row * cols + col]
@@ -168,6 +180,7 @@ class BoardAnimator {
         tiles.clear()
         effects.clear()
         particles.clear()
+        popups.clear()
         shakeLeftMs = 0f
         callout = null
         hint = null
@@ -230,6 +243,10 @@ class BoardAnimator {
             }
             particles.removeAll { it.ageMs >= it.lifeMs }
         }
+        if (popups.isNotEmpty()) {
+            popups.forEach { it.ageMs += dtMs }
+            popups.removeAll { it.ageMs >= ScorePopup.DURATION_MS }
+        }
         if (shakeLeftMs > 0f) {
             shakeLeftMs -= dtMs
             shakeAgeMs += dtMs
@@ -275,6 +292,7 @@ class BoardAnimator {
         while (!isIdle) advance(10_000f)
         effects.clear()
         particles.clear()
+        popups.clear()
         shakeLeftMs = 0f
         callout = null
     }
@@ -287,7 +305,7 @@ class BoardAnimator {
         private const val REDUCED_MOTION_SPEED = 1.6f
     }
 
-    internal fun tileIdAt(p: Pos): Int? = tiles.values.firstOrNull {
+    fun tileIdAt(p: Pos): Int? = tiles.values.firstOrNull {
         it.row.roundToInt() == p.row && it.col.roundToInt() == p.col
     }?.tile?.id
 
@@ -396,11 +414,17 @@ internal class ActivationPhase(private val event: BoardEvent.SpecialActivated) :
     override fun update(a: BoardAnimator, t: Float) = Unit
 }
 
-internal class ClearPhase : Phase(160f) {
+internal class ClearPhase(private val depth: Int) : Phase(160f) {
     val ids = ArrayList<Int>()
 
     override fun start(a: BoardAnimator) {
         // Fewer bits per tile when a lot clears at once (rainbows, combos).
+        val tiles = ids.mapNotNull { a.tiles[it] }
+        if (tiles.isNotEmpty()) {
+            val x = tiles.sumOf { it.col.toDouble() }.toFloat() / tiles.size + 0.5f
+            val y = tiles.sumOf { it.row.toDouble() }.toFloat() / tiles.size + 0.5f
+            a.popups += ScorePopup(x, y, tiles.size * Scoring.TILE_POINTS * depth, big = tiles.size >= 8 || depth >= 3)
+        }
         val each = if (ids.size > 20) 3 else 6
         ids.forEach { id -> a.tiles[id]?.let { a.burst(it.row, it.col, it.tile.color, each) } }
     }
@@ -608,7 +632,7 @@ internal class PhaseBuilder(private val out: ArrayDeque<Phase>) {
                     lastDepth = e.depth
                 }
                 is BoardEvent.SpecialActivated -> add(ActivationPhase(e), e)
-                is BoardEvent.TilesCleared -> add(ClearPhase().also { p -> e.tiles.mapTo(p.ids) { it.tile.id } }, e)
+                is BoardEvent.TilesCleared -> add(ClearPhase(e.depth).also { p -> e.tiles.mapTo(p.ids) { it.tile.id } }, e)
                 is BoardEvent.SpecialCreated -> {
                     val last = out.lastOrNull()
                     if (last is CreatePhase) {

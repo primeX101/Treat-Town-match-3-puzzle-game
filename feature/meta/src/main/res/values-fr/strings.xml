@@ -189,4 +189,36 @@
     <string name="shop_boosters_large">5 de chaque bonus + 500 pièces</string>
     <string name="shop_note">Chaque article indique exactement ce que vous obtenez. Les achats sont traités par Google Play.</string>
     <string name="shop_thanks">Merci !</string>
+
+    <!-- 1.1: modes, trophies, rotation -->
+    <string name="mode_daily">Défi du jour</string>
+    <string name="mode_rush">Contre-la-montre</string>
+    <string name="mode_locked">S’ouvre au niveau %1$d</string>
+    <string name="mode_daily_reward">Gagnez %1$d pièces aujourd’hui</string>
+    <string name="mode_daily_done">Réussi ! Jours d’affilée : %1$d</string>
+    <string name="mode_rush_text">60 secondes. Jusqu’où irez-vous ?</string>
+    <string name="mode_rush_best">Meilleur score : %1$d</string>
+    <string name="feature_trophies">Trophées</string>
+    <string name="trophy_explorer">Explorateur</string>
+    <string name="trophy_explorer_text">Réussissez %1$d niveaux</string>
+    <string name="trophy_stars">Collectionneur d’étoiles</string>
+    <string name="trophy_stars_text">Gagnez %1$d étoiles de niveau</string>
+    <string name="trophy_desserts">Bec sucré</string>
+    <string name="trophy_desserts_text">Enlevez %1$d douceurs</string>
+    <string name="trophy_specials">Feux d’artifice</string>
+    <string name="trophy_specials_text">Utilisez %1$d spéciaux</string>
+    <string name="trophy_combos">Chef des combos</string>
+    <string name="trophy_combos_text">Échangez deux spéciaux ensemble %1$d fois</string>
+    <string name="trophy_obstacles">Grand ménage</string>
+    <string name="trophy_obstacles_text">Cassez %1$d couches d’obstacles</string>
+    <string name="trophy_town">Bâtisseur</string>
+    <string name="trophy_town_text">Restaurez %1$d lieux</string>
+    <string name="trophy_daily">Héros du jour</string>
+    <string name="trophy_daily_text">Réussissez %1$d défis du jour</string>
+    <string name="trophy_rush">Éclair</string>
+    <string name="trophy_rush_text">Marquez %1$d points en Contre-la-montre</string>
+    <string name="settings_rotation">Rotation de l’écran</string>
+    <string name="settings_rotation_auto">Suivre le téléphone</string>
+    <string name="settings_rotation_portrait">Toujours en portrait</string>
+    <string name="settings_rotation_landscape">Toujours en paysage</string>
 </resources>

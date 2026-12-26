@@ -4,7 +4,7 @@ Offline-first match-3 puzzle game for Android (Google Play). Lily inherits her
 grandmother's run-down dessert town and restores it district by district.
 
 - Application ID: `com.adityamathur.treattown` (debug builds add `.debug`)
-- Kotlin, Jetpack Compose (Material 3), single Activity, portrait, edge-to-edge
+- Kotlin, Jetpack Compose (Material 3), single Activity, portrait and landscape, full screen
 - minSdk 24, targetSdk 36, compileSdk 36
 
 ## Status
@@ -21,6 +21,7 @@ grandmother's run-down dessert town and restores it district by district.
 | M7 | Game feel, tutorials, 9 languages, accessibility, full Settings | Done |
 | M8 | Billing, AdMob + UMP, Firebase, In-App Review/Updates, Shop | Done |
 | M9 | Release hardening, signing, Play Store checklist | Done |
+| 1.1 | Auto-rotate, Time Rush, Daily Challenge, trophies, bug fixes | Done |
 
 Engine rules and design decisions: `docs/NOTES.md` → "Engine rules".
 

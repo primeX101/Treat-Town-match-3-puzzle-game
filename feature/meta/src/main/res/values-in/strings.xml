@@ -189,4 +189,36 @@
     <string name="shop_boosters_large">5 dari setiap penguat + 500 koin</string>
     <string name="shop_note">Setiap item menunjukkan persis apa yang kamu dapat. Pembelian diproses oleh Google Play.</string>
     <string name="shop_thanks">Terima kasih!</string>
+
+    <!-- 1.1: modes, trophies, rotation -->
+    <string name="mode_daily">Tantangan Harian</string>
+    <string name="mode_rush">Kejar Waktu</string>
+    <string name="mode_locked">Terbuka di level %1$d</string>
+    <string name="mode_daily_reward">Menangkan %1$d koin hari ini</string>
+    <string name="mode_daily_done">Selesai! Hari berturut-turut: %1$d</string>
+    <string name="mode_rush_text">60 detik. Sejauh mana kamu bisa?</string>
+    <string name="mode_rush_best">Skor terbaik: %1$d</string>
+    <string name="feature_trophies">Trofi</string>
+    <string name="trophy_explorer">Penjelajah</string>
+    <string name="trophy_explorer_text">Selesaikan %1$d level</string>
+    <string name="trophy_stars">Kolektor bintang</string>
+    <string name="trophy_stars_text">Raih %1$d bintang level</string>
+    <string name="trophy_desserts">Pencinta manis</string>
+    <string name="trophy_desserts_text">Hapus %1$d kue</string>
+    <string name="trophy_specials">Kembang api</string>
+    <string name="trophy_specials_text">Pakai %1$d spesial</string>
+    <string name="trophy_combos">Koki kombo</string>
+    <string name="trophy_combos_text">Tukar dua spesial bersamaan %1$d kali</string>
+    <string name="trophy_obstacles">Bersih-bersih</string>
+    <string name="trophy_obstacles_text">Pecahkan %1$d lapisan rintangan</string>
+    <string name="trophy_town">Pembangun kota</string>
+    <string name="trophy_town_text">Pulihkan %1$d tempat</string>
+    <string name="trophy_daily">Pahlawan harian</string>
+    <string name="trophy_daily_text">Menangkan %1$d tantangan harian</string>
+    <string name="trophy_rush">Si kilat</string>
+    <string name="trophy_rush_text">Raih skor %1$d di Kejar Waktu</string>
+    <string name="settings_rotation">Rotasi layar</string>
+    <string name="settings_rotation_auto">Ikuti putaran ponsel</string>
+    <string name="settings_rotation_portrait">Selalu tegak</string>
+    <string name="settings_rotation_landscape">Selalu mendatar</string>
 </resources>

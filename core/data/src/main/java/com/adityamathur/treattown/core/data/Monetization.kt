@@ -227,5 +227,7 @@ object Track {
     fun adInterstitialShown(a: Analytics) = a.log("ad_interstitial_shown")
     fun iapPurchase(a: Analytics, sku: String, value: Double, currency: String) =
         a.log("iap_purchase", mapOf("sku" to sku, "value" to value, "currency" to currency))
+    fun modeEnd(a: Analytics, mode: GameMode, won: Boolean, score: Int, stars: Int) =
+        a.log("mode_end", mapOf("mode" to mode.name.lowercase(), "won" to won.toString(), "score" to score, "stars" to stars))
     fun notificationOpen(a: Analytics, type: String) = a.log("notification_open", mapOf("type" to type))
 }

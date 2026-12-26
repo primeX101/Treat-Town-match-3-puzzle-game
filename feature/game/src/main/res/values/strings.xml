@@ -119,4 +119,20 @@
     <string name="ad_extra_moves">+%1$d moves (watch an ad)</string>
     <string name="ad_double_coins">Double your coins (watch an ad)</string>
     <string name="win_coins_doubled">Coins doubled!</string>
+
+    <!-- 1.1: modes, trophies, rotation -->
+    <string name="mode_rush_title">Time Rush</string>
+    <string name="mode_daily_title">Daily Challenge</string>
+    <string name="game_time">Seconds</string>
+    <string name="rush_best">Best score: %1$d</string>
+    <string name="rush_time_bonus">+%1$s s</string>
+    <string name="rush_start_hint">The clock starts with your first match. Special pieces and long chains add time!</string>
+    <string name="rush_over_title">Time\'s up!</string>
+    <string name="rush_new_best">New best score!</string>
+    <string name="rush_no_coins">You already earned today\'s Time Rush coins. Keep playing for your best score!</string>
+    <string name="play_again">Play again</string>
+    <string name="result_home">Back to town</string>
+    <string name="daily_win_title">Challenge complete!</string>
+    <string name="daily_next">Come back tomorrow for a new one.</string>
+    <string name="tip_tap_special">Tip: tap a special piece twice to set it off</string>
 </resources>

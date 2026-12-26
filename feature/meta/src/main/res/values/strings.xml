@@ -206,4 +206,36 @@
     <string name="shop_boosters_large">5 of every booster + 500 coins</string>
     <string name="shop_note">Every item shows exactly what you get. Purchases are processed by Google Play.</string>
     <string name="shop_thanks">Thank you!</string>
+
+    <!-- 1.1: modes, trophies, rotation -->
+    <string name="mode_daily">Daily Challenge</string>
+    <string name="mode_rush">Time Rush</string>
+    <string name="mode_locked">Opens at level %1$d</string>
+    <string name="mode_daily_reward">Win %1$d coins today</string>
+    <string name="mode_daily_done">Done! Days in a row: %1$d</string>
+    <string name="mode_rush_text">60 seconds. How far can you go?</string>
+    <string name="mode_rush_best">Best score: %1$d</string>
+    <string name="feature_trophies">Trophies</string>
+    <string name="trophy_explorer">Explorer</string>
+    <string name="trophy_explorer_text">Beat %1$d levels</string>
+    <string name="trophy_stars">Star collector</string>
+    <string name="trophy_stars_text">Earn %1$d level stars</string>
+    <string name="trophy_desserts">Sweet tooth</string>
+    <string name="trophy_desserts_text">Clear %1$d treats</string>
+    <string name="trophy_specials">Fireworks</string>
+    <string name="trophy_specials_text">Use %1$d special pieces</string>
+    <string name="trophy_combos">Combo chef</string>
+    <string name="trophy_combos_text">Swap two specials together %1$d times</string>
+    <string name="trophy_obstacles">Spring clean</string>
+    <string name="trophy_obstacles_text">Break %1$d obstacle layers</string>
+    <string name="trophy_town">Town builder</string>
+    <string name="trophy_town_text">Restore %1$d places</string>
+    <string name="trophy_daily">Daily hero</string>
+    <string name="trophy_daily_text">Win %1$d daily challenges</string>
+    <string name="trophy_rush">Speedster</string>
+    <string name="trophy_rush_text">Score %1$d in Time Rush</string>
+    <string name="settings_rotation">Screen rotation</string>
+    <string name="settings_rotation_auto">Turn with the phone</string>
+    <string name="settings_rotation_portrait">Always upright</string>
+    <string name="settings_rotation_landscape">Always sideways</string>
 </resources>

@@ -189,4 +189,36 @@
     <string name="shop_boosters_large">5 de cada reforço + 500 moedas</string>
     <string name="shop_note">Cada item mostra exatamente o que você recebe. As compras são processadas pelo Google Play.</string>
     <string name="shop_thanks">Obrigado!</string>
+
+    <!-- 1.1: modes, trophies, rotation -->
+    <string name="mode_daily">Desafio diário</string>
+    <string name="mode_rush">Contra o tempo</string>
+    <string name="mode_locked">Abre no nível %1$d</string>
+    <string name="mode_daily_reward">Ganhe %1$d moedas hoje</string>
+    <string name="mode_daily_done">Feito! Dias seguidos: %1$d</string>
+    <string name="mode_rush_text">60 segundos. Até onde você vai?</string>
+    <string name="mode_rush_best">Melhor pontuação: %1$d</string>
+    <string name="feature_trophies">Troféus</string>
+    <string name="trophy_explorer">Explorador</string>
+    <string name="trophy_explorer_text">Passe %1$d níveis</string>
+    <string name="trophy_stars">Colecionador de estrelas</string>
+    <string name="trophy_stars_text">Ganhe %1$d estrelas de nível</string>
+    <string name="trophy_desserts">Formiguinha</string>
+    <string name="trophy_desserts_text">Elimine %1$d doces</string>
+    <string name="trophy_specials">Fogos de artifício</string>
+    <string name="trophy_specials_text">Use %1$d peças especiais</string>
+    <string name="trophy_combos">Chef dos combos</string>
+    <string name="trophy_combos_text">Combine dois especiais %1$d vezes</string>
+    <string name="trophy_obstacles">Faxina geral</string>
+    <string name="trophy_obstacles_text">Quebre %1$d camadas de obstáculos</string>
+    <string name="trophy_town">Construtor</string>
+    <string name="trophy_town_text">Restaure %1$d lugares</string>
+    <string name="trophy_daily">Herói diário</string>
+    <string name="trophy_daily_text">Vença %1$d desafios diários</string>
+    <string name="trophy_rush">Velocista</string>
+    <string name="trophy_rush_text">Faça %1$d pontos no Contra o tempo</string>
+    <string name="settings_rotation">Rotação da tela</string>
+    <string name="settings_rotation_auto">Girar com o celular</string>
+    <string name="settings_rotation_portrait">Sempre em pé</string>
+    <string name="settings_rotation_landscape">Sempre deitada</string>
 </resources>

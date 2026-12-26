@@ -117,4 +117,20 @@
     <string name="ad_extra_moves">+%1$d hamle (reklam izle)</string>
     <string name="ad_double_coins">Altınlarını ikiye katla (reklam izle)</string>
     <string name="win_coins_doubled">Altınlar ikiye katlandı!</string>
+
+    <!-- 1.1: modes, trophies, rotation -->
+    <string name="mode_rush_title">Zamana Karşı</string>
+    <string name="mode_daily_title">Günün Meydan Okuması</string>
+    <string name="game_time">Saniye</string>
+    <string name="rush_best">En iyi puan: %1$d</string>
+    <string name="rush_time_bonus">+%1$s sn</string>
+    <string name="rush_start_hint">Süre ilk eşleştirmenle başlar. Özel tatlılar ve uzun zincirler süre ekler!</string>
+    <string name="rush_over_title">Süre doldu!</string>
+    <string name="rush_new_best">Yeni rekor!</string>
+    <string name="rush_no_coins">Bu modun bugünkü altınlarını aldın. Rekorun için oynamaya devam et!</string>
+    <string name="play_again">Tekrar oyna</string>
+    <string name="result_home">Kasabaya dön</string>
+    <string name="daily_win_title">Meydan okuma tamam!</string>
+    <string name="daily_next">Yenisi için yarın tekrar gel.</string>
+    <string name="tip_tap_special">İpucu: özel bir tatlıyı patlatmak için iki kez dokun</string>
 </resources>

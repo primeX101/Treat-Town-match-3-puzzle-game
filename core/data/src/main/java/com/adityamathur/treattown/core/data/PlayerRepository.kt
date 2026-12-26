@@ -121,7 +121,32 @@ class PlayerRepository @Inject constructor(
     /** Adds what happened in a turn (specials used, desserts cleared, …) to the daily quests. */
     suspend fun recordQuestStats(stats: QuestStats) {
         if (stats == QuestStats()) return
-        store.updateData { p -> Quests.record(p, stats, clock.today()) }
+        store.updateData { p -> Quests.record(p, stats, clock.today()).let { it.copy(stats = it.stats + stats) } }
+    }
+
+    // ------------------------------------------------------------ daily challenge, time rush, trophies
+
+    /** Today's challenge level (picked once a day). */
+    suspend fun dailyLevel(levelCount: Int): Int =
+        store.updateData { p -> DailyChallenge.rollover(p, clock.today(), levelCount) }.dailyLevel
+
+    /** Coins for today's first win; 0 for a replay. [day] is the day the board belongs to. */
+    suspend fun recordDailyWin(day: Long): Int {
+        var coins = 0
+        store.updateData { p -> DailyChallenge.win(p, day)?.also { coins = it.second }?.first ?: p }
+        return coins
+    }
+
+    suspend fun recordRush(score: Int): RushResult {
+        var result: RushResult? = null
+        store.updateData { p -> TimeRush.finish(p, score, clock.today()).also { result = it }.progress }
+        return result!!
+    }
+
+    suspend fun claimTrophy(t: Trophy): Int? {
+        var coins: Int? = null
+        store.updateData { p -> Trophies.claim(p, t)?.also { coins = it.second }?.first ?: p }
+        return coins
     }
 
     /** Makes sure today's quests exist (called when the quests panel opens). */

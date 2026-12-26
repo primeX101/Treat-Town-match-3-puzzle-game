@@ -7,6 +7,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -67,9 +70,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object TownRoute
 
-/** @param debugTools debug builds only: DEV options in Settings. */
-fun NavGraphBuilder.townScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, onSettings: () -> Unit, onShop: () -> Unit, debugTools: Boolean = false) {
-    composable<TownRoute> { TownScreen(onPlay, onMap, onSettings, onShop, debugTools) }
+/** @param onDaily opens today's challenge, given its level. */
+fun NavGraphBuilder.townScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, onSettings: () -> Unit, onShop: () -> Unit, onDaily: (Int) -> Unit, onRush: () -> Unit) {
+    composable<TownRoute> { TownScreen(onPlay, onMap, onSettings, onShop, onDaily, onRush) }
 }
 
 private val Cocoa = Color(0xFF4A2E22)
@@ -77,7 +80,7 @@ private val Strawberry = Color(0xFFE85D8F)
 private val Gold = Color(0xFFFFC83D)
 
 @Composable
-fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, onSettings: () -> Unit, onShop: () -> Unit, debugTools: Boolean = false, viewModel: TownViewModel = hiltViewModel()) {
+fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, onSettings: () -> Unit, onShop: () -> Unit, onDaily: (Int) -> Unit, onRush: () -> Unit, viewModel: TownViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var panel by remember { mutableStateOf(Panel.NONE) }
     BackHandler(enabled = panel != Panel.NONE) { panel = Panel.NONE }
@@ -99,13 +102,8 @@ fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, onSettings: () -> Unit,
             CircularProgressIndicator(color = Strawberry, modifier = Modifier.align(Alignment.Center))
             return@Box
         }
-        Column(
-            Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+        val chapterName = stringResource(TownContent.chapterName(state.chapter))
+        val header: @Composable () -> Unit = {
             TopBar(lives = state.lives, coins = state.coins, stars = state.stars)
             FeatureRow(state) { p ->
                 when (p) {
@@ -118,25 +116,29 @@ fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, onSettings: () -> Unit,
                     else -> panel = p
                 }
             }
-            val chapterName = stringResource(TownContent.chapterName(state.chapter))
-            Text(chapterName, color = Cocoa, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp)
+        }
+        val chapter: @Composable () -> Unit = {
+            Text(chapterName, color = Cocoa, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp, textAlign = TextAlign.Center)
             Text(stringResource(R.string.town_progress, state.chapterDone, state.chapterTasks), color = Cocoa.copy(alpha = 0.75f))
             LinearProgressIndicator(
                 progress = { state.chapterDone / state.chapterTasks.toFloat() },
                 color = Strawberry,
                 trackColor = Color.White,
+                drawStopIndicator = {},
                 modifier = Modifier.padding(horizontal = 32.dp, vertical = 6.dp).fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
             )
-            val sceneDescription = stringResource(R.string.town_scene_description, chapterName, state.chapterDone, state.chapterTasks)
+        }
+        val sceneDescription = stringResource(R.string.town_scene_description, chapterName, state.chapterDone, state.chapterTasks)
+        val scene: @Composable (Modifier) -> Unit = { modifier ->
             Surface(
                 shape = RoundedCornerShape(24.dp),
                 shadowElevation = 4.dp,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().aspectRatio(4f / 3f)
-                    .semantics { contentDescription = sceneDescription },
+                modifier = modifier.aspectRatio(4f / 3f).semantics { contentDescription = sceneDescription },
             ) {
                 TownScene(state.chapter, state.done, justRestored, pop.value, Modifier.fillMaxSize())
             }
-
+        }
+        val actions: @Composable () -> Unit = {
             when {
                 state.chestReady -> ChestPrompt(chapterName, viewModel::openChest)
                 state.allRestored -> Text(
@@ -146,22 +148,53 @@ fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, onSettings: () -> Unit,
                 )
                 else -> state.nextTask?.let { task -> TaskCard(task.id, task.cost, state.stars) { viewModel.restore(task) } }
             }
-
             Spacer(Modifier.height(12.dp))
             Button(
                 onClick = { onPlay(state.currentLevel) },
                 colors = ButtonDefaults.buttonColors(containerColor = Strawberry),
                 shape = RoundedCornerShape(28.dp),
-                modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(60.dp),
+                modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().heightIn(min = 60.dp),
             ) { Text(stringResource(R.string.town_play_level, state.currentLevel), fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+            Spacer(Modifier.height(10.dp))
+            ModeCards(state, onDaily = { viewModel.openDaily(onDaily) }, onRush = onRush, modifier = Modifier.padding(horizontal = 16.dp))
             OutlinedButton(
                 onClick = onMap,
                 shape = RoundedCornerShape(24.dp),
-                modifier = Modifier.padding(16.dp).fillMaxWidth().height(52.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth().heightIn(min = 52.dp),
             ) { Text(stringResource(R.string.town_map), color = Cocoa) }
-            // The shop joins this screen in M8.
         }
 
+        BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
+            if (maxWidth > maxHeight) {
+                // Landscape: the town on the left, everything to tap on the right.
+                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight().padding(start = 16.dp, top = 6.dp, bottom = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        chapter()
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { scene(Modifier) }
+                    }
+                    Column(
+                        Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        header()
+                        actions()
+                    }
+                }
+            } else {
+                Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    header()
+                    chapter()
+                    scene(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).widthIn(max = 640.dp).fillMaxWidth())
+                    actions()
+                }
+            }
+        }
         when (panel) {
             Panel.NONE -> Unit
             Panel.GIFT -> GiftPanel(state, onClaim = viewModel::claimGift, onDouble = viewModel::doubleGift, onClose = { panel = Panel.NONE })
@@ -175,6 +208,7 @@ fun TownScreen(onPlay: (Int) -> Unit, onMap: () -> Unit, onSettings: () -> Unit,
                 panel = Panel.NONE
             }
             Panel.PIGGY -> PiggyPanel(state, onBreak = viewModel::breakPiggy, onClose = { panel = Panel.NONE })
+            Panel.TROPHIES -> TrophiesPanel(state, onClaim = viewModel::claimTrophy, onClose = { panel = Panel.NONE })
             Panel.SETTINGS, Panel.SHOP -> Unit // their own screens
         }
 
@@ -284,7 +318,7 @@ private fun ChestDialog(reward: Reward, onDone: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Surface(shape = RoundedCornerShape(28.dp), color = Color(0xFFFFFBF6), modifier = Modifier.padding(24.dp).widthIn(max = 400.dp)) {
-            Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.reward_title), color = Cocoa, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
                 Spacer(Modifier.height(12.dp))
                 if (reward.coins > 0) Text(stringResource(R.string.town_chest_coins, reward.coins), color = Color(0xFFB8860B), fontWeight = FontWeight.Bold, fontSize = 20.sp)

@@ -66,6 +66,17 @@ data class PlayerProgress(
     val lastReviewAskMs: Long = 0,
     /** Day the daily gift was doubled by a rewarded ad. */
     val giftDoubledDay: Long = -1,
+    // Daily Challenge: today's level, the last day it was won and the run of days.
+    val dailyDay: Long = -1,
+    val dailyLevel: Int = 0,
+    val dailyWonDay: Long = -1,
+    val dailyStreak: Int = 0,
+    // Time Rush: runs played on [rushDay] (only the first few pay coins).
+    val rushDay: Long = -1,
+    val rushRuns: Int = 0,
+    val stats: LifetimeStats = LifetimeStats(),
+    /** Trophy tiers already collected. */
+    val trophiesClaimed: Map<Trophy, Int> = emptyMap(),
 ) {
     val totalStars: Int get() = stars.values.sum()
 }
@@ -80,7 +91,10 @@ data class GameSettings(
     val colorBlind: Boolean = false,
     /** No screen shake, particles or pulsing, and quicker animations. */
     val reducedMotion: Boolean = false,
+    val rotation: ScreenRotation = ScreenRotation.AUTO,
 )
+
+enum class ScreenRotation { AUTO, PORTRAIT, LANDSCAPE }
 
 object Economy {
     const val STARTING_COINS = 300

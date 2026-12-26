@@ -8,6 +8,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -61,13 +63,17 @@ import com.adityamathur.treattown.core.data.EventTheme
 import com.adityamathur.treattown.core.data.Events
 import com.adityamathur.treattown.core.data.Piggy
 import com.adityamathur.treattown.core.data.Purchases
+import com.adityamathur.treattown.core.data.DailyChallenge
+import com.adityamathur.treattown.core.data.TimeRush
+import com.adityamathur.treattown.core.data.Trophies
+import com.adityamathur.treattown.core.data.Trophy
 import com.adityamathur.treattown.core.data.QuestState
 import com.adityamathur.treattown.core.data.QuestType
 import com.adityamathur.treattown.core.data.Quests
 import com.adityamathur.treattown.core.data.Reward
 import com.adityamathur.treattown.feature.meta.R
 
-enum class Panel { NONE, GIFT, QUESTS, EVENT, PIGGY, SHOP, SETTINGS }
+enum class Panel { NONE, GIFT, QUESTS, EVENT, PIGGY, TROPHIES, SHOP, SETTINGS }
 
 private val Cocoa = Color(0xFF4A2E22)
 private val Strawberry = Color(0xFFE85D8F)
@@ -77,11 +83,14 @@ private val Gold = Color(0xFFFFC83D)
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FeatureRow(state: TownUiState, onOpen: (Panel) -> Unit) = BoxWithConstraints(Modifier.fillMaxWidth()) {
-    // All shortcuts on one line: buttons shrink (down to 56 dp) before anything wraps.
-    val count = if (state.event != null) 6 else 5
+    // All shortcuts on one line if they fit (buttons shrink to 56 dp), otherwise two even rows.
+    val count = if (state.event != null) 7 else 6
     val gap = 4.dp
-    val itemWidth = ((maxWidth - 32.dp - gap * (count - 1)) / count).coerceIn(56.dp, 76.dp) // 8 dp slack for rounding
+    val oneRow = 56.dp * count + gap * (count - 1) + 32.dp <= maxWidth
+    val perRow = if (oneRow) count else (count + 1) / 2
+    val itemWidth = ((maxWidth - 32.dp - gap * (perRow - 1)) / perRow).coerceIn(56.dp, 76.dp) // 8 dp slack for rounding
     FlowRow(
+        maxItemsInEachRow = perRow,
         horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
@@ -92,6 +101,7 @@ fun FeatureRow(state: TownUiState, onOpen: (Panel) -> Unit) = BoxWithConstraints
             FeatureButton(itemWidth, stringResource(themeName(e.config.theme)), state.eventClaimable, { ThemeIcon(e.config.theme) }) { onOpen(Panel.EVENT) }
         }
         FeatureButton(itemWidth, stringResource(R.string.feature_piggy), state.piggyCoins >= Piggy.CAPACITY, { PiggyIcon(state.piggyCoins / Piggy.CAPACITY.toFloat()) }) { onOpen(Panel.PIGGY) }
+        FeatureButton(itemWidth, stringResource(R.string.feature_trophies), state.trophiesClaimable, { TrophyIcon(tier = 3) }) { onOpen(Panel.TROPHIES) }
         FeatureButton(itemWidth, stringResource(R.string.feature_shop), state.starterPackOffer, { ShopIcon() }) { onOpen(Panel.SHOP) }
         FeatureButton(itemWidth, stringResource(R.string.feature_settings), false, { GearIcon() }) { onOpen(Panel.SETTINGS) }
     }
@@ -165,7 +175,8 @@ fun GiftPanel(state: TownUiState, onClaim: () -> Unit, onDouble: () -> Unit, onC
         Spacer(Modifier.height(12.dp))
         val claimedThisCycle = if (state.giftClaimable) state.giftIndex else (state.giftIndex + 6) % 7 + 1
         DailyGift.rewards.chunked(4).forEachIndexed { row, chunk ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+            // Every card in a row is as tall as its longest text, so nothing is cut off.
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(bottom = 8.dp)) {
                 chunk.forEachIndexed { i, reward ->
                     val day = row * 4 + i
                     val today = state.giftClaimable && day == state.giftIndex
@@ -178,7 +189,7 @@ fun GiftPanel(state: TownUiState, onClaim: () -> Unit, onDouble: () -> Unit, onC
                             else -> Color.White
                         },
                         border = androidx.compose.foundation.BorderStroke(2.dp, if (today) Gold else Color(0xFFEADBD0)),
-                        modifier = Modifier.weight(1f).height(if (day == 6) 96.dp else 88.dp),
+                        modifier = Modifier.weight(if (day == 6) 2f else 1f).fillMaxHeight().heightIn(min = 88.dp),
                     ) {
                         Column(Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                             Text(stringResource(R.string.gift_day, day + 1), color = Cocoa, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -188,7 +199,7 @@ fun GiftPanel(state: TownUiState, onClaim: () -> Unit, onDouble: () -> Unit, onC
                         }
                     }
                 }
-                repeat(4 - chunk.size) { Spacer(Modifier.weight(1f)) }
+                // The big Day 7 card takes the two free places of the second row.
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -219,6 +230,148 @@ fun AdButton(text: String, onClick: () -> Unit) {
         }
         Spacer(Modifier.size(8.dp))
         Text(text, textAlign = TextAlign.Center)
+    }
+}
+
+// ---------------------------------------------------------------- trophies
+
+@Composable
+fun TrophiesPanel(state: TownUiState, onClaim: (Trophy) -> Unit, onClose: () -> Unit) {
+    PanelFrame(stringResource(R.string.feature_trophies), onClose) {
+        state.trophies.forEach { TrophyRow(it) { onClaim(it.trophy) } }
+    }
+}
+
+@Composable
+private fun TrophyRow(t: TrophyUi, onClaim: () -> Unit) {
+    val tiers = t.trophy.targets.size
+    val complete = t.claimed >= tiers
+    // The tier being worked on: the next one to collect.
+    val tier = t.claimed.coerceAtMost(tiers - 1)
+    val target = t.trophy.targets[tier]
+    Surface(shape = RoundedCornerShape(16.dp), color = Color.White, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            TrophyIcon(tier = t.claimed, 40.dp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(trophyName(t.trophy)), color = Cocoa, fontWeight = FontWeight.Bold)
+                Text(stringResource(trophyText(t.trophy), target.toInt()), color = Cocoa.copy(alpha = 0.75f), fontSize = 12.sp)
+                LinearProgressIndicator(
+                    progress = { (t.value / target.toFloat()).coerceIn(0f, 1f) },
+                    color = Gold, trackColor = Color(0xFFF1E6DC), drawStopIndicator = {},
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(8.dp).clip(RoundedCornerShape(4.dp)),
+                )
+                Text("${t.value.coerceAtMost(target)} / $target", color = Cocoa.copy(alpha = 0.7f), fontSize = 12.sp)
+            }
+            Spacer(Modifier.width(8.dp))
+            if (complete) {
+                Text("✓", color = Color(0xFF3FAE60), fontWeight = FontWeight.Bold, fontSize = 22.sp)
+            } else {
+                Button(
+                    onClick = onClaim, enabled = t.reached > t.claimed,
+                    colors = ButtonDefaults.buttonColors(containerColor = Strawberry),
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.quests_coins, Trophies.coins[tier])) }
+            }
+        }
+    }
+}
+
+private fun trophyName(t: Trophy): Int = when (t) {
+    Trophy.EXPLORER -> R.string.trophy_explorer
+    Trophy.STAR_COLLECTOR -> R.string.trophy_stars
+    Trophy.SWEET_TOOTH -> R.string.trophy_desserts
+    Trophy.FIREWORKS -> R.string.trophy_specials
+    Trophy.COMBO_CHEF -> R.string.trophy_combos
+    Trophy.CLEANER -> R.string.trophy_obstacles
+    Trophy.TOWN_BUILDER -> R.string.trophy_town
+    Trophy.DAILY_HERO -> R.string.trophy_daily
+    Trophy.SPEEDSTER -> R.string.trophy_rush
+}
+
+private fun trophyText(t: Trophy): Int = when (t) {
+    Trophy.EXPLORER -> R.string.trophy_explorer_text
+    Trophy.STAR_COLLECTOR -> R.string.trophy_stars_text
+    Trophy.SWEET_TOOTH -> R.string.trophy_desserts_text
+    Trophy.FIREWORKS -> R.string.trophy_specials_text
+    Trophy.COMBO_CHEF -> R.string.trophy_combos_text
+    Trophy.CLEANER -> R.string.trophy_obstacles_text
+    Trophy.TOWN_BUILDER -> R.string.trophy_town_text
+    Trophy.DAILY_HERO -> R.string.trophy_daily_text
+    Trophy.SPEEDSTER -> R.string.trophy_rush_text
+}
+
+/** A cup: grey until the first tier is collected, then bronze, silver and gold. */
+@Composable
+fun TrophyIcon(tier: Int, size: androidx.compose.ui.unit.Dp = 32.dp) {
+    val color = when (tier) {
+        0 -> Color(0xFFD9CEC6)
+        1 -> Color(0xFFC98A4B)
+        2 -> Color(0xFFA9B4C2)
+        else -> Gold
+    }
+    Canvas(Modifier.size(size)) {
+        val s = this.size.minDimension
+        val line = androidx.compose.ui.graphics.drawscope.Stroke(s * 0.07f)
+        drawArc(color, 90f, 180f, false, topLeft = Offset(s * 0.08f, s * 0.18f), size = Size(s * 0.3f, s * 0.3f), style = line)
+        drawArc(color, -90f, 180f, false, topLeft = Offset(s * 0.62f, s * 0.18f), size = Size(s * 0.3f, s * 0.3f), style = line)
+        drawPath(
+            Path().apply {
+                moveTo(s * 0.24f, s * 0.1f)
+                lineTo(s * 0.76f, s * 0.1f)
+                cubicTo(s * 0.76f, s * 0.5f, s * 0.62f, s * 0.6f, s * 0.5f, s * 0.62f)
+                cubicTo(s * 0.38f, s * 0.6f, s * 0.24f, s * 0.5f, s * 0.24f, s * 0.1f)
+                close()
+            },
+            color,
+        )
+        drawRect(color, topLeft = Offset(s * 0.45f, s * 0.6f), size = Size(s * 0.1f, s * 0.16f))
+        drawRoundRect(Cocoa, topLeft = Offset(s * 0.3f, s * 0.75f), size = Size(s * 0.4f, s * 0.15f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(s * 0.04f))
+    }
+}
+
+/** The two extra modes on the home screen. Locked ones say which level opens them. */
+@Composable
+fun ModeCards(state: TownUiState, onDaily: () -> Unit, onRush: () -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        ModeCard(
+            title = stringResource(R.string.mode_daily),
+            text = when {
+                !state.dailyUnlocked -> stringResource(R.string.mode_locked, DailyChallenge.UNLOCK_LEVEL)
+                state.dailyDone -> stringResource(R.string.mode_daily_done, state.dailyStreak)
+                else -> stringResource(R.string.mode_daily_reward, state.dailyCoins)
+            },
+            color = Color(0xFF8E6BBF), enabled = state.dailyUnlocked, badge = state.dailyUnlocked && !state.dailyDone,
+            onClick = onDaily, modifier = Modifier.weight(1f),
+        )
+        ModeCard(
+            title = stringResource(R.string.mode_rush),
+            text = when {
+                !state.rushUnlocked -> stringResource(R.string.mode_locked, TimeRush.UNLOCK_LEVEL)
+                state.rushBest > 0 -> stringResource(R.string.mode_rush_best, state.rushBest)
+                else -> stringResource(R.string.mode_rush_text)
+            },
+            color = Color(0xFF1F8F93), enabled = state.rushUnlocked, badge = false,
+            onClick = onRush, modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun ModeCard(title: String, text: String, color: Color, enabled: Boolean, badge: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = if (enabled) color else Color(0xFFB9ADA5),
+        shadowElevation = if (enabled) 3.dp else 0.dp,
+        modifier = modifier.fillMaxHeight().heightIn(min = 72.dp).clip(RoundedCornerShape(20.dp)).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+    ) {
+        Box(Modifier.padding(12.dp)) {
+            Column(Modifier.align(Alignment.CenterStart)) {
+                Text(title, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                Text(text, color = Color.White, fontSize = 12.sp)
+            }
+            if (badge) Box(Modifier.size(12.dp).align(Alignment.TopEnd).clip(CircleShape).background(Gold))
+        }
     }
 }
 

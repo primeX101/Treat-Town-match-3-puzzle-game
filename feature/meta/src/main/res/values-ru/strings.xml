@@ -189,4 +189,36 @@
     <string name="shop_boosters_large">По 5 каждого бустера + 500 монет</string>
     <string name="shop_note">Каждый товар точно показывает, что вы получите. Покупки обрабатывает Google Play.</string>
     <string name="shop_thanks">Спасибо!</string>
+
+    <!-- 1.1: modes, trophies, rotation -->
+    <string name="mode_daily">Испытание дня</string>
+    <string name="mode_rush">Гонка со временем</string>
+    <string name="mode_locked">Откроется на уровне %1$d</string>
+    <string name="mode_daily_reward">Награда сегодня: %1$d монет</string>
+    <string name="mode_daily_done">Готово! Дней подряд: %1$d</string>
+    <string name="mode_rush_text">60 секунд. Сколько наберёте?</string>
+    <string name="mode_rush_best">Рекорд: %1$d</string>
+    <string name="feature_trophies">Трофеи</string>
+    <string name="trophy_explorer">Путешественник</string>
+    <string name="trophy_explorer_text">Пройдите уровни: %1$d</string>
+    <string name="trophy_stars">Собиратель звёзд</string>
+    <string name="trophy_stars_text">Соберите звёзды за уровни: %1$d</string>
+    <string name="trophy_desserts">Сладкоежка</string>
+    <string name="trophy_desserts_text">Уберите сладости: %1$d</string>
+    <string name="trophy_specials">Фейерверк</string>
+    <string name="trophy_specials_text">Используйте особые сладости: %1$d</string>
+    <string name="trophy_combos">Шеф комбо</string>
+    <string name="trophy_combos_text">Соедините две особые сладости (раз): %1$d</string>
+    <string name="trophy_obstacles">Генеральная уборка</string>
+    <string name="trophy_obstacles_text">Разбейте слои препятствий: %1$d</string>
+    <string name="trophy_town">Строитель города</string>
+    <string name="trophy_town_text">Восстановите места: %1$d</string>
+    <string name="trophy_daily">Герой дня</string>
+    <string name="trophy_daily_text">Выиграйте испытания дня: %1$d</string>
+    <string name="trophy_rush">Спринтер</string>
+    <string name="trophy_rush_text">Наберите в «Гонке со временем»: %1$d</string>
+    <string name="settings_rotation">Поворот экрана</string>
+    <string name="settings_rotation_auto">Поворачивать вместе с телефоном</string>
+    <string name="settings_rotation_portrait">Всегда вертикально</string>
+    <string name="settings_rotation_landscape">Всегда горизонтально</string>
 </resources>

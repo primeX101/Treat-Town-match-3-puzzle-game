@@ -189,4 +189,36 @@
     <string name="shop_boosters_large">Her güçlendiriciden 5 + 500 altın</string>
     <string name="shop_note">Her ürün tam olarak ne alacağını gösterir. Satın alımlar Google Play üzerinden yapılır.</string>
     <string name="shop_thanks">Teşekkürler!</string>
+
+    <!-- 1.1: modes, trophies, rotation -->
+    <string name="mode_daily">Günün Meydan Okuması</string>
+    <string name="mode_rush">Zamana Karşı</string>
+    <string name="mode_locked">%1$d. bölümde açılır</string>
+    <string name="mode_daily_reward">Bugün %1$d altın kazan</string>
+    <string name="mode_daily_done">Tamam! Art arda gün: %1$d</string>
+    <string name="mode_rush_text">60 saniye. Ne kadar ileri gidebilirsin?</string>
+    <string name="mode_rush_best">En iyi puan: %1$d</string>
+    <string name="feature_trophies">Kupalar</string>
+    <string name="trophy_explorer">Kâşif</string>
+    <string name="trophy_explorer_text">%1$d bölüm geç</string>
+    <string name="trophy_stars">Yıldız koleksiyoncusu</string>
+    <string name="trophy_stars_text">%1$d bölüm yıldızı kazan</string>
+    <string name="trophy_desserts">Tatlı canavarı</string>
+    <string name="trophy_desserts_text">%1$d tatlı temizle</string>
+    <string name="trophy_specials">Havai fişek</string>
+    <string name="trophy_specials_text">%1$d özel tatlı kullan</string>
+    <string name="trophy_combos">Kombo şefi</string>
+    <string name="trophy_combos_text">İki özel tatlıyı %1$d kez birleştir</string>
+    <string name="trophy_obstacles">Büyük temizlik</string>
+    <string name="trophy_obstacles_text">%1$d engel katmanı kır</string>
+    <string name="trophy_town">Kasaba ustası</string>
+    <string name="trophy_town_text">%1$d yeri onar</string>
+    <string name="trophy_daily">Günün kahramanı</string>
+    <string name="trophy_daily_text">%1$d günlük meydan okuma kazan</string>
+    <string name="trophy_rush">Hız ustası</string>
+    <string name="trophy_rush_text">Zamana Karşı modunda %1$d puan yap</string>
+    <string name="settings_rotation">Ekran döndürme</string>
+    <string name="settings_rotation_auto">Telefonla birlikte dönsün</string>
+    <string name="settings_rotation_portrait">Her zaman dikey</string>
+    <string name="settings_rotation_landscape">Her zaman yatay</string>
 </resources>

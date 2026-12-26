@@ -2,6 +2,8 @@ package com.adityamathur.treattown.feature.game
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -80,7 +82,8 @@ data class LevelStartState(
     val coins: Int = 0,
     val starting: Boolean = false,
     val winStreak: Int = 0,
-    val boosters: Map<BoosterType, Int> = emptyMap(),
+    /** Null until the saved counts are read (never show a wrong "0"). */
+    val boosters: Map<BoosterType, Int>? = null,
     val selected: Set<BoosterType> = emptySet(),
 )
 
@@ -127,7 +130,7 @@ class LevelStartViewModel @Inject constructor(
     }
 
     fun toggleBooster(type: BoosterType) = _state.update { s ->
-        if ((s.boosters[type] ?: 0) <= 0) s else s.copy(selected = if (type in s.selected) s.selected - type else s.selected + type)
+        if ((s.boosters?.get(type) ?: 0) <= 0) s else s.copy(selected = if (type in s.selected) s.selected - type else s.selected + type)
     }
 
     /** Uses a life and the selected boosters, then starts with streak + booster specials. */
@@ -173,7 +176,12 @@ fun LevelStartDialog(
         }
     }
     Surface(shape = RoundedCornerShape(28.dp), color = Color(0xFFFFFBF6), modifier = Modifier.widthIn(max = 420.dp)) {
-        Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        // On short screens (landscape, large fonts) the details scroll and Play stays in view.
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.game_level_title, state.levelId),
@@ -220,7 +228,8 @@ fun LevelStartDialog(
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (type in listOf(BoosterType.ROCKET, BoosterType.BOMB, BoosterType.RAINBOW)) {
-                    val count = state.boosters[type] ?: 0
+                    val known = state.boosters != null
+                    val count = state.boosters?.get(type) ?: 0
                     val on = type in state.selected
                     val name = boosterName(type)
                     val label = if (on) stringResource(R.string.booster_selected, name) else stringResource(R.string.booster_count, name, count)
@@ -234,9 +243,9 @@ fun LevelStartDialog(
                             .semantics { contentDescription = label },
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Box(Modifier.alpha(if (count > 0) 1f else 0.35f)) { BoosterIcon(type, 40.dp) }
+                            Box(Modifier.alpha(if (count > 0 || !known) 1f else 0.35f)) { BoosterIcon(type, 40.dp) }
                             Text(
-                                if (on) "✓" else "$count",
+                                if (on) "✓" else if (known) "$count" else "…",
                                 color = Color.White,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
@@ -246,7 +255,8 @@ fun LevelStartDialog(
                     }
                 }
             }
-            Spacer(Modifier.height(20.dp))
+        }
+        Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             val lives = state.lives
             tick.longValue
             if (lives == null || lives.canPlay) {
@@ -270,6 +280,7 @@ fun LevelStartDialog(
                     AdButton(stringResource(R.string.ad_extra_life), onClick = viewModel::lifeFromAd)
                 }
             }
+        }
         }
     }
 }

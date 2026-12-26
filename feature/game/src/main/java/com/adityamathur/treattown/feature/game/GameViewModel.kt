@@ -1,5 +1,6 @@
 package com.adityamathur.treattown.feature.game
 
+import android.os.SystemClock
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,7 +10,11 @@ import com.adityamathur.treattown.core.data.BoosterType
 import com.adityamathur.treattown.core.data.QuestStats
 import com.adityamathur.treattown.core.data.RemoteConfig
 import com.adityamathur.treattown.core.data.RemoteKeys
+import com.adityamathur.treattown.core.data.DailyChallenge
 import com.adityamathur.treattown.core.data.Economy
+import com.adityamathur.treattown.core.data.GameMode
+import com.adityamathur.treattown.core.data.TimeRush
+import com.adityamathur.treattown.core.match3.MoveResult
 import com.adityamathur.treattown.core.data.GameSettings
 import com.adityamathur.treattown.core.data.AdPlacement
 import com.adityamathur.treattown.core.data.Ads
@@ -37,6 +42,7 @@ import com.adityamathur.treattown.core.match3.SessionStatus
 import com.adityamathur.treattown.core.match3.TurnResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -99,6 +105,14 @@ data class GameUiState(
     val coinsDoubled: Boolean = false,
     /** Debug builds: this level's fail rate from local stats. */
     val debugStats: String? = null,
+    val mode: GameMode = GameMode.LEVEL,
+    /** Time Rush clock. */
+    val timeLeftMs: Long = 0,
+    /** Bumped when a move earns extra time, with the amount (for the "+2s" flash). */
+    val timeBonusMs: Long = 0,
+    val timeBonusToken: Int = 0,
+    val rushBest: Int = 0,
+    val newBest: Boolean = false,
 )
 
 /** The board the UI should show for [version] (on first draw or to resync). */
@@ -139,7 +153,21 @@ class GameViewModel @Inject constructor(
     private var board: Board? = null
     private var lastTreatBonus = 0
 
-    private val _ui = MutableStateFlow(GameUiState(levelId))
+    private val mode: GameMode = runCatching { GameMode.valueOf(route.mode) }.getOrDefault(GameMode.LEVEL)
+
+    /** The engine is not thread-safe: moves and hint searches take turns on this dispatcher. */
+    private val engineDispatcher = Dispatchers.Default.limitedParallelism(1)
+
+    // Guards against double taps on buttons that start something once.
+    private var restarting = false
+    private var buyingMoves = false
+
+    // Time Rush.
+    private var timeLeftMs = TimeRush.START_MS
+    private var timeUp = false
+    private var finishingRush = false
+
+    private val _ui = MutableStateFlow(GameUiState(levelId, mode = mode))
     val ui: StateFlow<GameUiState> = _ui.asStateFlow()
 
     /** Bumped when a new attempt starts; the UI resets its animator from [currentFrame]. */
@@ -159,6 +187,7 @@ class GameViewModel @Inject constructor(
         }
         viewModelScope.launch { ads.rewardedReady.collect { r -> _ui.update { it.copy(adReady = r) } } }
         viewModelScope.launch { load(restart = false) }
+        if (mode == GameMode.RUSH) viewModelScope.launch { runClock() }
         viewModelScope.launch {
             player.progress.collect { p ->
                 sound.enabled = p.settings.sound
@@ -170,7 +199,7 @@ class GameViewModel @Inject constructor(
                         boosters = p.boosters,
                         streakToWinBack = if (p.streakAtRiskLevel == levelId) p.streakAtRisk else 0,
                         settings = p.settings,
-                        debugStats = if (BuildConfig.DEBUG && !testMode) debugStats(p.attempts[levelId] ?: 0, p.wins[levelId] ?: 0) else null,
+                        debugStats = if (BuildConfig.DEBUG && !testMode && mode == GameMode.LEVEL) debugStats(p.attempts[levelId] ?: 0, p.wins[levelId] ?: 0) else null,
                     )
                 }
             }
@@ -182,6 +211,64 @@ class GameViewModel @Inject constructor(
     fun onSwap(a: Pos, b: Pos) {
         if (_ui.value.boosterMode != BoosterMode.NONE) return
         runTurn { swap(a, b) }
+    }
+
+    /** A special was tapped twice: set it off where it stands. */
+    fun onActivate(p: Pos) {
+        if (_ui.value.boosterMode != BoosterMode.NONE || _ui.value.tutorial != null) return
+        runTurn { activateSpecial(p) }
+    }
+
+    /**
+     * A swipe made while the last move was still playing. The two treats are found by id where
+     * they came to rest; if they are still neighbours and it is a good swap, it plays now.
+     */
+    fun onQueuedSwap(tileA: Int, tileB: Int) {
+        val state = _ui.value
+        if (state.boosterMode != BoosterMode.NONE || state.tutorial != null) return
+        val a = board?.positionOf(tileA) ?: return
+        val b = board?.positionOf(tileB) ?: return
+        if (!a.isAdjacentTo(b)) return
+        runTurn { if (isValidSwap(a, b)) swap(a, b) else TurnResult(false, emptyList(), status, null, 0) }
+    }
+
+    /** The score counts up while treats vanish; [publish] sets the exact value at the end. */
+    fun onPoints(points: Int) = _ui.update { it.copy(score = it.score + points) }
+
+    // ------------------------------------------------------------ time rush
+
+    /** The clock starts with the first move and stands still while the game is paused. */
+    private suspend fun runClock() {
+        var last = SystemClock.elapsedRealtime()
+        while (true) {
+            delay(CLOCK_STEP_MS)
+            val now = SystemClock.elapsedRealtime()
+            val dt = now - last
+            last = now
+            val s = session ?: continue
+            val state = _ui.value
+            if (state.paused || state.showResult || timeUp || s.movesUsed == 0) continue
+            timeLeftMs = (timeLeftMs - dt).coerceAtLeast(0)
+            savedState[KEY_TIME_LEFT] = timeLeftMs
+            _ui.update { it.copy(timeLeftMs = timeLeftMs) }
+            if (timeLeftMs == 0L) {
+                timeUp = true
+                // Mid-cascade the move still counts: publish() ends the run when it has played.
+                if (!state.inputLocked) finishRush(s)
+            }
+        }
+    }
+
+    private fun finishRush(s: GameSession) {
+        if (finishingRush) return
+        finishingRush = true
+        _ui.update { it.copy(inputLocked = true, hint = null) }
+        s.finishTimed()
+        viewModelScope.launch {
+            withContext(NonCancellable) { recordOutcome(won = true, s) }
+            persist(s)
+            publish()
+        }
     }
 
     /** Booster bar: Hammer and Hand Swap wait for taps on the board; Shuffle fires at once. */
@@ -255,7 +342,7 @@ class GameViewModel @Inject constructor(
     /** Win card: the level's coins again for an ad. */
     fun doubleCoinsFromAd() {
         val coins = _ui.value.rewardCoins
-        if (coins <= 0 || _ui.value.coinsDoubled || testMode) return
+        if (coins <= 0 || _ui.value.coinsDoubled || testMode || mode != GameMode.LEVEL) return
         ads.showRewarded(AdPlacement.DOUBLE_COINS) {
             savedState[KEY_COINS_DOUBLED] = true
             _ui.update { it.copy(coinsDoubled = true) }
@@ -265,7 +352,7 @@ class GameViewModel @Inject constructor(
 
     /** Leaving the win card (Next or Map): the only place an interstitial may show. */
     fun onLeaveWin() {
-        if (!testMode && session?.status == SessionStatus.WON) ads.maybeShowInterstitial(levelId)
+        if (!testMode && mode == GameMode.LEVEL && session?.status == SessionStatus.WON) ads.maybeShowInterstitial(levelId)
     }
 
     private fun debugStats(attempts: Int, wins: Int): String {
@@ -277,8 +364,9 @@ class GameViewModel @Inject constructor(
     /** Quitting a level in progress counts as a fail (life already used, streak broken). */
     fun quit() {
         val s = session ?: return
-        if (s.status == SessionStatus.PLAYING && s.movesUsed > 0) {
-            viewModelScope.launch { recordOutcome(won = false, s) }
+        if (mode == GameMode.LEVEL && s.status == SessionStatus.PLAYING && s.movesUsed > 0) {
+            // The screen closes right after this: the save must not be cancelled with it.
+            viewModelScope.launch { withContext(NonCancellable) { recordOutcome(won = false, s) } }
         }
     }
 
@@ -287,7 +375,7 @@ class GameViewModel @Inject constructor(
         if (_ui.value.inputLocked || _ui.value.paused || s.status != SessionStatus.PLAYING) return
         _ui.update { it.copy(inputLocked = true, hint = null) }
         viewModelScope.launch {
-            val (result, newBoard) = withContext(Dispatchers.Default) { s.block() to s.board() }
+            val (result, newBoard) = withContext(engineDispatcher) { s.block() to s.board() }
             if (result.valid) onValid()
             if (result.events.isEmpty()) {
                 // Not a swap at all (e.g. onto a blocker or a chained tile): nothing to animate.
@@ -299,7 +387,8 @@ class GameViewModel @Inject constructor(
             board = newBoard
             if (result.valid) {
                 if (!testMode) result.move?.let { player.recordQuestStats(questStats(it)) }
-                if (!testMode && result.status == SessionStatus.PLAYING) {
+                if (mode == GameMode.RUSH) result.move?.let(::addBonusTime)
+                if (!testMode && mode == GameMode.LEVEL && result.status == SessionStatus.PLAYING) {
                     val active = _ui.value.tutorial
                     Tutorials.afterTurn(result.events, seenTutorials, active).forEach { if (it !in pendingTutorials) pendingTutorials += it }
                     if (active == TutorialStep.SWAP) {
@@ -309,8 +398,8 @@ class GameViewModel @Inject constructor(
                 }
                 lastTreatBonus = result.treatBonusMoves
                 when (result.status) {
-                    SessionStatus.WON -> recordOutcome(won = true, s)
-                    SessionStatus.FAILED -> recordOutcome(won = false, s)
+                    SessionStatus.WON -> withContext(NonCancellable) { recordOutcome(won = true, s) }
+                    SessionStatus.FAILED -> withContext(NonCancellable) { recordOutcome(won = false, s) }
                     SessionStatus.PLAYING -> Unit
                 }
                 persist(s)
@@ -318,6 +407,14 @@ class GameViewModel @Inject constructor(
             }
             turnChannel.send(Turn(from, version, result.events))
         }
+    }
+
+    private fun addBonusTime(move: MoveResult) {
+        if (timeUp) return
+        val before = timeLeftMs
+        timeLeftMs = TimeRush.addTime(before, TimeRush.bonusMs(move.specialsCreated.values.sum(), move.cascadeDepth))
+        val gained = timeLeftMs - before
+        if (gained > 0) _ui.update { it.copy(timeLeftMs = timeLeftMs, timeBonusMs = gained, timeBonusToken = it.timeBonusToken + 1) }
     }
 
     /** The UI finished animating up to [shownVersion]. */
@@ -341,7 +438,10 @@ class GameViewModel @Inject constructor(
         val state = _ui.value
         if (state.inputLocked || state.paused || s.status != SessionStatus.PLAYING) return
         viewModelScope.launch {
-            val move = withContext(Dispatchers.Default) { s.hint() } ?: return@launch
+            val asked = version
+            // Skipped if a move got in first; a late answer for an old board is thrown away.
+            val move = withContext(engineDispatcher) { if (_ui.value.inputLocked) null else s.hint() } ?: return@launch
+            if (asked != version || _ui.value.inputLocked) return@launch
             _ui.update { it.copy(hint = move, hintToken = it.hintToken + 1) }
         }
     }
@@ -381,8 +481,9 @@ class GameViewModel @Inject constructor(
     }
 
     private suspend fun showStartTutorial(s: GameSession) {
+        if (mode != GameMode.LEVEL) return
         val step = Tutorials.atLevelStart(levelId, seenTutorials, s.movesUsed, testMode) ?: return
-        val move = if (step == TutorialStep.SWAP) withContext(Dispatchers.Default) { s.hint() } else null
+        val move = if (step == TutorialStep.SWAP) withContext(engineDispatcher) { s.hint() } else null
         if (step == TutorialStep.SWAP && move == null) return
         _ui.update { it.copy(tutorial = step, tutorialMove = move) }
         Track.tutorialStep(analytics, step.number)
@@ -400,10 +501,11 @@ class GameViewModel @Inject constructor(
     /** +5 moves for coins after running out. */
     fun buyExtraMoves() {
         val s = session ?: return
-        if (s.status != SessionStatus.FAILED) return
+        if (s.status != SessionStatus.FAILED || buyingMoves) return
+        buyingMoves = true
         viewModelScope.launch {
-            if (!player.spendCoins(Economy.EXTRA_MOVES_COST)) return@launch
-            continueWithExtraMoves(s, source = "coins")
+            if (player.spendCoins(Economy.EXTRA_MOVES_COST)) continueWithExtraMoves(s, source = "coins")
+            buyingMoves = false
         }
     }
 
@@ -417,10 +519,13 @@ class GameViewModel @Inject constructor(
 
     /** A new attempt costs a life (the failed one already used its life). */
     fun retry() {
+        if (restarting) return // a double tap must not cost two lives
+        restarting = true
         viewModelScope.launch {
             // Any win streak left over (none after a fail) is placed on the new board.
-            val specials = if (testMode) emptyList() else player.startLevel(levelId, emptySet())
+            val specials = if (testMode || mode != GameMode.LEVEL) emptyList() else player.startLevel(levelId, emptySet())
             if (specials == null) {
+                restarting = false
                 _ui.update { it.copy(noLivesForRetry = true) }
                 return@launch
             }
@@ -430,14 +535,20 @@ class GameViewModel @Inject constructor(
             savedState[KEY_OUTCOME_RECORDED] = false
             savedState[KEY_AD_MOVES] = false
             savedState[KEY_COINS_DOUBLED] = false
+            savedState.remove<Int>(KEY_REWARD)
+            savedState.remove<Long>(KEY_TIME_LEFT)
+            timeLeftMs = TimeRush.START_MS
+            timeUp = false
+            finishingRush = false
             pendingTutorials.clear()
             _ui.update {
                 it.copy(
                     showResult = false, inputLocked = true, noLivesForRetry = false, rewardCoins = 0,
-                    tutorial = null, tutorialMove = null, adMovesUsed = false, coinsDoubled = false,
+                    tutorial = null, tutorialMove = null, adMovesUsed = false, coinsDoubled = false, newBest = false,
                 )
             }
             load(restart = true)
+            restarting = false
         }
     }
 
@@ -461,6 +572,10 @@ class GameViewModel @Inject constructor(
         // Once per attempt, even across process death. Editor test-plays are never recorded.
         if (testMode || savedState.get<Boolean>(KEY_OUTCOME_RECORDED) == true) return
         savedState[KEY_OUTCOME_RECORDED] = true
+        if (mode != GameMode.LEVEL) {
+            recordModeOutcome(won, s)
+            return
+        }
         val attempt = player.current().attempts[levelId] ?: 1
         if (won) {
             val reward = player.recordWin(levelId, s.stars, s.movesLeftAtWin)
@@ -481,15 +596,40 @@ class GameViewModel @Inject constructor(
         }
     }
 
+    /** Daily Challenge and Time Rush never touch lives, streaks or the level map. */
+    private suspend fun recordModeOutcome(won: Boolean, s: GameSession) {
+        val coins = when {
+            mode == GameMode.RUSH -> {
+                val r = player.recordRush(s.score)
+                savedState[KEY_NEW_BEST] = r.newBest
+                _ui.update { it.copy(newBest = r.newBest, rushBest = r.best) }
+                r.coins
+            }
+            won -> player.recordDailyWin(dailyDay())
+            else -> 0
+        }
+        savedState[KEY_REWARD] = coins
+        _ui.update { it.copy(rewardCoins = coins) }
+        Track.modeEnd(analytics, mode, won, s.score, s.stars)
+    }
+
+    /** The day this challenge belongs to, even if midnight passes while playing. */
+    private fun dailyDay(): Long = savedState.get<Long>(KEY_DAY) ?: player.today().also { savedState[KEY_DAY] = it }
+
     private suspend fun load(restart: Boolean) {
         val spec = try {
-            route.testLevelJson?.let { LevelSpec.parse(it) } ?: assisted(levels.level(levelId))
+            when {
+                route.testLevelJson != null -> LevelSpec.parse(route.testLevelJson)
+                mode == GameMode.RUSH -> TimeRush.spec
+                mode == GameMode.DAILY -> DailyChallenge.spec(levels.level(levelId), dailyDay())
+                else -> assisted(levels.level(levelId))
+            }
         } catch (e: Exception) {
             _ui.update { it.copy(loading = false, loadError = true) }
             return
         }
         val saved = if (restart) null else savedState.get<String>(KEY_SESSION)
-        val s = withContext(Dispatchers.Default) {
+        val s = withContext(engineDispatcher) {
             saved?.let { json -> runCatching { GameSession.restore(spec, Json.decodeFromString(SessionSnapshot.serializer(), json)) }.getOrNull() }
                 ?: GameSession.start(spec, seed = System.nanoTime(), startSpecials = if (restart) retrySpecials else routeSpecials)
         }
@@ -499,7 +639,8 @@ class GameViewModel @Inject constructor(
         board = s.board()
         lastTreatBonus = 0
         persist(s)
-        val hasNext = !testMode && levels.levelCount() > levelId
+        if (mode == GameMode.RUSH) timeLeftMs = savedState.get<Long>(KEY_TIME_LEFT) ?: TimeRush.START_MS
+        val hasNext = !testMode && mode == GameMode.LEVEL && levels.levelCount() > levelId
         val intro = spec.intro?.takeIf { type ->
             !testMode && s.movesUsed == 0 && type !in player.current().seenIntros
         }
@@ -512,6 +653,11 @@ class GameViewModel @Inject constructor(
                 rewardCoins = savedState.get<Int>(KEY_REWARD) ?: 0,
                 intro = intro,
                 testMode = testMode,
+                timeLeftMs = timeLeftMs,
+                rushBest = player.current().stats.bestRush,
+                newBest = savedState.get<Boolean>(KEY_NEW_BEST) == true && s.status == SessionStatus.WON,
+                // Back after the system closed the app mid-run: wait for the player.
+                paused = it.paused || (mode == GameMode.RUSH && s.movesUsed > 0 && s.status == SessionStatus.PLAYING),
             )
         }
         _resets.value++
@@ -531,6 +677,10 @@ class GameViewModel @Inject constructor(
 
     private fun publish() {
         val s = session ?: return
+        if (mode == GameMode.RUSH && timeUp && s.status == SessionStatus.PLAYING) {
+            finishRush(s)
+            return
+        }
         if (s.status != SessionStatus.PLAYING) pendingTutorials.clear() else if (_ui.value.tutorial == null) showNextCard()
         _ui.update {
             it.copy(
@@ -559,6 +709,10 @@ class GameViewModel @Inject constructor(
         const val KEY_STARTED_MS = "attemptStartedMs"
         const val KEY_AD_MOVES = "adMovesUsed"
         const val KEY_COINS_DOUBLED = "coinsDoubled"
+        const val KEY_TIME_LEFT = "timeLeftMs"
+        const val KEY_NEW_BEST = "newBest"
+        const val KEY_DAY = "dailyDay"
         const val REVIEW_DELAY_MS = 1_500L
+        const val CLOCK_STEP_MS = 100L
     }
 }

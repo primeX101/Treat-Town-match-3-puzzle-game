@@ -117,4 +117,20 @@
     <string name="ad_extra_moves">+%1$d coups (regarder une pub)</string>
     <string name="ad_double_coins">Doublez vos pièces (regarder une pub)</string>
     <string name="win_coins_doubled">Pièces doublées !</string>
+
+    <!-- 1.1: modes, trophies, rotation -->
+    <string name="mode_rush_title">Contre-la-montre</string>
+    <string name="mode_daily_title">Défi du jour</string>
+    <string name="game_time">Secondes</string>
+    <string name="rush_best">Meilleur score : %1$d</string>
+    <string name="rush_time_bonus">+%1$s s</string>
+    <string name="rush_start_hint">Le chrono démarre à votre première combinaison. Les spéciaux et les longues chaînes ajoutent du temps !</string>
+    <string name="rush_over_title">Temps écoulé !</string>
+    <string name="rush_new_best">Nouveau record !</string>
+    <string name="rush_no_coins">Vous avez déjà gagné les pièces du jour dans ce mode. Continuez pour battre votre record !</string>
+    <string name="play_again">Rejouer</string>
+    <string name="result_home">Retour en ville</string>
+    <string name="daily_win_title">Défi réussi !</string>
+    <string name="daily_next">Revenez demain pour un nouveau défi.</string>
+    <string name="tip_tap_special">Astuce : touchez deux fois un spécial pour le déclencher</string>
 </resources>

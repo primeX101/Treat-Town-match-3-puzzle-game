@@ -1,6 +1,25 @@
 package com.adityamathur.treattown.feature.game
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.adityamathur.treattown.core.data.GameMode
+import com.adityamathur.treattown.core.data.TimeRush
+import com.adityamathur.treattown.core.match3.Pos
+import com.adityamathur.treattown.core.match3.Scoring
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.heightIn
@@ -102,6 +121,7 @@ fun GameScreen(
     val wake = remember { Channel<Unit>(Channel.CONFLATED) }
     val tick = rememberAnimationLoop(animator, wake, onFinished = viewModel::onAnimationsFinished)
     val interaction = remember { mutableIntStateOf(0) }
+    var queued by remember { mutableStateOf<Pair<Int, Int>?>(null) }
 
     val view = LocalView.current
     val currentSettings by rememberUpdatedState(state.settings)
@@ -114,6 +134,7 @@ fun GameScreen(
     LaunchedEffect(viewModel, animator) {
         animator.onEvent = { e ->
             if (e is BoardEvent.GoalCollected) viewModel.onGoalCollected(e)
+            if (e is BoardEvent.TilesCleared) viewModel.onPoints(e.tiles.size * Scoring.TILE_POINTS * e.depth)
             FeelCues.cue(e)?.let { cue ->
                 viewModel.sound.play(cue.sfx, cue.rate)
                 if (currentSettings.haptics) cue.haptic?.let(view::perform)
@@ -138,6 +159,19 @@ fun GameScreen(
                 resync()
             }
         }
+    }
+
+    // A swipe made during a cascade plays as soon as the board is still.
+    LaunchedEffect(state.inputLocked, state.paused, state.showResult) {
+        if (state.showResult || state.paused) queued = null
+        if (!state.inputLocked) {
+            queued?.let { (a, b) -> viewModel.onQueuedSwap(a, b) }
+            queued = null
+        }
+    }
+    // Leaving the app stops the Time Rush clock.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (state.mode == GameMode.RUSH && !state.showResult) viewModel.setPaused(true)
     }
 
     // Idle hint: after 5 s without input, pulse the best move.
@@ -190,6 +224,8 @@ fun GameScreen(
                     animator = animator,
                     tick = tick,
                     onSwap = viewModel::onSwap,
+                    onActivate = viewModel::onActivate,
+                    onQueueSwap = { a, b -> queued = a to b },
                     onTouch = {
                         animator.clearHint()
                         interaction.intValue++
@@ -215,7 +251,7 @@ fun GameScreen(
                 TutorialCard(
                     tutorial,
                     onDismiss = viewModel::dismissTutorial,
-                    modifier = Modifier.align(if (tutorial == TutorialStep.BOOSTERS) Alignment.BottomCenter else Alignment.Center),
+                    modifier = Modifier.align(Alignment.Center),
                 )
             }
         }
@@ -230,6 +266,7 @@ fun GameScreen(
                     viewModel.quit()
                     onExit()
                 },
+                costsLife = state.mode == GameMode.LEVEL && !state.testMode,
                 modifier = Modifier.align(Alignment.Center),
             )
         }
@@ -254,6 +291,7 @@ fun GameScreen(
                     },
                     onStar = { viewModel.sound.play(Sfx.STAR, 1f + 0.1f * it) },
                     onDoubleCoins = viewModel::doubleCoinsFromAd,
+                    onAgain = viewModel::retry,
                 )
             } else {
                 FailCard(
@@ -285,47 +323,23 @@ private fun GameContent(
     state: GameUiState,
     animator: BoardAnimator,
     tick: MutableLongState,
-    onSwap: (com.adityamathur.treattown.core.match3.Pos, com.adityamathur.treattown.core.match3.Pos) -> Unit,
+    onSwap: (Pos, Pos) -> Unit,
+    onActivate: (Pos) -> Unit,
+    onQueueSwap: (Int, Int) -> Unit,
     onTouch: () -> Unit,
     onPause: () -> Unit,
     onBooster: (BoosterType) -> Unit,
-    onCellTap: (com.adityamathur.treattown.core.match3.Pos) -> Unit,
+    onCellTap: (Pos) -> Unit,
 ) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            val pauseLabel = stringResource(R.string.game_pause)
-            TextButton(onClick = onPause, modifier = Modifier.size(48.dp).semantics { contentDescription = pauseLabel }) {
-                Text("❚❚", fontSize = 18.sp, color = Cocoa)
-            }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    if (state.testMode) stringResource(R.string.game_test_level) else stringResource(R.string.game_level_title, state.levelId),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = Cocoa,
-                    fontWeight = FontWeight.Bold,
-                )
-                DifficultyTag(state.difficulty)
-                // Debug builds only: how often this level is failed on this device.
-                state.debugStats?.let { Text(it, color = Strawberry, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
-            }
-            MovesBadge(state.movesLeft)
-        }
-        Spacer(Modifier.height(8.dp))
-        GoalsRow(state.goals)
-        Spacer(Modifier.height(8.dp))
-        ScoreBar(state.score, state.starScores)
-        Spacer(Modifier.height(12.dp))
-        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+    // The board takes the largest size that fits both ways, on any screen shape.
+    val board: @Composable (Modifier) -> Unit = { modifier ->
+        Box(modifier, contentAlignment = Alignment.Center) {
             BoardView(
                 animator = animator,
                 tick = tick,
                 inputEnabled = !state.inputLocked && !state.paused && state.intro == null && state.tutorial?.isCard != true,
                 onSwap = onSwap,
                 description = stringResource(R.string.game_board_description, animator.rows, animator.cols),
-                modifier = Modifier.fillMaxWidth(),
                 onTouch = onTouch,
                 selectionMode = state.boosterMode != BoosterMode.NONE,
                 onCellTap = onCellTap,
@@ -333,37 +347,155 @@ private fun GameContent(
                 colorBlind = state.settings.colorBlind,
                 reducedMotion = state.settings.reducedMotion,
                 onlyMove = state.tutorialMove.takeIf { state.tutorial == TutorialStep.SWAP },
+                onActivate = onActivate,
+                onQueueSwap = onQueueSwap,
             )
             CalloutText(animator, tick, state.settings.reducedMotion)
         }
-        if (state.tutorial == TutorialStep.SWAP) {
-            TutorialBubble(stringResource(R.string.tutorial_swap), Modifier.padding(top = 10.dp, bottom = 10.dp))
+    }
+    val swapTutorial = state.tutorial == TutorialStep.SWAP
+    val rush = state.mode == GameMode.RUSH
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight) {
+            // Landscape: status on the left, board in the middle at full height, boosters on the right.
+            Row(
+                Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    GameHeader(state, onPause)
+                    if (rush) RushStatus(state) else GoalsRow(state.goals)
+                    ScoreBar(state.score, state.starScores)
+                    if (swapTutorial) TutorialBubble(stringResource(R.string.tutorial_swap)) else TipLine(state)
+                }
+                board(Modifier.weight(1.6f).fillMaxHeight())
+                if (!rush) {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically), modifier = Modifier.fillMaxHeight()) {
+                        BoosterButtons(state, enabled = !swapTutorial, onBooster)
+                    }
+                }
+            }
         } else {
-            BoosterBar(state, onBooster)
+            Column(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                GameHeader(state, onPause)
+                Spacer(Modifier.height(8.dp))
+                if (rush) RushStatus(state) else GoalsRow(state.goals)
+                Spacer(Modifier.height(8.dp))
+                ScoreBar(state.score, state.starScores)
+                Spacer(Modifier.height(8.dp))
+                board(Modifier.fillMaxWidth().weight(1f))
+                when {
+                    swapTutorial -> TutorialBubble(stringResource(R.string.tutorial_swap), Modifier.padding(vertical = 10.dp))
+                    rush -> TipLine(state)
+                    else -> Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                        TipLine(state)
+                        Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) { BoosterButtons(state, enabled = true, onBooster) }
+                    }
+                }
+            }
         }
     }
 }
 
+@Composable
+private fun GameHeader(state: GameUiState, onPause: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        val pauseLabel = stringResource(R.string.game_pause)
+        TextButton(onClick = onPause, modifier = Modifier.size(48.dp).semantics { contentDescription = pauseLabel }) {
+            Text("❚❚", fontSize = 18.sp, color = Cocoa)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                when {
+                    state.testMode -> stringResource(R.string.game_test_level)
+                    state.mode == GameMode.RUSH -> stringResource(R.string.mode_rush_title)
+                    state.mode == GameMode.DAILY -> stringResource(R.string.mode_daily_title)
+                    else -> stringResource(R.string.game_level_title, state.levelId)
+                },
+                style = MaterialTheme.typography.titleLarge,
+                color = Cocoa,
+                fontWeight = FontWeight.Bold,
+            )
+            if (state.mode != GameMode.RUSH) DifficultyTag(state.difficulty)
+            // Debug builds only: how often this level is failed on this device.
+            state.debugStats?.let { Text(it, color = Strawberry, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+        }
+        val calm = state.settings.reducedMotion
+        if (state.mode == GameMode.RUSH) {
+            val seconds = ((state.timeLeftMs + 999) / 1000).toInt()
+            CounterBadge(stringResource(R.string.game_time), seconds, urgent = seconds <= 10, calm)
+        } else {
+            CounterBadge(stringResource(R.string.game_moves), state.movesLeft, urgent = state.movesLeft in 1..5 && state.status == SessionStatus.PLAYING, calm)
+        }
+    }
+}
+
+/** Time Rush: best score, the "+1.5 s" flash and what starts the clock. */
+@Composable
+private fun RushStatus(state: GameUiState) {
+    val flash = remember { Animatable(0f) }
+    LaunchedEffect(state.timeBonusToken) {
+        if (state.timeBonusToken > 0) {
+            flash.snapTo(1f)
+            flash.animateTo(0f, tween(1_100))
+        }
+    }
+    Surface(shape = RoundedCornerShape(18.dp), color = Color.White.copy(alpha = 0.8f), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.rush_best, state.rushBest), color = Cocoa, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                val seconds = state.timeBonusMs / 1000f
+                val amount = if (seconds % 1f == 0f) "${seconds.toInt()}" else "$seconds"
+                Text(
+                    if (state.timeBonusToken > 0) stringResource(R.string.rush_time_bonus, amount) else "",
+                    color = Color(0xFF2E8B57), fontWeight = FontWeight.ExtraBold, fontSize = 18.sp,
+                    modifier = Modifier.graphicsLayer { alpha = flash.value },
+                )
+            }
+            val fraction = (state.timeLeftMs / TimeRush.MAX_MS.toFloat()).coerceIn(0f, 1f)
+            Canvas(Modifier.fillMaxWidth().padding(top = 6.dp).height(10.dp)) {
+                val r = CornerRadius(size.height / 2)
+                drawRoundRect(Color(0xFFF1E6DC), cornerRadius = r)
+                drawRoundRect(if (fraction < 0.17f) SuperHardRed else Color(0xFF3FAE60), size = Size(size.width * fraction, size.height), cornerRadius = r)
+            }
+        }
+    }
+}
+
+/** What an armed booster waits for, or a short tip. Keeps its height so the board never jumps. */
+@Composable
+private fun TipLine(state: GameUiState) {
+    val text = when {
+        state.boosterMode == BoosterMode.HAMMER -> stringResource(R.string.booster_hammer_hint)
+        state.boosterMode == BoosterMode.HAND_SWAP -> stringResource(R.string.booster_hand_swap_hint)
+        state.mode == GameMode.RUSH && state.score == 0 -> stringResource(R.string.rush_start_hint)
+        state.mode == GameMode.RUSH || state.levelId <= 12 -> stringResource(R.string.tip_tap_special)
+        else -> ""
+    }
+    Text(
+        text, color = if (state.boosterMode != BoosterMode.NONE) Strawberry else Cocoa.copy(alpha = 0.75f),
+        fontWeight = FontWeight.Bold, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 2,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 22.dp),
+    )
+}
 /** In-game boosters. Hammer and Hand Swap arm a mode (tap again to cancel); Shuffle fires at once. */
 @Composable
-private fun BoosterBar(state: GameUiState, onBooster: (BoosterType) -> Unit) {
-    val hint = when (state.boosterMode) {
-        BoosterMode.HAMMER -> stringResource(R.string.booster_hammer_hint)
-        BoosterMode.HAND_SWAP -> stringResource(R.string.booster_hand_swap_hint)
-        BoosterMode.NONE -> null
-    }
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
-        Text(hint ?: "", color = Strawberry, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.height(20.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+private fun BoosterButtons(state: GameUiState, enabled: Boolean, onBooster: (BoosterType) -> Unit) {
             for (type in listOf(BoosterType.HAMMER, BoosterType.HAND_SWAP, BoosterType.SHUFFLE)) {
                 val count = state.boosters[type] ?: 0
                 val active = (type == BoosterType.HAMMER && state.boosterMode == BoosterMode.HAMMER) ||
                     (type == BoosterType.HAND_SWAP && state.boosterMode == BoosterMode.HAND_SWAP)
-                val usable = (count > 0 || state.testMode) && !state.inputLocked
+                val usable = enabled && (count > 0 || state.testMode) && !state.inputLocked
                 val label = "${boosterName(type)}, $count"
                 Surface(
                     shape = RoundedCornerShape(18.dp),
-                    color = if (active) Color(0xFFFFE08A) else Color.White.copy(alpha = if (usable) 0.95f else 0.5f),
+                    // Solid, and dimmed only when there is none left: it must not flash on every move.
+                    color = if (active) Color(0xFFFFE08A) else if (count > 0 || state.testMode) Color.White else Color(0xFFEFE6E0),
                     shadowElevation = if (active) 6.dp else 1.dp,
                     modifier = Modifier
                         .size(64.dp)
@@ -378,17 +510,31 @@ private fun BoosterBar(state: GameUiState, onBooster: (BoosterType) -> Unit) {
                     }
                 }
             }
-        }
-    }
 }
 
+/** Moves or seconds left. Turns red and beats when they are nearly gone. */
 @Composable
-private fun MovesBadge(moves: Int) {
-    val label = stringResource(R.string.game_moves)
-    Surface(shape = RoundedCornerShape(16.dp), color = Strawberry, modifier = Modifier.semantics { contentDescription = "$label $moves" }) {
+private fun CounterBadge(label: String, value: Int, urgent: Boolean, calm: Boolean) {
+    val beat = if (urgent && !calm) {
+        rememberInfiniteTransition(label = "urgent")
+            .animateFloat(1f, 1.1f, infiniteRepeatable(tween(420), RepeatMode.Reverse), label = "beat")
+    } else {
+        null
+    }
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = if (urgent) SuperHardRed else Strawberry,
+        modifier = Modifier
+            .graphicsLayer {
+                val s = beat?.value ?: 1f
+                scaleX = s
+                scaleY = s
+            }
+            .semantics { contentDescription = "$label $value" },
+    ) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(label, color = Color.White, fontSize = 11.sp)
-            Text("$moves", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text("$value", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -422,8 +568,9 @@ private fun GoalChip(goal: GoalUi) {
 
 /** Score bar with marks for 1, 2 and 3 stars. */
 @Composable
-private fun ScoreBar(score: Int, starScores: List<Int>) {
+private fun ScoreBar(target: Int, starScores: List<Int>) {
     if (starScores.size != 3) return
+    val score by animateIntAsState(target, tween(350), label = "score") // rolls up instead of jumping
     val max = starScores[2] * 1.15f
     val label = stringResource(R.string.game_score)
     Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$label $score" }) {
@@ -483,14 +630,15 @@ private fun ResultSurface(content: @Composable () -> Unit) {
         shape = RoundedCornerShape(28.dp),
         color = Color(0xFFFFFBF6),
         shadowElevation = 12.dp,
-        modifier = Modifier.padding(24.dp).widthIn(max = 420.dp),
+        modifier = Modifier.safeDrawingPadding().padding(16.dp).widthIn(max = 420.dp),
     ) {
-        Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) { content() }
+        // Scrolls when the card is taller than the screen (landscape, large fonts).
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) { content() }
     }
 }
 
 @Composable
-private fun WinCard(state: GameUiState, onNext: () -> Unit, onExit: () -> Unit, onStar: (index: Int) -> Unit, onDoubleCoins: () -> Unit) {
+private fun WinCard(state: GameUiState, onNext: () -> Unit, onExit: () -> Unit, onStar: (index: Int) -> Unit, onDoubleCoins: () -> Unit, onAgain: () -> Unit) {
     // Stars pop in one by one with a ding.
     val pops = remember { List(3) { Animatable(0f) } }
     LaunchedEffect(state.stars, state.settings.reducedMotion) {
@@ -503,7 +651,13 @@ private fun WinCard(state: GameUiState, onNext: () -> Unit, onExit: () -> Unit, 
     }
     ResultSurface {
         Text(
-            stringResource(R.string.win_title),
+            stringResource(
+                when (state.mode) {
+                    GameMode.LEVEL -> R.string.win_title
+                    GameMode.DAILY -> R.string.daily_win_title
+                    GameMode.RUSH -> R.string.rush_over_title
+                },
+            ),
             style = MaterialTheme.typography.headlineSmall,
             color = Cocoa,
             fontWeight = FontWeight.Bold,
@@ -522,6 +676,14 @@ private fun WinCard(state: GameUiState, onNext: () -> Unit, onExit: () -> Unit, 
         }
         Spacer(Modifier.height(8.dp))
         Text("${stringResource(R.string.game_score)}: ${state.score}", color = Cocoa, fontSize = 18.sp)
+        if (state.mode == GameMode.RUSH) {
+            Text(
+                if (state.newBest) stringResource(R.string.rush_new_best) else stringResource(R.string.rush_best, state.rushBest),
+                color = if (state.newBest) Color(0xFF2E8B57) else Cocoa, fontWeight = FontWeight.Bold,
+            )
+            if (state.rewardCoins == 0) Text(stringResource(R.string.rush_no_coins), color = Cocoa.copy(alpha = 0.7f), fontSize = 13.sp, textAlign = TextAlign.Center)
+        }
+        if (state.mode == GameMode.DAILY) Text(stringResource(R.string.daily_next), color = Cocoa, textAlign = TextAlign.Center)
         if (state.treatBonusMoves > 0) {
             Text(stringResource(R.string.win_treat_bonus, state.treatBonusMoves), color = Strawberry, textAlign = TextAlign.Center)
         }
@@ -531,7 +693,7 @@ private fun WinCard(state: GameUiState, onNext: () -> Unit, onExit: () -> Unit, 
         }
         if (state.coinsDoubled) {
             Text(stringResource(R.string.win_coins_doubled), color = Color(0xFF3FAE60), fontWeight = FontWeight.Bold)
-        } else if (state.adReady && state.rewardCoins > 0 && !state.testMode) {
+        } else if (state.adReady && state.rewardCoins > 0 && !state.testMode && state.mode == GameMode.LEVEL) {
             Spacer(Modifier.height(10.dp))
             AdButton(stringResource(R.string.ad_double_coins), onClick = onDoubleCoins)
         }
@@ -544,9 +706,20 @@ private fun WinCard(state: GameUiState, onNext: () -> Unit, onExit: () -> Unit, 
             ) { Text(stringResource(R.string.win_next)) }
             Spacer(Modifier.height(8.dp))
         }
-        OutlinedButton(onClick = onExit, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.result_levels)) }
+        if (state.mode == GameMode.RUSH) {
+            Button(
+                onClick = onAgain,
+                colors = ButtonDefaults.buttonColors(containerColor = Strawberry),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            ) { Text(stringResource(R.string.play_again)) }
+            Spacer(Modifier.height(8.dp))
+        }
+        OutlinedButton(onClick = onExit, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(exitLabel(state.mode))) }
     }
 }
+
+/** Levels lead back to the map; the other modes start from the town. */
+private fun exitLabel(mode: GameMode): Int = if (mode == GameMode.LEVEL) R.string.result_levels else R.string.result_home
 
 @Composable
 private fun FailCard(
@@ -632,7 +805,7 @@ private fun FailCard(
             }
         }
         Spacer(Modifier.height(8.dp))
-        TextButton(onClick = onExit, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.result_levels), color = Cocoa) }
+        TextButton(onClick = onExit, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(exitLabel(state.mode)), color = Cocoa) }
     }
 }
 
@@ -646,8 +819,8 @@ private fun IntroCard(type: ObstacleType, onDismiss: () -> Unit, modifier: Modif
         ObstacleType.COOKIE_JAR -> R.string.intro_jar_title to R.string.intro_jar_body
         ObstacleType.SYRUP -> R.string.intro_syrup_title to R.string.intro_syrup_body
     }
-    Surface(shape = RoundedCornerShape(28.dp), color = Color(0xFFFFFBF6), modifier = modifier.padding(24.dp).widthIn(max = 400.dp)) {
-        Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Surface(shape = RoundedCornerShape(28.dp), color = Color(0xFFFFFBF6), modifier = modifier.safeDrawingPadding().padding(16.dp).widthIn(max = 400.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.intro_new), color = Strawberry, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             Spacer(Modifier.height(4.dp))
             Text(stringResource(title), style = MaterialTheme.typography.headlineSmall, color = Cocoa, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
@@ -679,9 +852,9 @@ private fun TutorialCard(step: TutorialStep, onDismiss: () -> Unit, modifier: Mo
     Surface(
         shape = RoundedCornerShape(28.dp),
         color = Color(0xFFFFFBF6),
-        modifier = modifier.padding(horizontal = 24.dp, vertical = if (step == TutorialStep.BOOSTERS) 110.dp else 24.dp).widthIn(max = 400.dp),
+        modifier = modifier.safeDrawingPadding().padding(16.dp).widthIn(max = 400.dp),
     ) {
-        Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(title), style = MaterialTheme.typography.headlineSmall, color = Cocoa, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
             when (step) {
@@ -750,10 +923,11 @@ private fun PauseCard(
     onSettings: ((GameSettings) -> GameSettings) -> Unit,
     onResume: () -> Unit,
     onQuit: () -> Unit,
+    costsLife: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Surface(shape = RoundedCornerShape(28.dp), color = Color(0xFFFFFBF6), modifier = modifier.padding(24.dp).widthIn(max = 380.dp)) {
-        Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Surface(shape = RoundedCornerShape(28.dp), color = Color(0xFFFFFBF6), modifier = modifier.safeDrawingPadding().padding(16.dp).widthIn(max = 380.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.pause_title), style = MaterialTheme.typography.headlineSmall, color = Cocoa, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             SettingSwitch(stringResource(R.string.pause_sound), settings.sound) { on -> onSettings { it.copy(sound = on) } }
@@ -767,7 +941,7 @@ private fun PauseCard(
             ) { Text(stringResource(R.string.pause_resume)) }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = onQuit, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.pause_quit)) }
-            Text(stringResource(R.string.pause_quit_warning), color = Cocoa.copy(alpha = 0.7f), fontSize = 13.sp, textAlign = TextAlign.Center)
+            if (costsLife) Text(stringResource(R.string.pause_quit_warning), color = Cocoa.copy(alpha = 0.7f), fontSize = 13.sp, textAlign = TextAlign.Center)
         }
     }
 }

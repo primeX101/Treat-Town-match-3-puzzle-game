@@ -26,8 +26,15 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import com.adityamathur.treattown.feature.game.anim.ScorePopup
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import com.adityamathur.treattown.core.match3.TileColor
@@ -111,7 +118,15 @@ fun BoardView(
     reducedMotion: Boolean = false,
     /** A guided tutorial only accepts this swap (either direction). */
     onlyMove: com.adityamathur.treattown.core.match3.Move? = null,
+    /** A special was tapped twice: set it off where it stands. */
+    onActivate: (Pos) -> Unit = {},
+    /** A swipe while the board is still moving: the ids of the two treats. */
+    onQueueSwap: (Int, Int) -> Unit = { _, _ -> },
 ) {
+    val activate by rememberUpdatedState(onActivate)
+    val queueSwap by rememberUpdatedState(onQueueSwap)
+    val textMeasurer = rememberTextMeasurer()
+    var pressed by remember { mutableStateOf<Pos?>(null) }
     val allowed by rememberUpdatedState(onlyMove)
     // Only ticks while a tutorial guide is on screen.
     val guideT = if (onlyMove != null) {
@@ -166,6 +181,8 @@ fun BoardView(
                         return@awaitEachGesture
                     }
                     var dragged = false
+                    if (enabled) pressed = start
+                    try {
                     while (true) {
                         val event = awaitPointerEvent()
                         val change = event.changes.firstOrNull { it.id == down.id } ?: break
@@ -178,15 +195,31 @@ fun BoardView(
                                 Pos(start.row + if (d.y > 0) 1 else -1, start.col)
                             }
                             selected = null
-                            if (enabled && animator.isPlayable(target.row, target.col)) swap(start, target)
+                            pressed = null
+                            if (animator.isPlayable(target.row, target.col)) {
+                                if (enabled) {
+                                    swap(start, target)
+                                } else if (allowed == null) {
+                                    val a = animator.tileIdAt(start)
+                                    val b = animator.tileIdAt(target)
+                                    if (a != null && b != null) queueSwap(a, b)
+                                }
+                            }
                         }
                         if (change.changedToUp()) break
+                    }
+                    } finally {
+                        pressed = null
                     }
                     if (!dragged) {
                         val first = selected
                         selected = when {
                             first == null -> start
-                            first == start -> null
+                            first == start -> {
+                                val special = animator.tileIdAt(start)?.let { animator.tiles[it]?.tile?.isSpecial } == true
+                                if (enabled && special && allowed == null) activate(start)
+                                null
+                            }
                             abs(first.row - start.row) + abs(first.col - start.col) == 1 -> {
                                 if (enabled) swap(first, start)
                                 null
@@ -202,7 +235,8 @@ fun BoardView(
         val px = cell.roundToInt().coerceAtLeast(1)
         if (px != spritePx) spritePx = px
         translate(animator.shakeX * cell, animator.shakeY * cell) {
-            drawBoard(animator, cell, sprites, marked, selected, reducedMotion)
+            drawBoard(animator, cell, sprites, marked, selected, reducedMotion, pressed)
+            animator.popups.forEach { drawPopup(it, cell, textMeasurer, reducedMotion) }
         }
         onlyMove?.let { drawGuide(it, cell, guideT?.value ?: 0f) }
     }
@@ -215,6 +249,7 @@ private fun DrawScope.drawBoard(
     marked: Pos?,
     selected: Pos?,
     reducedMotion: Boolean,
+    pressed: Pos?,
 ) {
     run {
         drawBoardBackground(animator, cell)
@@ -232,7 +267,8 @@ private fun DrawScope.drawBoard(
             for (v in animator.tiles.values) {
                 if (v.alpha <= 0.01f || v.scale <= 0.01f) continue
                 val image = tiles.get(v.tile)
-                val pulse = if (v.tile.id in hintIds) hintPulse else 1f
+                val held = pressed != null && v.row == pressed.row.toFloat() && v.col == pressed.col.toFloat()
+                val pulse = if (v.tile.id in hintIds) hintPulse else if (held) 1.12f else 1f
                 translate(v.col * cell, v.row * cell) {
                     scale(v.scale * v.scaleX * pulse, v.scale * v.scaleY * pulse, Offset(cell / 2, cell / 2)) {
                         drawImage(image, topLeft = Offset((cell - image.width) / 2f, (cell - image.height) / 2f), alpha = v.alpha)
@@ -284,6 +320,22 @@ private fun DrawScope.drawGuide(move: com.adityamathur.treattown.core.match3.Mov
     drawCircle(Color.Black.copy(alpha = 0.18f * alpha), radius = r, center = Offset(c.x + r * 0.15f, c.y + r * 0.2f))
     drawCircle(Color.White.copy(alpha = alpha), radius = r, center = c)
     drawCircle(Color(0xFF4A2E22).copy(alpha = alpha), radius = r, center = c, style = Stroke(cell * 0.05f))
+}
+
+private fun DrawScope.drawPopup(p: ScorePopup, cell: Float, measurer: TextMeasurer, reducedMotion: Boolean) {
+    val t = p.progress
+    val alpha = if (t > 0.6f) (1f - t) / 0.4f else 1f
+    val size = cell * if (p.big) 0.52f else 0.36f
+    val text = measurer.measure(
+        "+${p.points}",
+        TextStyle(fontSize = size.toSp(), fontWeight = FontWeight.ExtraBold),
+        maxLines = 1,
+    )
+    val rise = if (reducedMotion) 0f else cell * 0.9f * t
+    val x = (p.x * cell - text.size.width / 2f).coerceIn(0f, (this.size.width - text.size.width).coerceAtLeast(0f))
+    val y = (p.y * cell - text.size.height / 2f - rise).coerceAtLeast(0f)
+    drawText(text, Color.White.copy(alpha = alpha), topLeft = Offset(x, y), drawStyle = Stroke(size * 0.22f))
+    drawText(text, (if (p.big) Color(0xFFD4880F) else Color(0xFFE0457B)).copy(alpha = alpha), topLeft = Offset(x, y), drawStyle = Fill)
 }
 
 private val SprinkleTints =listOf(Color(0xFFFF7EB0), Color(0xFFFFD447), Color(0xFF7FD3FF), Color.White)

@@ -117,4 +117,20 @@
     <string name="ad_extra_moves">+%1$d movimientos (ver un anuncio)</string>
     <string name="ad_double_coins">Duplica tus monedas (ver un anuncio)</string>
     <string name="win_coins_doubled">¡Monedas duplicadas!</string>
+
+    <!-- 1.1: modes, trophies, rotation -->
+    <string name="mode_rush_title">Contrarreloj</string>
+    <string name="mode_daily_title">Reto diario</string>
+    <string name="game_time">Segundos</string>
+    <string name="rush_best">Mejor puntuación: %1$d</string>
+    <string name="rush_time_bonus">+%1$s s</string>
+    <string name="rush_start_hint">El reloj empieza con tu primera combinación. ¡Los especiales y las cadenas largas suman tiempo!</string>
+    <string name="rush_over_title">¡Se acabó el tiempo!</string>
+    <string name="rush_new_best">¡Nuevo récord!</string>
+    <string name="rush_no_coins">Ya ganaste las monedas de hoy en este modo. ¡Sigue jugando por tu récord!</string>
+    <string name="play_again">Jugar otra vez</string>
+    <string name="result_home">Volver al pueblo</string>
+    <string name="daily_win_title">¡Reto superado!</string>
+    <string name="daily_next">Vuelve mañana por uno nuevo.</string>
+    <string name="tip_tap_special">Consejo: toca dos veces un especial para activarlo</string>
 </resources>

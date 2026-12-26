@@ -117,4 +117,20 @@
     <string name="ad_extra_moves">Ходы +%1$d (смотреть рекламу)</string>
     <string name="ad_double_coins">Удвоить монеты (смотреть рекламу)</string>
     <string name="win_coins_doubled">Монеты удвоены!</string>
+
+    <!-- 1.1: modes, trophies, rotation -->
+    <string name="mode_rush_title">Гонка со временем</string>
+    <string name="mode_daily_title">Испытание дня</string>
+    <string name="game_time">Секунды</string>
+    <string name="rush_best">Рекорд: %1$d</string>
+    <string name="rush_time_bonus">+%1$s с</string>
+    <string name="rush_start_hint">Время пойдёт с первой комбинации. Особые сладости и длинные цепочки добавляют секунды!</string>
+    <string name="rush_over_title">Время вышло!</string>
+    <string name="rush_new_best">Новый рекорд!</string>
+    <string name="rush_no_coins">Монеты этого режима на сегодня уже получены. Играйте дальше ради рекорда!</string>
+    <string name="play_again">Сыграть ещё</string>
+    <string name="result_home">Назад в город</string>
+    <string name="daily_win_title">Испытание пройдено!</string>
+    <string name="daily_next">Возвращайтесь завтра за новым.</string>
+    <string name="tip_tap_special">Совет: нажмите на особую сладость дважды, чтобы запустить её</string>
 </resources>
